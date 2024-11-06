@@ -1,0 +1,88 @@
+
+Proposed file structure? ( I am not an expert in DDD, please place your critique or override as you see fit - though deleting all fill make me sad )
+
+HenKolKvaSeeVag/
+    Program.cs
+    ProjectInfo/
+        FeatureList.txt
+        Report.doc
+
+    Game.Tests/
+        Feature1/
+            GameTests.cs
+            ImageOracleServiceTests.cs
+            LeaderboardServiceTests.cs
+        Feature2/
+            ..
+        SharedKernel/
+            ..
+        
+    Game.Web/
+        Pages/
+            LoginRegister.cshtml
+            LoginRegister.cshtml.cs
+            Index.cshtml (redirect to login/register if not logged in)
+            Index.cshtml.cs
+            Singleplayer.cshtml
+            Singleplayer.cshtml.cs
+            Multiplayer.cshtml
+            Multiplayer.cshtml.cs
+        wwwroot/
+            css/
+            images/
+            js/
+            lib/
+
+    Game/
+        Features/
+            User/
+                Domain/
+                    User.cs (aggregate root/entity) (name, default value, password, email, registerdate)
+                Application(pipelines)/
+                    Handler/
+                    CreateUser.cs
+                Data/
+                    UserContext.cs
+                    Migrations/
+                        <migration files>
+            ImageProcessing/
+                Image.cs
+                Segment.cs
+                ImageLabel.cs
+            ImageGuessingGame/
+                Domain/
+                    GameObject.cs (id, [userIds], PicRound, [picId1, picId2, ..], startTime, gameTime, [scoreId...], leaderboard = null)
+                    Score.cs (id, player, score)
+                    Leaderboard.cs ??? kanskje
+                Data/
+                    GameContext.cs
+                Application/
+                    PlayRound.cs
+                    CreateGame.cs
+                    Services/
+                        IOracleService.cs
+                        OracleService.cs
+
+                Events/
+                    GameStartedEvent.cs
+                    SegmentRevealedEvent.cs
+                    GameEndedEvent.cs
+        Data/
+            Game.db
+
+        SharedKernel/
+
+            BaseEntity.cs (for Player, Oracle/AI)
+            IValidator.cs
+
+            ValueObject.cs
+            Result.cs (optional pattern for error handling)
+    
+
+Features:
+    Domain: Selve objektet vi har, og dens funksjoner
+        Events: Handler om språket vi har til den featuren
+    Application (pipeline): Noe som kommer utenfra som skal endre på noe.
+        Service: 
+        Handler: "Acte på domain" 
+    Data (infrastructure): Database (io enheter, input output)
