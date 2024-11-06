@@ -1,0 +1,37 @@
+
+
+OUR CRACKED TODO LIST
+we may want to add sprint structure later on, atleast one-two meetings a week to discuss progress.
+
+
+2024.11.06:
+    Agree on the file structure for the project (it can change underway, but a framework for what needs to be done is crucial to begin)
+    Sort feature list based on natural progression and difficulty
+    
+    ALERT EVERYONE MID DAY TO PREPARE A LITTLE.
+
+    JOIN A VOICE CALL ON DISCORD AT THE END OF THE DAY, TO DISCUSS MORE.
+
+    - Start work on the frontend, should be finished by the end of the week.
+    - Start work on figuring out how to display images 
+        my idea: draw on an .HTML <CANVAS>
+        How do we send images over c# .NET? proposals? We should figure it out by the end of the week (Sunday), 
+        technical details as to how we store the image or cut it up can be discussed layer.
+        
+
+2024.11.07:
+    
+    Everyone invited to join in on talking to the student assistants at 10:15 - 14:00 - ask them if they agree on our project file structure, tips, hints, etc.
+
+24.11.10:
+    Frontend is finished.
+        - Index.
+        - Singleplayer
+        - (Multiplayer)
+        - (Login system)
+
+    Work on sending/handling images has started.
+
+
+2024.11.28:
+    Hand in project

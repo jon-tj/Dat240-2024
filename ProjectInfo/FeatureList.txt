@@ -1,0 +1,36 @@
+
+Image guessing game
+
+Feature list (in the order of which would be natural to implement - in increasing difficulty):
+
+    Mainmenu page:
+        <Options>
+        - SelectSinglePlayer (AI picks image)
+        - login/register
+        - SelectMultiplayer (player picks the iamge)
+
+    Singleplayer:
+        AI:
+            - SelectRandomImage
+            - SelectRandomSegmentOrder
+            - ShowNextSegment
+            - SelectRandomCountdownTime (1min - 5min)
+            - Verify users guess
+            - On correct guess, the entire image is shown
+
+        Player:
+            - Place name guess
+            - GuessingPlayerScore = TotalImagesCount - ImagesShown
+        
+        Leaderboard:
+            - Keep track of recent games played score. 
+            - Keep track of players current game score. 
+        
+        Upload images:
+            - Logged in users can upload new images.
+            - Automatically sliced.
+            - Manual slicing.
+            - Categorize/name the image. Correct guess words: "Bird, plane, Eagle"
+
+    Multiplayer:
+        - Logged in players can join created games.

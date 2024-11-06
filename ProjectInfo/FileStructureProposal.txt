@@ -1,0 +1,64 @@
+
+Proposed file structure? ( I am not an expert in DDD, please place your critique or override as you see fit - though deleting all fill make me sad )
+
+HenKolKvaSeeVag/
+    Program.cs
+    ProjectInfo/
+        FeatureList.txt
+        Report.doc
+    
+    Game/
+        Core/
+            Domain/
+                GameAggregate/
+                    Game.cs              // Main aggregate root
+                    Player.cs            // Related entity to Game
+                    Score.cs             // Optional as an entity, could be a value object
+                    Events/
+                        GameStartedEvent.cs
+                        SegmentRevealedEvent.cs
+                        GameEndedEvent.cs
+                ImageProcessing/
+                    Image.cs
+                    Segment.cs
+                    ImageLabel.cs
+
+            Exceptions/
+                GameExceptions.cs
+            Interfaces/
+                IImageOracle.cs
+                ILeaderboard.cs
+        
+        Pages/
+            Index.cshtml
+            Index.cshtml.cs
+            Singleplayer.cshtml
+            Singleplayer.cshtml.cs
+            Multiplayer.cshtml
+            Multiplayer.cshtml.cs
+
+        Infrastructure/
+            Data/
+                Migrations/
+                    <migration files>
+                GameContext.cs
+                Repositories/
+                    GameRepository.cs
+                    PlayerRepository.cs
+
+        SharedKernel/
+            BaseEntity.cs
+            ValueObject.cs
+            Result.cs (optional pattern for error handling)
+
+    Game.Tests/
+        SimilarPathAsGameCore?/
+            GameTests.cs
+            ImageOracleServiceTests.cs
+            LeaderboardServiceTests.cs
+
+    wwwroot/
+        css/
+        images/
+        js/
+        lib/
