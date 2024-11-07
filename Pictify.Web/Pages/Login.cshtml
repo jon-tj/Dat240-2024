@@ -1,0 +1,20 @@
+@page
+@model Pictify.Web.Pages.LoginModel
+<!--model Pictify.Web.Pages.LoginModel-->
+@{
+    ViewData["Title"] = "Home page";
+}
+
+<div class="text-center">
+    <h1 class="display-4">Login</h1>
+
+    <form method="post" asp-page-handler="LoginUser">
+        <label for="name">Username:</label>
+        <input type="text" id="name" name="name" value="" placeholder="Username"><br>
+        <label for="lname">Password:</label>
+        <input type="text" id="lname" name="lname" value="" placeholder="Password"><br><br>
+        <input type="submit" value="Submit">
+        <p>New user? <a href="Register">Register here</a></p>
+    </form> 
+</div>
+
