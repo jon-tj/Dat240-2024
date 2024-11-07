@@ -1,0 +1,6 @@
+﻿services:
+  pictify.web:
+    image: pictify.web
+    build:
+      context: .
+      dockerfile: Pictify.Web/Dockerfile
