@@ -27,3 +27,17 @@ COMMANDS:
         dotnet new --list
         dotnet ef migrations list
         dotnet ef migrations remove
+
+GITHUB WORKFLOW:
+    1. git switch -c UPDATE-COMMANDS        !IMPORTANT DO NOT EDIT ANYTHING BEFORE YOU DO MAKE A NEW BRANCH
+    2. git add . | git commit "more stuff" | git push
+        PRO TIP, seperate commits for each "connected" change, 
+            git add login    | git commit -m "login" | git push
+            git add register | git commit -m "login" | git push
+
+    3. CREATE NEW PULL REQUEST ON THE GITHUB WEBSITE
+    4. ADD REVIEWERS AS NECESSARY
+    5. WAIT FOR REVIEWERS AND GITHUB ACTIONS TO COMPLETE
+
+
+GITHUB ACTIONS:
