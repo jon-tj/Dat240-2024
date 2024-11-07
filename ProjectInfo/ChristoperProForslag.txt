@@ -81,10 +81,34 @@ HenKolKvaSeeVag/
             Result.cs (optional pattern for error handling)
     
 
-Features:
-    Domain: Selve objektet vi har, og dens funksjoner
-        Events: Handler om språket vi har til den featuren
-    Application (pipeline): Noe som kommer utenfra som skal endre på noe.
-        Service: 
-        Handler: "Acte på domain" 
-    Data (infrastructure): Database (io enheter, input output)
+    
+
+BEFORE:
+    Features:
+        Domain: Selve objektet vi har, og dens funksjoner
+            Events: Handler om språket vi har til den featuren
+        Application (pipeline): Noe som kommer utenfra som skal endre på noe.
+            Service: 
+            Handler: "Acte på domain" 
+        Data (infrastructure): Database (io enheter, input output)
+    SharedKernel: Stuff shared across Features(domains)
+
+
+AFTER:
+    Features:
+        Domain: 
+            "The object and, its functions"
+            "Entities, Value Objects, Aggregates"
+            # - Domain Services
+
+            Events:
+                "Handler om språket vi har til den featuren"
+        Application (pipeline): Noe som kommer utenfra som skal endre på noe.
+            Service: 
+            Handler: "Acte på domain" 
+        Data (infrastructure): 
+            "Database (io enheter, input output)"
+    SharedKernel:
+        "Stuff shared across Features(domains)"
+        "Shared Value Objects"
+        "Shared Events or Entities"

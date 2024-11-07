@@ -4,7 +4,12 @@ COMMANDS:
         dotnet new webapp -n YourProjectName            Web Application (Razor Pages)
         dotnet new mvc -n YourProjectName (for MVC).    Web Application (MVC)
         dotnet new console -n YourProjectName           Console Application (Basic files included)
-    
+
+        dotnet new classlib -n YourLibraryName          <- we use this (Create the Class Library Project)
+       
+        ((dotnet add package Microsoft.CSharp))
+
+
     DATABASE SETUP with ENTITY FRAMEWORK:
         dotnet add package Microsoft.EntityFrameworkCore
         dotnet add package Microsoft.EntityFrameworkCore.Design
