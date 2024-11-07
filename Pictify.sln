@@ -2,7 +2,7 @@
 Microsoft Visual Studio Solution File, Format Version 12.00
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Pictify", "Pictify\Pictify.csproj", "{03E2F3C4-F0C8-4B3E-89DA-2E1301DDE850}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Pictify.Test", "Pictify.Test\Pictify.Test.csproj", "{CC254F9E-6AA4-49B8-8469-F7A20C3BC223}"
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Pictify.Tests", "Pictify.Tests\Pictify.Tests.csproj", "{CC254F9E-6AA4-49B8-8469-F7A20C3BC223}"
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Pictify.Web", "Pictify.Web\Pictify.Web.csproj", "{25F141E3-B1D0-4147-B4B8-58932ED33CDB}"
 EndProject

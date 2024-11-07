@@ -1,4 +1,4 @@
-namespace Pictify.Test;
+namespace Pictify.Tests;
 
 public class UnitTest1
 {
