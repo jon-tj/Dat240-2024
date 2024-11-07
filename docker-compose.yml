@@ -4,3 +4,5 @@
     build:
       context: .
       dockerfile: Pictify.Web/Dockerfile
+    ports: 
+      - "5005:8080"
