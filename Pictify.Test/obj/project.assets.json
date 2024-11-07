@@ -5534,32 +5534,33 @@
     ]
   },
   "packageFolders": {
-    "/home/christopher/.nuget/packages/": {}
+    "/Users/alexanderkvalvaag/.nuget/packages/": {}
   },
   "project": {
     "version": "1.0.0",
     "restore": {
-      "projectUniqueName": "/home/christopher/RiderProjects/Pictify/Pictify.Test/Pictify.Test.csproj",
+      "projectUniqueName": "/Users/alexanderkvalvaag/Documents/uis/2024/dat240/HenKolKvaSeeVag/Pictify.Test/Pictify.Test.csproj",
       "projectName": "Pictify.Test",
-      "projectPath": "/home/christopher/RiderProjects/Pictify/Pictify.Test/Pictify.Test.csproj",
-      "packagesPath": "/home/christopher/.nuget/packages/",
-      "outputPath": "/home/christopher/RiderProjects/Pictify/Pictify.Test/obj/",
+      "projectPath": "/Users/alexanderkvalvaag/Documents/uis/2024/dat240/HenKolKvaSeeVag/Pictify.Test/Pictify.Test.csproj",
+      "packagesPath": "/Users/alexanderkvalvaag/.nuget/packages/",
+      "outputPath": "/Users/alexanderkvalvaag/Documents/uis/2024/dat240/HenKolKvaSeeVag/Pictify.Test/obj/",
       "projectStyle": "PackageReference",
       "configFilePaths": [
-        "/home/christopher/.nuget/NuGet/NuGet.Config"
+        "/Users/alexanderkvalvaag/.nuget/NuGet/NuGet.Config"
       ],
       "originalTargetFrameworks": [
         "net8.0"
       ],
       "sources": {
+        "/usr/local/share/dotnet/library-packs": {},
         "https://api.nuget.org/v3/index.json": {}
       },
       "frameworks": {
         "net8.0": {
           "targetAlias": "net8.0",
           "projectReferences": {
-            "/home/christopher/RiderProjects/Pictify/Pictify/Pictify.csproj": {
-              "projectPath": "/home/christopher/RiderProjects/Pictify/Pictify/Pictify.csproj"
+            "/Users/alexanderkvalvaag/Documents/uis/2024/dat240/HenKolKvaSeeVag/Pictify/Pictify.csproj": {
+              "projectPath": "/Users/alexanderkvalvaag/Documents/uis/2024/dat240/HenKolKvaSeeVag/Pictify/Pictify.csproj"
             }
           }
         }
@@ -5568,6 +5569,11 @@
         "warnAsError": [
           "NU1605"
         ]
+      },
+      "restoreAuditProperties": {
+        "enableAudit": "true",
+        "auditLevel": "low",
+        "auditMode": "direct"
       }
     },
     "frameworks": {
@@ -5611,7 +5617,7 @@
             "privateAssets": "all"
           }
         },
-        "runtimeIdentifierGraphPath": "/usr/lib64/dotnet/sdk/8.0.110/PortableRuntimeIdentifierGraph.json"
+        "runtimeIdentifierGraphPath": "/usr/local/share/dotnet/sdk/8.0.402/PortableRuntimeIdentifierGraph.json"
       }
     }
   }

@@ -1,25 +1,26 @@
 {
   "format": 1,
   "restore": {
-    "/home/christopher/RiderProjects/Pictify/Pictify/Pictify.csproj": {}
+    "/Users/alexanderkvalvaag/Documents/uis/2024/dat240/HenKolKvaSeeVag/Pictify/Pictify.csproj": {}
   },
   "projects": {
-    "/home/christopher/RiderProjects/Pictify/Pictify/Pictify.csproj": {
+    "/Users/alexanderkvalvaag/Documents/uis/2024/dat240/HenKolKvaSeeVag/Pictify/Pictify.csproj": {
       "version": "1.0.0",
       "restore": {
-        "projectUniqueName": "/home/christopher/RiderProjects/Pictify/Pictify/Pictify.csproj",
+        "projectUniqueName": "/Users/alexanderkvalvaag/Documents/uis/2024/dat240/HenKolKvaSeeVag/Pictify/Pictify.csproj",
         "projectName": "Pictify",
-        "projectPath": "/home/christopher/RiderProjects/Pictify/Pictify/Pictify.csproj",
-        "packagesPath": "/home/christopher/.nuget/packages/",
-        "outputPath": "/home/christopher/RiderProjects/Pictify/Pictify/obj/",
+        "projectPath": "/Users/alexanderkvalvaag/Documents/uis/2024/dat240/HenKolKvaSeeVag/Pictify/Pictify.csproj",
+        "packagesPath": "/Users/alexanderkvalvaag/.nuget/packages/",
+        "outputPath": "/Users/alexanderkvalvaag/Documents/uis/2024/dat240/HenKolKvaSeeVag/Pictify/obj/",
         "projectStyle": "PackageReference",
         "configFilePaths": [
-          "/home/christopher/.nuget/NuGet/NuGet.Config"
+          "/Users/alexanderkvalvaag/.nuget/NuGet/NuGet.Config"
         ],
         "originalTargetFrameworks": [
           "net8.0"
         ],
         "sources": {
+          "/usr/local/share/dotnet/library-packs": {},
           "https://api.nuget.org/v3/index.json": {}
         },
         "frameworks": {
@@ -32,6 +33,11 @@
           "warnAsError": [
             "NU1605"
           ]
+        },
+        "restoreAuditProperties": {
+          "enableAudit": "true",
+          "auditLevel": "low",
+          "auditMode": "direct"
         }
       },
       "frameworks": {
@@ -53,7 +59,7 @@
               "privateAssets": "all"
             }
           },
-          "runtimeIdentifierGraphPath": "/usr/lib64/dotnet/sdk/8.0.110/PortableRuntimeIdentifierGraph.json"
+          "runtimeIdentifierGraphPath": "/usr/local/share/dotnet/sdk/8.0.402/PortableRuntimeIdentifierGraph.json"
         }
       }
     }

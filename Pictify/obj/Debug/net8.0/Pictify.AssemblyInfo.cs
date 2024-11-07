@@ -13,7 +13,7 @@ using System.Reflection;
 [assembly: System.Reflection.AssemblyCompanyAttribute("Pictify")]
 [assembly: System.Reflection.AssemblyConfigurationAttribute("Debug")]
 [assembly: System.Reflection.AssemblyFileVersionAttribute("1.0.0.0")]
-[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0")]
+[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+370e1853d4ad8a24f35f74e71327419efdf6921e")]
 [assembly: System.Reflection.AssemblyProductAttribute("Pictify")]
 [assembly: System.Reflection.AssemblyTitleAttribute("Pictify")]
 [assembly: System.Reflection.AssemblyVersionAttribute("1.0.0.0")]
