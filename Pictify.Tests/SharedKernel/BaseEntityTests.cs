@@ -28,7 +28,6 @@ public class BaseEntityTests
         var entity = new MockEntity();
         var domainEvent = new DomainEvent();
         
-        
         // Act
         entity.AddDomainEvent(domainEvent);
         
