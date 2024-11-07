@@ -19,14 +19,16 @@ HenKolKvaSeeVag/
         
     Game.Web/
         Pages/
-            LoginRegister.cshtml
-            LoginRegister.cshtml.cs
+            Login.cshtml
+            Login.cshtml.cs
+            Register.cshtml
+            Register.cshtml.cs
             Index.cshtml (redirect to login/register if not logged in)
             Index.cshtml.cs
             Singleplayer.cshtml
             Singleplayer.cshtml.cs
-            Multiplayer.cshtml
-            Multiplayer.cshtml.cs
+            ?Multiplayer.cshtml
+            ?Multiplayer.cshtml.cs
         wwwroot/
             css/
             images/
