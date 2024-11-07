@@ -53,8 +53,8 @@ HenKolKvaSeeVag/
                 ImageLabel.cs
             ImageGuessingGame/
                 Domain/
-                    GameObject.cs (id, [userIds], PicRound, [picId1, picId2, ..], startTime, gameTime, [scoreId...], leaderboard = null)
-                    Score.cs (id, player, score)
+                    GameObject.cs (id, [userIds], PicRound, [picId1, picId2, ..], startTime, gameTime, [scoreId...])
+                    Score.cs (id, playerId, score)
                     Leaderboard.cs ??? kanskje
                 Data/
                     GameContext.cs
@@ -69,6 +69,9 @@ HenKolKvaSeeVag/
                     GameStartedEvent.cs
                     SegmentRevealedEvent.cs
                     GameEndedEvent.cs
+            Leaderboard/
+                (game finished event is listened for)
+
         Data/
             Game.db
 
@@ -81,7 +84,7 @@ HenKolKvaSeeVag/
             Result.cs (optional pattern for error handling)
     
 
-    
+
 
 BEFORE:
     Features:
