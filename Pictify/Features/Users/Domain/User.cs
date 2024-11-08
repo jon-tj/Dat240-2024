@@ -1,14 +1,29 @@
 
+using System.ComponentModel.DataAnnotations;
 using Pictify.SharedKernel;
 
 namespace Pictify.Features.Users.Domain;
 
-public class User : BaseEntity<Guid> 
+public record UserCreatedEvent(User User) : IDomainEvent;
+
+public class User : BaseEntity<Guid>
 {
-    // name, default value, password, email, registerdate
-    public new Guid Id { get; set;}
-    public required string Name { get; set;}
-    public required string Password { get; set; }
-    public string Email { get; set;} = null!;
-    public DateTime RegisterDate { get; set;} = DateTime.Now;
+    public User(string name, string password, string email)
+    {
+        Name = name;
+        Password = password;
+        Email = email;
+        var userCreated = new UserCreatedEvent(this);
+        AddDomainEvent(userCreated);
+    }
+    
+    [MaxLength(50)]
+    public string Name { get; set;}
+    
+    [MaxLength(50)]
+    public string Password { get; set; }
+    
+    [MaxLength(50), EmailAddress]
+    public string Email { get; set;}
+    public DateTime RegisterDate { get; init;} = DateTime.UtcNow;
 }
