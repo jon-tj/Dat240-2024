@@ -1,18 +1,20 @@
+using Moq;
 using Pictify.SharedKernel;
 
 namespace Pictify.Tests.SharedKernel;
 
 public class BaseEntityTests
 {
-    class MockEntity : BaseEntity<int>
+    class TestEntity : BaseEntity<int>
     {
     }
+    
     
     [Fact]
     public void BaseEntity_WhenCreated_ShouldHaveEmptyDomainEvents()
     {
         // Arrange the mock objects
-        var entity = new MockEntity();
+        var entity = new TestEntity();
         
         // Act
         var domainEvents = entity.DomainEvents;
@@ -25,8 +27,8 @@ public class BaseEntityTests
     public void AddDomainEvent_WhenCalled_ShouldAddDomainEvent()
     {
         // Arrange the mock objects
-        var entity = new MockEntity();
-        var domainEvent = new DomainEvent();
+        var entity = new TestEntity();
+        var domainEvent = new Mock<IDomainEvent>().Object;
         
         // Act
         entity.AddDomainEvent(domainEvent);
@@ -39,9 +41,9 @@ public class BaseEntityTests
     public void AddDomainEvent_WhenCalled_ShouldAddMultipleDomainEvents()
     {
         // Arrange the mock objects
-        var entity = new MockEntity();
-        var domainEvent1 = new DomainEvent();
-        var domainEvent2 = new DomainEvent();
+        var entity = new TestEntity();
+        var domainEvent1 = new Mock<IDomainEvent>().Object;
+        var domainEvent2 = new Mock<IDomainEvent>().Object;
         
         // Act
         entity.AddDomainEvent(domainEvent1);
@@ -56,8 +58,8 @@ public class BaseEntityTests
     public void ClearDomainEvents_WhenCalled_ShouldClearDomainEvents()
     {
         // Arrange the mock objects
-        var entity = new MockEntity();
-        var domainEvent = new DomainEvent();
+        var entity = new TestEntity();
+        var domainEvent = new Mock<IDomainEvent>().Object;
         
         // Act
         entity.AddDomainEvent(domainEvent);
@@ -71,9 +73,9 @@ public class BaseEntityTests
     public void ClearDomainEvents_WhenCalled_ShouldClearAllDomainEvents()
     {
         // Arrange the mock objects
-        var entity = new MockEntity();
-        var domainEvent1 = new DomainEvent();
-        var domainEvent2 = new DomainEvent();
+        var entity = new TestEntity();
+        var domainEvent1 = new Mock<IDomainEvent>().Object;
+        var domainEvent2 = new Mock<IDomainEvent>().Object;
         
         // Act
         entity.AddDomainEvent(domainEvent1);
