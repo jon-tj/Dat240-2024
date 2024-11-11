@@ -4,11 +4,11 @@ public abstract class BaseEntity<T> where T : struct
 {
     public T Id { get; set; } = default;
      
-    private readonly List<DomainEvent> _domainEvents = [];
+    private readonly List<IDomainEvent> _domainEvents = [];
     
-    public IReadOnlyList<DomainEvent> DomainEvents => _domainEvents;
+    public IReadOnlyList<IDomainEvent> DomainEvents => _domainEvents;
     
-    public void AddDomainEvent(DomainEvent domainEvent)
+    public void AddDomainEvent(IDomainEvent domainEvent)
     {
         _domainEvents.Add(domainEvent);
     }

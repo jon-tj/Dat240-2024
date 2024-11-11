@@ -1,7 +1,17 @@
+using Microsoft.EntityFrameworkCore;
+using Pictify.Features.Users.Data;
+
 var builder = WebApplication.CreateBuilder(args);
 
 // Add services to the container.
 builder.Services.AddRazorPages();
+builder.Services.AddDbContext<UserContext>(options =>
+{
+    options.UseSqlite(builder.Configuration.GetConnectionString("AppDatabase"));
+});
+
+builder.Services.AddMediatR(cfg => cfg.RegisterServicesFromAssemblyContaining<UserContext>());
+
 
 var app = builder.Build();
 
