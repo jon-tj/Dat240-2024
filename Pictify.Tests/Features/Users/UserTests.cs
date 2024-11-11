@@ -39,8 +39,8 @@ public class UserTests
         // Assert
         var savedUser = await context.Users.FindAsync(user.Id);
         Assert.NotNull(savedUser);
-        Assert.Equal(user.Name, savedUser.Name);
-        Assert.Equal(user.Password, savedUser.Password);
+        Assert.Equal(user.Username, savedUser.Username);
+        Assert.Equal(user.PasswordHash, savedUser.PasswordHash);
         Assert.Equal(user.Email, savedUser.Email);
     }
 
