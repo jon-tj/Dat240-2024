@@ -23,7 +23,7 @@ public class RegisterModel : PageModel
 
     public async Task<IActionResult> OnPostRegisterUser(string username, string password, string email)
     {
-        Console.WriteLine($"Registering a new account: {username}, {password}, {email}");
+        // Console.WriteLine($"Registering a new account: {username}, {password}, {email}");
         
         // Send the registration request to the handler
         var result = await _mediator.Send(new RegisterUser.Request(username, password, email));

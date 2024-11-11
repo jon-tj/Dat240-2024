@@ -1,4 +1,3 @@
-
 using System.ComponentModel.DataAnnotations;
 using Pictify.SharedKernel;
 
@@ -8,22 +7,22 @@ public record UserCreatedEvent(User User) : IDomainEvent;
 
 public class User : BaseEntity<Guid>
 {
-    public User(string name, string password, string email)
+    public User(string username, string passwordHash, string email)
     {
-        Name = name;
-        Password = password;
+        Username = username;
+        PasswordHash = passwordHash;
         Email = email;
         var userCreated = new UserCreatedEvent(this);
         AddDomainEvent(userCreated);
     }
     
     [MaxLength(50)]
-    public string Name { get; set;}
+    public string Username { get; set; }
     
     [MaxLength(50)]
-    public string Password { get; set; }
+    public string PasswordHash { get; set; }
     
     [MaxLength(50), EmailAddress]
-    public string Email { get; set;}
-    public DateTime RegisterDate { get; init;} = DateTime.UtcNow;
+    public string Email { get; set; }
+    public DateTime RegisterDate { get; init; } = DateTime.UtcNow;
 }

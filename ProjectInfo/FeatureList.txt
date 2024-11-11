@@ -34,3 +34,18 @@ Feature list (in the order of which would be natural to implement - in increasin
 
     Multiplayer:
         - Logged in players can join created games.
+
+
+
+USER LOGIN/COOKIE METHOD JWT,
+
+    JWT (JSON Web Tokens):
+        How it works: JWTs are self-contained tokens that carry authentication and user information in the payload. The token is signed by the server and stored on the client (typically in localStorage or cookies).
+        When to use: JWTs are particularly useful for APIs or single-page applications (SPAs) where you need a stateless authentication mechanism.
+        Advantages:
+------->    Stateless: The server does not need to store session data, as all the user info is embedded in the token itself.
+------->    Scalable for distributed systems.
+            Can easily be used across multiple platforms, such as mobile apps or third-party services.
+        Disadvantages:
+            Can be vulnerable if not securely handled (e.g., ensure it's stored in HttpOnly cookies to prevent XSS).
+            Tokens don’t expire unless specified, so you must implement your own expiration and refresh mechanism.

@@ -1,18 +1,3 @@
-// May be usefull in the future
-using System;
-using System.Globalization;
-using System.IO;
-using System.Linq;
-
-using Microsoft.AspNetCore.Builder;
-using Microsoft.AspNetCore.Hosting;
-using Microsoft.AspNetCore.Localization;
-using Microsoft.Extensions.DependencyInjection;
-using Microsoft.Extensions.Hosting;
-using Microsoft.Extensions.DependencyInjection.Extensions;
-using Scrutor;
-using MediatR;
-
 // In use
 using Microsoft.EntityFrameworkCore;
 using Pictify.Features.Users.Data;
