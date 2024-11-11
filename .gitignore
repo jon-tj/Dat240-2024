@@ -4,3 +4,4 @@ Pictify.Tests/bin/
 Pictify.Tests/obj/
 Pictify.Web/bin/
 Pictify.Web/obj/
+Pictify.Web/db/*

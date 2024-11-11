@@ -9,7 +9,7 @@ namespace Pictify.Features.Users.Data;
 public class UserContext(DbContextOptions options, IMediator mediator) : DbContext(options)
 {
     public DbSet<User> Users { get; set; }
-    
+
     public override async Task<int> SaveChangesAsync(CancellationToken cancellationToken = default)
     {
 

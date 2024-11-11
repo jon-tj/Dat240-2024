@@ -5,16 +5,28 @@
     ViewData["Title"] = "Home page";
 }
 
-<div class="text-center">
-    <h1 class="display-4">Login</h1>
+<head>
+    <link href="/css/style.css" rel="stylesheet" type="text/css" />
+</head>
 
+<div class="text-center">
     <form method="post" asp-page-handler="LoginUser">
-        <label for="name">Username:</label>
-        <input type="text" id="name" name="name" value="" placeholder="Username"><br>
-        <label for="lname">Password:</label>
-        <input type="text" id="lname" name="lname" value="" placeholder="Password"><br><br>
-        <input type="submit" value="Submit">
-        <p>New user? <a href="Register">Register here</a></p>
-    </form> 
+        <h1 class="display-4">Login</h1>
+
+        <input type="text" id="username" name="username" placeholder="Username" required>
+        <input type="text" id="password" name="password" placeholder="Password" required>
+
+        <button type="submit" value="Submit">Submit</button>
+        <p>Already have an account? <a href="/Login">Login here</a></p>
+    </form>
+
+    <!--div id="login-form" class="form">
+        <h2>Login</h2>
+        <input type="text" placeholder="Username" id="login-username">
+        <input type="password" placeholder="Password" id="login-password">
+        
+        <button id="loginButton">Login<img src="icons/arrow_right.png" alt="arrow"></button>
+        <p>Don't have an account? <a href="#" id="showRegisterForm">Register here</a></p>
+    </div-->
 </div>
 
