@@ -4,17 +4,13 @@ using Microsoft.EntityFrameworkCore;
 using Pictify.Features.Users.Domain;
 using Pictify.SharedKernel;
 
-// using Ten.Features.Users.Domain;
-// using Ten.SharedKernel;
-
 namespace Pictify.Features.Users.Data;
 
 public class UserContext(DbContextOptions options, IMediator mediator) : DbContext(options)
 {
     public DbSet<User> Users { get; set; }
-    //date.db
-    
-    public async override Task<int> SaveChangesAsync(CancellationToken cancellationToken = default)
+
+    public override async Task<int> SaveChangesAsync(CancellationToken cancellationToken = default)
     {
 
         var domainEntities = ChangeTracker
@@ -40,5 +36,4 @@ public class UserContext(DbContextOptions options, IMediator mediator) : DbConte
 
         return result;
     }
-
 }
