@@ -3,11 +3,11 @@ using Microsoft.AspNetCore.Mvc.RazorPages;
 
 namespace Pictify.Web.Pages;
 
-public class ChatModel : PageModel
+public class ChatHubModel : PageModel
 {
-    private readonly ILogger<ChatModel> _logger;
+    private readonly ILogger<ChatHubModel> _logger;
 
-    public ChatModel(ILogger<ChatModel> logger)
+    public ChatHubModel(ILogger<ChatHubModel> logger)
     {
         _logger = logger;
     }

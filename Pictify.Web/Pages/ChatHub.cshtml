@@ -1,7 +1,7 @@
 @page
-@model ChatModel
+@model ChatHubModel
 @{
-    viewdata["Title"] = "Chat";
+    ViewData["Title"] = "ChatHub";
 }
 
 <!DOCTYPE html>
@@ -21,7 +21,7 @@
 
     <script>
         const connection = new signalR.HubConnectionBuilder()
-            .withUrl("/Chat")
+            .withUrl("/chat")
             .build();
 
         connection.start().then(() => {
