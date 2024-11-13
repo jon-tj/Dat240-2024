@@ -16,7 +16,7 @@ builder.Services.AddSignalR();
 
 app.UseEndpoints(endpoints =>
 {
-    endpoints.MapHub<ChatHub>("/chat");
+    endpoints.MapHub<ChatHub>("/Chat");
 });
 // Add services to the container.
 // builder.Services.AddControllers();

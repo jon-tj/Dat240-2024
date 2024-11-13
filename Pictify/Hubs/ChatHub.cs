@@ -1,6 +1,6 @@
 using Microsoft.AspNetCore.SignalR;
 
-namespace Pictify.SharedKernel;
+namespace Pictify.Hubs;
 
 public class ChatHub : Hub
 {
