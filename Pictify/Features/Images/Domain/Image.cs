@@ -21,13 +21,3 @@ public class Image: BaseEntity<Guid>
         _imageParts.Add(new ImagePart(filePath));
     }
 }
-
-
-public class ImagePart : BaseEntity<Guid>
-{
-    public ImagePart(string filePath)
-    {
-        FilePath = filePath;
-    }
-    public string FilePath { get; set; }
-}
