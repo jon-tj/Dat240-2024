@@ -19,4 +19,16 @@
       <PackageReference Include="Scrutor" Version="5.0.2" />
     </ItemGroup>
 
+    <ItemGroup>
+      <Folder Include="Features\ImageGuessingGame\Application\" />
+      <Folder Include="Features\ImageGuessingGame\Data\Images\" />
+      <Folder Include="Features\Images\Data\Migrations\" />
+    </ItemGroup>
+
+    <ItemGroup>
+      <Folder Include="Features\ImageGuessingGame\Application\" />
+      <Folder Include="Features\ImageGuessingGame\Data\Images\" />
+      <Folder Include="Features\Images\Data\Migrations\" />
+    </ItemGroup>
+
 </Project>
