@@ -1,5 +1,6 @@
-// In use
 using Microsoft.EntityFrameworkCore;
+using Pictify.Features.Images.Application.Services;
+using Pictify.Features.Images.Data;
 using Pictify.Features.Users.Data;
 using Pictify.SharedKernel;
 
@@ -48,25 +49,39 @@ builder.Services.Scan(scan => scan
 
 // Problems with migrations? Check ADD MIGRATIONS under the file commands.txt
 builder.Services.AddDbContext<UserContext>(options =>
-    options.UseSqlite(
-        builder.Configuration.GetConnectionString("DefaultConnection")
-        ?? throw new InvalidOperationException("Missing connection string in config"),
-        b => b.MigrationsAssembly("Pictify")  // Specify the migrations assembly
-    ));
-
-builder.Services.AddMediatR(cfg => cfg.RegisterServicesFromAssemblyContaining<UserContext>());
-
-// Register MediatR with multiple assemblies if needed
-/*
-builder.Services.AddMediatR(cfg => 
 {
-    cfg.RegisterServicesFromAssembly(typeof(Program).Assembly);          // Main application assembly
-    cfg.RegisterServicesFromAssembly(typeof(UserContext).Assembly);      // Assembly containing UserContext and its handlers
+    options.UseSqlite(builder.Configuration.GetConnectionString("AppDatabase"));
 });
-*/
+builder.Services.AddDbContext<ImageContext>(options =>
+{
+    options.UseSqlite(builder.Configuration.GetConnectionString("AppDatabase"));
+});
 
+builder.Services.AddMediatR(cfg =>
+{
+    cfg.RegisterServicesFromAssemblyContaining<UserContext>();
+    cfg.RegisterServicesFromAssemblyContaining<ImageContext>();
+});
+
+builder.Services.AddScoped<ImageCsvProcessor>();
 
 var app = builder.Build();
+
+
+// Seed the database
+using (var scope = app.Services.CreateScope())
+{
+    var services = scope.ServiceProvider;
+    var context = services.GetRequiredService<ImageContext>();
+    if (context.Images.Any())
+    {
+        Console.WriteLine("Database already seeded");
+    } else {
+        Console.WriteLine("Seeding the database");
+        var csvProcessor = services.GetRequiredService<ImageCsvProcessor>();
+        await csvProcessor.ProcessCsvAsync("db/label_mapping.csv", "db/image_mapping.csv");
+    } 
+}
 
 // Configure the HTTP request pipeline.
 if (!app.Environment.IsDevelopment())

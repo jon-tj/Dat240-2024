@@ -4,4 +4,6 @@ Pictify.Tests/bin/
 Pictify.Tests/obj/
 Pictify.Web/bin/
 Pictify.Web/obj/
-Pictify.Web/db/*
+Pictify.Web/db/app.db
+Pictify.Web/db/app.db-shm
+Pictify.Web/db/app.db-wal
