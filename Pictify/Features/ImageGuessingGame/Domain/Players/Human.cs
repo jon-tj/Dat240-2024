@@ -1,0 +1,12 @@
+using Pictify.Features.Users.Domain;
+
+namespace Pictify.Features.ImageGuessingGame.Domain.Players;
+
+class Human : BasePlayer
+{
+    public Human(User user)
+    {
+        Name = user.Username;
+        
+    }
+}
