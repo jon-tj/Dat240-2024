@@ -87,10 +87,7 @@ app.UseAuthorization();
 
 app.MapRazorPages();
 
-app.UseEndpoints(endpoints =>
-{
-    endpoints.MapHub<ChatHub>("/chat");
-});
+app.MapHub<ChatHub>("/chat");
 
 
 app.Run();
