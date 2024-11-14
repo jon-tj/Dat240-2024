@@ -1,0 +1,11 @@
+using Pictify.Features.ImageGuessingGame.Application.Services;
+using Pictify.SharedKernel;
+
+namespace Pictify.Features.ImageGuessingGame.Domain;
+
+abstract class BasePlayer : BaseEntity<Guid>
+{
+    public IOracleService? oracleService;
+    public IPlayerService? playerService;
+    public string Name = "Player";
+}

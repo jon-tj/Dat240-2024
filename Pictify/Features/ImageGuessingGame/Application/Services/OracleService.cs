@@ -1,21 +1,35 @@
-using Pictify.Features.ImageGuessingGame.Data;
+using FluentResults;
+using MediatR;
+using Pictify.Features.ImageGuessingGame.Domain;
+using Pictify.Features.Images.Application.Services;
 
 namespace Pictify.Features.ImageGuessingGame.Application.Services;
 
-class OracleService : IOracleService
+class OracleService(Game game, Mediator mediator) : IOracleService
 {
-    public void SelectGameImage(GameContext game)
+    private Mediator _mediator = mediator;
+    private Game _game = game;
+
+    public void SelectGameImage(Guid imageId)
     {
-        throw new NotImplementedException();
+        _game.AddGameImage(imageId);
     }
 
-    public int SelectImagePart(GameContext game)
+    public async Task<Result> SelectImagePart(int imagePartId)
     {
-        throw new NotImplementedException();
+        var results = await _mediator.Send(new GetImageById.Request(_game.CurrentImageId));
+
+        if(!results.IsSuccess){
+            Console.WriteLine("Warning: Could not find image referenced by game!");
+            return Result.Fail("Could not find image referenced by game!");
+        }
+        _game.AddImagePart(imagePartId);
+
+        return Result.Ok();
     }
 
-    public bool Verify(string userGuess, GameContext game)
+    public void Verify()
     {
-        throw new NotImplementedException();
+        _game.End();
     }
 }
