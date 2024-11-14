@@ -6,7 +6,7 @@ using Pictify.SharedKernel;
 
 namespace Pictify.Features.Users.Data;
 
-public class UserContext(DbContextOptions options, IMediator mediator) : DbContext(options)
+public class UserContext(DbContextOptions<UserContext> options, IMediator mediator) : DbContext(options)
 {
     public DbSet<User> Users { get; set; }
     
