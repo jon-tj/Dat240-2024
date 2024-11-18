@@ -5,14 +5,9 @@ using Pictify.SharedKernel;
 
 namespace Pictify.Features.ImageGuessingGame.Data;
 
-class GameContext(DbContextOptions<GameContext> options, IMediator mediator) : DbContext(options)
+public class GameContext(DbContextOptions<GameContext> options, IMediator mediator) : DbContext(options)
 {
     public DbSet<Game> Games { get; set; }
-
-    protected override void OnModelCreating(ModelBuilder modelBuilder)
-    {
-        base.OnModelCreating(modelBuilder);
-    }
 
     public override async Task<int> SaveChangesAsync(CancellationToken cancellationToken = default)
     {
