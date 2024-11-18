@@ -3,9 +3,17 @@ using Microsoft.AspNetCore.Mvc.RazorPages;
 
 namespace Pictify.Web.Pages;
 
-public class singlePlayer : PageModel {
+public class singlePlayerModel : PageModel {
     
-    // TODO
-    public singlePlayer() {}
+    private readonly ILogger<ChatHubModel> _logger;
+
+    public singlePlayerModel(ILogger<ChatHubModel> logger)
+    {
+        _logger = logger;
+    }
+
+    public void OnGet()
+    {
+    }
 
 }

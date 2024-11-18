@@ -1,0 +1,114 @@
+@page
+@model singlePlayerModel
+@{
+    ViewData["Title"] = "Play";
+}
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/microsoft-signalr/3.1.18/signalr.min.js"></script>
+    <link rel="stylesheet" href="~/css/style.css" asp-append-version="true"/>
+    <link rel="stylesheet" href="~/css/game.css" asp-append-version="true"/>
+</head>
+<body>
+
+    <header>
+        <aside style="padding-left: 5em;">
+            <h2>Image Guessing Game</h2>
+        </aside>
+    </header>
+    <section class="game">
+        <!-- Game -->
+        <aside class="players">
+            <!-- Players -->
+            <div id="players-container">
+                <table class="players-overview">
+                    <tbody>
+                        <tr class="dark">
+                            <td>#1</td>
+                            <td>Jon</td>
+                            <td>Oracle</td>
+                        </tr>
+                        
+                        <tr class="light">
+                            <td>#2</td>
+                            <td>Jon</td>
+                            <td>Guessing</td>
+                        </tr>
+                        
+                        <tr class="dark">
+                            <td>#3</td>
+                            <td>Jon</td>
+                            <td>Guessing</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+            
+            <!-- Player actions -->
+            <div id="player-actions-container" class="actions">
+                <button class="btn-primary">
+                    Vote kick
+                </button>
+                <button class="btn-primary">
+                    Leave
+                </button>
+            </div>
+        </aside>
+        <aside class="image">
+            <!-- Image -->
+            <div id="image-container">
+                <canvas id="game-image" width="600" height="500">
+                    Your browser cannot display the canvas.
+                </canvas>
+            </div>
+
+        </aside>
+        <aside class="chat">
+            <!-- Chat -->
+            <div id="messages-container">
+                <section class="message">
+                    <header>Jon said:</header>
+                    <section>YOOOO whats up my people. We are designing a website.</section>
+                </section>
+            </div>
+
+            <!-- Chat actions -->
+            <div id="message-actions-container" class="actions">
+
+                <input type="text" id="userInput" placeholder="Enter your name" />
+                <input type="text" id="messageInput" placeholder="Enter your message" />
+                <button class="btn-primary" onclick="sendMessage()">Send</button>
+            </div>
+        </aside>
+    </section>
+
+
+    <script>
+        const connection = new signalR.HubConnectionBuilder()
+            .withUrl("/chat")
+            .build();
+
+        connection.start().then(() => {
+            console.log("Connected!");
+        }).catch(err => console.error("Error connecting to SignalR:", err));
+
+        // Listen for incoming messages from the server
+        connection.on("ReceiveMessage", (user, message) => {
+            const messageElement = document.createElement("div");
+            messageElement.textContent = `${user}: ${message}`;
+            document.getElementById("messagesList").appendChild(messageElement);
+        });
+
+        function sendMessage() {
+            const user = document.getElementById("userInput").value;
+            const message = document.getElementById("messageInput").value;
+            connection.invoke("SendMessage", user, message)
+                .catch(err => console.error("Error sending message:", err));
+        }
+    </script>
+</body>
+</html>
