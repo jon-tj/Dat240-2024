@@ -11,10 +11,10 @@ namespace Pictify.Web.Pages
         // Property to check if the user is authenticated
         public bool IsUserAuthenticated { get; set; }
 
-        public IndexModel(ILogger<IndexModel> logger)
-        {
-            _logger = logger;
-        }
+            public IndexModel(ILogger<IndexModel> logger)
+            {
+                _logger = logger;
+            }
 
         public IActionResult OnGet()
         {

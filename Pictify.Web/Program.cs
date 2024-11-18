@@ -6,11 +6,16 @@ using Pictify.SharedKernel;
 using Pictify.Features.Users.Domain;
 using Microsoft.AspNetCore.Identity;
 
+using Pictify.Features.Users.Domain;
+using Microsoft.AspNetCore.Identity;
+
 
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.IdentityModel.Tokens;
 using Pictify.Features.Users.Application;
+using Pictify.Features.Users.Application;
 using System.Text;
+
 using Pictify.Features.ImageGuessingGame.Data;
 
 
@@ -116,7 +121,9 @@ app.UseStaticFiles();
 app.UseRouting();
 
 app.UseAuthentication();
+app.UseAuthentication();
 app.UseAuthorization();
+
 
 
 app.MapRazorPages();
