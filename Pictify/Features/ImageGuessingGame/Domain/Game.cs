@@ -10,7 +10,7 @@ public class Game : BaseEntity<Guid> {
         Zombie
     }
     public int CurrentRound {get; set; }
-    public readonly List<BasePlayer> Players = [];
+    public List<BasePlayer> Players { get; protected set; } = new List<BasePlayer>();
     internal Status status;
 
     private readonly List<Guid> _imageIds = [];

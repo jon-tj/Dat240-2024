@@ -17,6 +17,31 @@ namespace Pictify.Features.ImageGuessingGame.Data.Migrations
 #pragma warning disable 612, 618
             modelBuilder.HasAnnotation("ProductVersion", "8.0.10");
 
+            modelBuilder.Entity("Pictify.Features.ImageGuessingGame.Domain.BasePlayer", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("TEXT");
+
+                    b.Property<Guid?>("GameId")
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("PlayerType")
+                        .IsRequired()
+                        .HasMaxLength(13)
+                        .HasColumnType("TEXT");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("GameId");
+
+                    b.ToTable("BasePlayer");
+
+                    b.HasDiscriminator<string>("PlayerType").HasValue("BasePlayer");
+
+                    b.UseTphMappingStrategy();
+                });
+
             modelBuilder.Entity("Pictify.Features.ImageGuessingGame.Domain.Game", b =>
                 {
                     b.Property<Guid>("Id")
@@ -29,6 +54,32 @@ namespace Pictify.Features.ImageGuessingGame.Data.Migrations
                     b.HasKey("Id");
 
                     b.ToTable("Games");
+                });
+
+            modelBuilder.Entity("Pictify.Features.ImageGuessingGame.Domain.Players.Bot", b =>
+                {
+                    b.HasBaseType("Pictify.Features.ImageGuessingGame.Domain.BasePlayer");
+
+                    b.HasDiscriminator().HasValue("Bot");
+                });
+
+            modelBuilder.Entity("Pictify.Features.ImageGuessingGame.Domain.Players.Human", b =>
+                {
+                    b.HasBaseType("Pictify.Features.ImageGuessingGame.Domain.BasePlayer");
+
+                    b.HasDiscriminator().HasValue("Human");
+                });
+
+            modelBuilder.Entity("Pictify.Features.ImageGuessingGame.Domain.BasePlayer", b =>
+                {
+                    b.HasOne("Pictify.Features.ImageGuessingGame.Domain.Game", null)
+                        .WithMany("Players")
+                        .HasForeignKey("GameId");
+                });
+
+            modelBuilder.Entity("Pictify.Features.ImageGuessingGame.Domain.Game", b =>
+                {
+                    b.Navigation("Players");
                 });
 #pragma warning restore 612, 618
         }

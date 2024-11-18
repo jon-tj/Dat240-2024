@@ -6,6 +6,7 @@ class Bot : BasePlayer
     public Bot()
     {
         Name = "Bot";
-        
     }
+    public Bot(string name):base(name){}
+
 }
