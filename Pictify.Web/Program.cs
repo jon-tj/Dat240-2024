@@ -70,19 +70,27 @@ builder.Services.AddScoped<ImageCsvProcessor>();
 var app = builder.Build();
 
 
-// Seed the database
 using (var scope = app.Services.CreateScope())
 {
     var services = scope.ServiceProvider;
-    var context = services.GetRequiredService<ImageContext>();
-    if (context.Images.Any())
+    var userContext = services.GetRequiredService<UserContext>();
+    var imageContext = services.GetRequiredService<ImageContext>();
+
+    // Migrate the database if necessary
+    await userContext.Database.MigrateAsync();
+    await imageContext.Database.MigrateAsync();
+
+    // Seed data if necessary
+    if (imageContext.Images.Any())
     {
         Console.WriteLine("Database already seeded");
-    } else {
+    }
+    else
+    {
         Console.WriteLine("Seeding the database");
         var csvProcessor = services.GetRequiredService<ImageCsvProcessor>();
         await csvProcessor.ProcessCsvAsync("db/label_mapping.csv", "db/image_mapping.csv");
-    } 
+    }
 }
 
 // Configure the HTTP request pipeline.
