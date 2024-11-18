@@ -34,6 +34,8 @@ RUN dotnet publish "Pictify.Web.csproj" -c $BUILD_CONFIGURATION -o /app/publish 
 RUN dotnet ef database update -c ImageContext && dotnet ef database update -c UserContext
 
 FROM base AS final
+USER root
 WORKDIR /app
 COPY --from=publish /app/publish .
+USER app
 ENTRYPOINT ["dotnet", "Pictify.Web.dll"]
