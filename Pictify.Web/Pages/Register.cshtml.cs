@@ -14,12 +14,17 @@ namespace Pictify.Web.Pages
         private readonly AuthService _authService;
 
         [BindProperty]
+        [Required(ErrorMessage = "Username is required.")]
         public string Username { get; set; }
 
         [BindProperty]
+        [Required(ErrorMessage = "Password is required.")]
+        
         public string Password { get; set; }
 
         [BindProperty]
+        [Required(ErrorMessage = "Email is required.")]
+        [EmailAddress(ErrorMessage = "Please enter a valid email address.")]
         public string Email { get; set; }
 
         public RegisterModel(AuthService authService)
