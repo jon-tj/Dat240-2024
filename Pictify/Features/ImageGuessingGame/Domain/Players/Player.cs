@@ -3,7 +3,7 @@ using Pictify.SharedKernel;
 
 namespace Pictify.Features.ImageGuessingGame.Domain;
 
-abstract class BasePlayer : BaseEntity<Guid>
+public abstract class BasePlayer : BaseEntity<Guid>
 {
     public IOracleService? oracleService;
     public IPlayerService? playerService;

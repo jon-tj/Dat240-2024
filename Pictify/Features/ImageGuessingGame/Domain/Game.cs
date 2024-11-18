@@ -2,7 +2,7 @@ using Pictify.SharedKernel;
 
 namespace Pictify.Features.ImageGuessingGame.Domain;
 
-class Game : BaseEntity<Guid> {
+public class Game : BaseEntity<Guid> {
     
     public enum Status{
         InProgress,
