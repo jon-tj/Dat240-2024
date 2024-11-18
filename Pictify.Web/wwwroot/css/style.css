@@ -2,7 +2,12 @@
   --text: black;
   
   --background: white;
+  --smoke: #dedede;
+  --accent: #b9b9b9;
   --outline_color: lightgray;
+  --primary-dark: #fc6a08;
+  --primary: #fb8332;
+  --primary-active: #c85000;
 }
 
 body {
@@ -13,7 +18,7 @@ p {
 }
 
 ::placeholder {
-  color: var(--text);
+  color: var(--accent);
   opacity: 1; /* Firefox */
   text-align: center;
 }
