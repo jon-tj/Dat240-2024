@@ -7,6 +7,7 @@ using Pictify.SharedKernel;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.IdentityModel.Tokens;
 using System.Text;
+using Pictify.Features.ImageGuessingGame.Data;
 
 
 var builder = WebApplication.CreateBuilder(args);
@@ -50,6 +51,10 @@ builder.Services.Scan(scan => scan
     .WithTransientLifetime());
 
 // Problems with migrations? Check ADD MIGRATIONS under the file commands.txt
+builder.Services.AddDbContext<GameContext>(options =>
+{
+    options.UseSqlite(builder.Configuration.GetConnectionString("AppDatabase"));
+});
 builder.Services.AddDbContext<UserContext>(options =>
 {
     options.UseSqlite(builder.Configuration.GetConnectionString("AppDatabase"));
