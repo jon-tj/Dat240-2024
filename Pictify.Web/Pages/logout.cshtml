@@ -1,0 +1,12 @@
+@page
+@model Pictify.Web.Pages.LogoutModel
+@{
+    ViewData["Title"] = "Logout";
+}
+
+<div class="text-center">
+    <h1 class="display-4">Logging Out</h1>
+    <form method="post" asp-page-handler="Logout">
+        <button type="submit" class="btn btn-primary">Logout</button>
+    </form>
+</div>

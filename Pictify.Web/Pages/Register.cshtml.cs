@@ -1,40 +1,50 @@
-using System.Data.Common;
 using FluentResults;
-
 using Microsoft.AspNetCore.Mvc.RazorPages;
-using MediatR;
-using Pictify.Features.Users.Data;
 using Microsoft.AspNetCore.Mvc;
+using Pictify.Features.Users.Application;
 using Pictify.Features.Users.Application.Services;
+using System;
+using System.Linq;
+using System.Threading.Tasks;
 
-
-namespace Pictify.Web.Pages;
-
-public class RegisterModel : PageModel 
+namespace Pictify.Web.Pages
 {
-    private readonly IMediator _mediator;
-    private readonly UserContext _db;
-    public RegisterModel(IMediator mediator, UserContext db) {
-        _mediator = mediator ?? throw new ArgumentNullException(nameof( mediator));
-        _db = db ?? throw new System.ArgumentNullException(nameof(db));
-    }
-
-    public void OnGet() { }
-
-    public async Task<IActionResult> OnPostRegisterUser(string username, string password, string email)
+    public class RegisterModel : PageModel 
     {
-        // Console.WriteLine($"Registering a new account: {username}, {password}, {email}");
-        
-        // Send the registration request to the handler
-        var result = await _mediator.Send(new RegisterUser.Request(username, password, email));
+        private readonly AuthService _authService;
 
-        if (result.IsSuccess)
+        [BindProperty]
+        public string Username { get; set; }
+
+        [BindProperty]
+        public string Password { get; set; }
+
+        [BindProperty]
+        public string Email { get; set; }
+
+        public RegisterModel(AuthService authService)
         {
-            return RedirectToPage("Login");
+            _authService = authService ?? throw new ArgumentNullException(nameof(authService));
         }
 
-        // If registration fails, add the error message to ModelState
-        ModelState.AddModelError(string.Empty, result.Errors.First().Message);
-        return Page();
+        public void OnGet() { }
+
+        public async Task<IActionResult> OnPostAsync()
+        {
+            if (!ModelState.IsValid)
+            {
+                return Page();
+            }
+
+            var result = await _authService.RegisterAsync(new RegisterUser.Request(Username, Password, Email));
+
+            if (result.IsSuccess)
+            {
+                return RedirectToPage("Login");
+            }
+
+            ModelState.AddModelError(string.Empty, result.Errors.First().Message);
+            return Page();
+        }
     }
 }
