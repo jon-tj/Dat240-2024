@@ -7,6 +7,7 @@ class Human : BasePlayer
     public Human(User user)
     {
         Name = user.Username;
-        
     }
+    public Human(string name):base(name){}
+    public Human(){}
 }
