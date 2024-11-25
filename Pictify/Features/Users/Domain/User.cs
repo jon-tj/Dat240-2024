@@ -13,9 +13,9 @@ namespace Pictify.Features.Users.Domain
             AddUserCreatedEvent(); 
         }
 
-        public User(string username, string passwordHash, string email) : this() 
+        public User(string userName, string passwordHash, string email) : this() 
         {
-            UserName = username;
+            UserName = userName;  
             Email = email;
             PasswordHash = passwordHash;
         }
