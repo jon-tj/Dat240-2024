@@ -1,6 +1,7 @@
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.RazorPages;
 using Microsoft.Extensions.Logging;
+
 namespace Pictify.Web.Pages
 {
     public class LogoutModel : PageModel
@@ -15,6 +16,8 @@ namespace Pictify.Web.Pages
         {
             // Remove the JwtToken cookie to log out the user
             Response.Cookies.Delete("JwtToken");
+
+            // Redirect to the Login page after logout
             return RedirectToPage("/Login");
         }
     }

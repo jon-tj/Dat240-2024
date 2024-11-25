@@ -27,7 +27,7 @@ builder.Services.AddScoped<AuthService>();
 
 
 // Add Identity services
-builder.Services.AddIdentity<User, IdentityRole>()
+builder.Services.AddIdentity<User, IdentityRole<Guid>>()
     .AddEntityFrameworkStores<UserContext>()
     .AddDefaultTokenProviders();
 

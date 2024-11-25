@@ -7,34 +7,13 @@
 <div class="text-center">
     <h1 class="display-4">Welcome to the Image Guessing Game!</h1>
     <p>Challenge yourself and see if you can guess the image based on the clues!</p>
-    
-    <!-- Check if user is logged in -->
-    @if (Model.IsUserAuthenticated)
-    {
+ 
         <p>Welcome, @User.Identity.Name! Ready to play?</p> <!-- DOesnt seem like getting the user (FIX)-->
-        <a  href="/ChatHub">Multiplayer</a> <!-- Multiplayer -->
+        <a  href="/ChatHub">ChatHub</a>
 
-        <a  href="/join">Single Player</a> <!-- Button to join a game -->
+        <a  href="/join">Single Player</a> 
 
-         <!-- Logout button -->
-        <form method="post" asp-page-handler="Logout">
-            <button type="submit">Log Out</button>
-            <button></button>
-        </form>
+        <a href="/Logout">Log Out</a>
         
-    }
-    else 
-    {
-
-        <hr />
-        <h3>How to Play:</h3>
-        <ul>
-            <li>The Proposer selects an image and a segment to show.</li>
-            <li>The Guesser guesses the label based on the image segment.</li>
-            <li>If the guess is wrong, more segments are revealed!</li>
-            <li>The goal is to guess the label with the least segments uncovered!</li>
-        </ul>
-
-        <p>To play, please <a href="/Register">create an account</a> or <a href="/Login">log in</a>.</p>
-    }
+   
 </div>

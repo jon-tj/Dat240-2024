@@ -1,8 +1,6 @@
 using Microsoft.AspNetCore.Mvc.RazorPages;
 using Microsoft.Extensions.Logging;
-using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
-
 
 namespace Pictify.Web.Pages
 {
@@ -18,26 +16,19 @@ namespace Pictify.Web.Pages
             _logger = logger;
         }
 
-        // OnGet method to check if the user is logged in
-        public void OnGet()
+        public IActionResult OnGet()
         {
-            // Check if the user is authenticated and set the property
-            IsUserAuthenticated = User.Identity.IsAuthenticated;
-            Console.WriteLine("HIii----");
-
-             var token = Request.Cookies["JwtToken"];
+            // Check if the user is aut
+            var token = Request.Cookies["JwtToken"];
             IsUserAuthenticated = !string.IsNullOrEmpty(token);
             Console.WriteLine($"IsAuthenticated: {IsUserAuthenticated}");
-        }
-        // OnPostLogout method to handle logout
-        public IActionResult OnPostLogout()
-        {
-            // Remove the JwtToken cookie to log out the user
-            Response.Cookies.Delete("JwtToken");
 
-            // Redirect to the login page after logout
-            return RedirectToPage("/Login");
+            if (!IsUserAuthenticated)
+            {
+                // Redirect to login page if not authenticated
+                return RedirectToPage("/Login");
+            }
+            return Page();
         }
     }
 }
-

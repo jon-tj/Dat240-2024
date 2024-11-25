@@ -27,10 +27,25 @@ namespace Pictify.Web.Pages
             _authService = authService ?? throw new ArgumentNullException(nameof(authService));
         }
 
-        public void OnGet() { }
+        public IActionResult OnGet()
+        {
+            if (User.Identity.IsAuthenticated)
+            {
+                // Redirect the logged-in user to a different page (e.g., the homepage or dashboard)
+                return RedirectToPage("Index"); // Redirect to Index page as an example
+            }
+
+            return Page(); // Show registration form if not logged in
+        }
 
         public async Task<IActionResult> OnPostAsync()
         {
+            if (User.Identity.IsAuthenticated)
+            {
+                // Redirect the logged-in user to a different page (e.g., the homepage or dashboard)
+                return RedirectToPage("Index"); // Redirect to Index page as an example
+            }
+
             if (!ModelState.IsValid)
             {
                 return Page();

@@ -3,50 +3,52 @@ using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
 using BCrypt.Net;
-
 using MediatR;
 using Microsoft.EntityFrameworkCore;
 using Pictify.Features.Users.Data;
 using Pictify.Features.Users.Domain;
 using FluentResults; // For better result handling
 
-namespace Pictify.Features.Users.Application.Services;
-
-public class RegisterUser
+namespace Pictify.Features.Users.Application.Services
 {
-    public record Request(string Username, string Password, string Email) : IRequest<Result>;
-
-    public class Handler : IRequestHandler<Request, Result>
+    public class RegisterUser
     {
-        private readonly UserContext _db;
+        public record Request(string Username, string Password, string Email) : IRequest<Result>;
 
-        public Handler(UserContext db)
+      public class Handler : IRequestHandler<Request, Result>
         {
-            _db = db ?? throw new ArgumentNullException(nameof(db));
-        }
+            private readonly UserContext _db;
+            private readonly IMediator _mediator;
 
-        public async Task<Result> Handle(Request request, CancellationToken cancellationToken)
-        {
-            var existingUser = await _db.Users
-                .FirstOrDefaultAsync(u => u.Username == request.Username, cancellationToken);
-
-            if (existingUser != null)
+            public Handler(UserContext db, IMediator mediator)
             {
-                return Result.Fail("Username already exists");
+                _db = db ?? throw new ArgumentNullException(nameof(db));
+                _mediator = mediator ?? throw new ArgumentNullException(nameof(mediator)); // Initialize IMediator
             }
 
-            // Hash the password before saving (You may use a secure hash algorithm like BCrypt)
-            var passwordHash = BCrypt.Net.BCrypt.HashPassword(request.Password);
+            public async Task<Result> Handle(Request request, CancellationToken cancellationToken)
+            {
+                // Check if the username already exists
+                var existingUser = await _db.Users
+                    .FirstOrDefaultAsync(u => u.UserName == request.Username, cancellationToken);
 
-            // Create a new user
-            var user = new User(request.Username, passwordHash, request.Email);
+                if (existingUser != null)
+                {
+                    return Result.Fail("Username already exists");
+                }
 
-            // Add the user to the database
-            _db.Users.Add(user);
-            await _db.SaveChangesAsync(cancellationToken);
+                // Create a new user (UserManager will handle password hashing)
+                var user = new User(request.Username, request.Password, request.Email);
 
-            // Returning success message
-            return Result.Ok();
+                // Add the user to the database
+                _db.Users.Add(user);
+                await _db.SaveChangesAsync(cancellationToken);
+                await _mediator.Publish(user.DomainEvents, cancellationToken);
+                user.ClearDomainEvents();
+
+                return Result.Ok();
+            }
         }
+
     }
 }
