@@ -1,15 +1,14 @@
-using System;
 using System.IdentityModel.Tokens.Jwt;
 using System.Security.Claims;
 using System.Text;
+using FluentResults;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.Extensions.Configuration;
+using Microsoft.Extensions.Logging;
 using Microsoft.IdentityModel.Tokens;
 using Pictify.Features.Users.Domain;
-using FluentResults;
-using Pictify.Features.Users.Application.Services;
-using Microsoft.Extensions.Logging;
-namespace Pictify.Features.Users.Application;
+
+namespace Pictify.Features.Users.Application.Services;
 
 public class AuthService
 {
@@ -60,8 +59,8 @@ public class AuthService
         
         var claims = new List<Claim>
         {
-            new Claim(ClaimTypes.Name, user.UserName),
-            new Claim(ClaimTypes.NameIdentifier, user.Id.ToString())
+            new (ClaimTypes.Name, user.UserName),
+            new (ClaimTypes.NameIdentifier, user.Id.ToString())
         };
 
         var key = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(_configuration["Jwt:Key"]));

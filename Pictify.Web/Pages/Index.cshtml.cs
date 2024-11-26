@@ -1,33 +1,33 @@
+using System.Security.Claims;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc.RazorPages;
 using Microsoft.Extensions.Logging;
 using Microsoft.AspNetCore.Mvc;
+using Pictify.Features.Users.Application.Services;
 
 namespace Pictify.Web.Pages
 {
-    public class IndexModel : PageModel
+    [Authorize]
+    public class IndexModel(AuthService authService, ILogger<IndexModel> logger) : PageModel
     {
-        private readonly ILogger<IndexModel> _logger;
-
+        
         // Property to check if the user is authenticated
-        public bool IsUserAuthenticated { get; set; }
-
-            public IndexModel(ILogger<IndexModel> logger)
-            {
-                _logger = logger;
-            }
-
+        public string Username { get; set; }
+        public string UserId { get; set; }
+        public bool IsUserAuthenticated => User?.Identity?.IsAuthenticated ?? false;
         public IActionResult OnGet()
         {
-            // Check if the user is aut
-            var token = Request.Cookies["JwtToken"];
-            IsUserAuthenticated = !string.IsNullOrEmpty(token);
-            Console.WriteLine($"IsAuthenticated: {IsUserAuthenticated}");
-
             if (!IsUserAuthenticated)
             {
-                // Redirect to login page if not authenticated
                 return RedirectToPage("/Login");
             }
+
+            // Get user information from claims
+            Username = User.FindFirst(ClaimTypes.Name)?.Value;
+            UserId = User.FindFirst(ClaimTypes.NameIdentifier)?.Value;
+
+            logger.LogInformation($"User {Username} accessed the Index page");
+
             return Page();
         }
     }

@@ -1,5 +1,4 @@
 using FluentResults;
-using Pictify.Features.ImageGuessingGame.Data;
 
 namespace Pictify.Features.ImageGuessingGame.Application.Services;
 
