@@ -1,8 +1,10 @@
 ﻿services:
   pictify.web:
-    image: pictify.web
     build:
       context: .
       dockerfile: Pictify.Web/Dockerfile
     ports: 
       - "5005:8080"
+    volumes:
+      - ./Pictify.Web/db:/app/db
+    user: "${UID}:${GID}"
