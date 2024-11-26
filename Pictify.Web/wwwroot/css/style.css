@@ -21,6 +21,7 @@ p {
   color: var(--accent);
   opacity: 1; /* Firefox */
   text-align: center;
+  font-style: italic;
 }
 
 ::-ms-input-placeholder { /* Edge 12 -18 */
