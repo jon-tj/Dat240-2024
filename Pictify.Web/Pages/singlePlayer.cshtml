@@ -74,6 +74,25 @@
             console.log("Connected!");
         }).catch(err => console.error("Error connecting to SignalR:", err));
 
+        // Listen for a single fragment (for player)
+        connection.on("ReceiveFragment", (imageId, fragmentUrl) => {
+            const container = document.getElementById("fragment-container");
+            const img = document.createElement("img");
+            img.src = fragmentUrl;
+            container.appendChild(img);
+        });
+
+        // Listen for all fragments (for oracle)
+        connection.on("ReceiveAllFragments", (imageId, fragmentUrls) => {
+            const container = document.getElementById("oracle-container");
+            container.innerHTML = ''; // Clear previous images
+            fragmentUrls.forEach(url => {
+                const img = document.createElement("img");
+                img.src = url;
+                container.appendChild(img);
+            });
+        });
+
         // Listen for incoming messages from the server
         connection.on("ReceiveMessage", (user, message) => {
             const messageElement = document.createElement("div");

@@ -7,4 +7,14 @@ public class ChatHub : Hub
         await Clients.All.SendAsync("ReceiveMessage", user, message);
     }
 
+    public async Task SendSingleFragment(string imageId, string fragmentPath)
+    {
+        await Clients.Caller.SendAsync("ReceiveFragment", imageId, fragmentPath);
+    }
+
+    public async Task SendAllFragments(string imageId, List<string> fragmentPaths)
+    {
+        await Clients.Caller.SendAsync("ReceiveAllFragments", imageId, fragmentPaths);
+    }
+
 }
