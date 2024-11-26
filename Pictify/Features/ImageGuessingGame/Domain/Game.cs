@@ -1,3 +1,4 @@
+using Pictify.Features.ImageGuessingGame.Domain.Players;
 using Pictify.SharedKernel;
 
 namespace Pictify.Features.ImageGuessingGame.Domain;
@@ -10,7 +11,7 @@ public class Game : BaseEntity<Guid> {
         Zombie
     }
     public int CurrentRound {get; set; }
-    public List<BasePlayer> Players { get; protected set; } = new List<BasePlayer>();
+    public List<BasePlayer> Players { get; protected set; } = new ();
     internal Status status;
 
     private readonly List<Guid> _imageIds = [];

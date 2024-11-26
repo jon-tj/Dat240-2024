@@ -20,7 +20,7 @@ namespace Pictify.Features.Users.Data
         _mediator = mediator;
     }
 
-    public DbSet<User> Users { get; set; }
+    public new DbSet<User> Users { get; set; }
 
     public override async Task<int> SaveChangesAsync(CancellationToken cancellationToken = default)
     {

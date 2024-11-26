@@ -1,4 +1,3 @@
-using Pictify.Features.Users.Domain;
 
 namespace Pictify.Features.ImageGuessingGame.Domain.Players;
 
