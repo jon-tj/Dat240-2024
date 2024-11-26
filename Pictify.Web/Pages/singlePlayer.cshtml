@@ -70,10 +70,6 @@
         <aside class="chat">
             <!-- Chat -->
             <div id="messages-container">
-                <section class="message">
-                    <header>Jon said:</header>
-                    <section>YOOOO whats up my people. We are designing a website.</section>
-                </section>
             </div>
 
             <!-- Chat actions -->
@@ -99,8 +95,12 @@
         // Listen for incoming messages from the server
         connection.on("ReceiveMessage", (user, message) => {
             const messageElement = document.createElement("div");
-            messageElement.textContent = `${user}: ${message}`;
-            document.getElementById("messagesList").appendChild(messageElement);
+            messageElement.innerHTML = `
+                <section class="message">
+                    <header>${user} said:</header>
+                    <section>${message}</section>
+                </section>`;
+            document.getElementById("messages-container").appendChild(messageElement);
         });
 
         function sendMessage() {
