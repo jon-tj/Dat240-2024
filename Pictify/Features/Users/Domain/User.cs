@@ -1,31 +1,25 @@
 using System;
 using Pictify.SharedKernel;
+using System.ComponentModel.DataAnnotations;
 
 namespace Pictify.Features.Users.Domain
 {
     public record UserCreatedEvent(User User) : IDomainEvent;
 
     public class User : IdentityBaseEntity
-    {
-        public User() : base()
+    {    public User()
+        {}
+       
+        public User(string username, string passwordHash, string email)
         {
-            RegisterDate = DateTime.UtcNow;
-            AddUserCreatedEvent(); 
-        }
-
-        public User(string userName, string passwordHash, string email) : this() 
-        {
-            UserName = userName;  
-            Email = email;
+            UserName = username;
             PasswordHash = passwordHash;
+            Email = email;
+            var userCreated = new UserCreatedEvent(this);
+            AddDomainEvent(userCreated);
         }
-
-        public DateTime RegisterDate { get; init; }
-
-        private void AddUserCreatedEvent() //test
-        {
-            var userCreatedEvent = new UserCreatedEvent(this);
-            AddDomainEvent(userCreatedEvent);  // Adds the event once
-        }
+        
+        public DateTime RegisterDate { get; init; } = DateTime.UtcNow;
     }
+
 }

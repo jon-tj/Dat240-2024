@@ -5,4 +5,5 @@ namespace Pictify.Features.Users.Application
         public string UserName { get; set; }
         public string Password { get; set; }
     }
+
 }

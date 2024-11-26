@@ -6,6 +6,7 @@ using Pictify.Features.Users.Application.Services;
 using System;
 using System.Linq;
 using System.Threading.Tasks;
+using System.ComponentModel.DataAnnotations;
 
 namespace Pictify.Web.Pages
 {
