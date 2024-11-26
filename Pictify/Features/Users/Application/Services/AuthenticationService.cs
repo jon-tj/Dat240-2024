@@ -1,11 +1,14 @@
-/*
-using Microsoft.AspNetCore.Identity;
-using Microsoft.Extensions.Configuration;
-using Microsoft.IdentityModel.Tokens;
+using System;
 using System.IdentityModel.Tokens.Jwt;
 using System.Security.Claims;
 using System.Text;
-
+using Microsoft.AspNetCore.Identity;
+using Microsoft.Extensions.Configuration;
+using Microsoft.IdentityModel.Tokens;
+using Pictify.Features.Users.Domain;
+using FluentResults;
+using Pictify.Features.Users.Application.Services;
+using Microsoft.Extensions.Logging;
 namespace Pictify.Features.Users.Application;
 
 public class AuthService
@@ -14,32 +17,38 @@ public class AuthService
     private readonly UserManager<User> _userManager;
     private readonly SignInManager<User> _signInManager;
 
-    public AuthService(IConfiguration configuration, UserManager<User> userManager, SignInManager<User> signInManager)
+    private readonly ILogger<AuthService> _logger;
+
+    public AuthService(IConfiguration configuration, UserManager<User> userManager, SignInManager<User> signInManager, ILogger<AuthService> logger)
     {
         _configuration = configuration;
         _userManager = userManager;
         _signInManager = signInManager;
+        _logger = logger;
     }
 
     // Register a user
-    public async Task<IdentityResult> RegisterAsync(UserRegister model)
+    public async Task<Result> RegisterAsync(RegisterUser.Request request)
     {
-        var user = new User
-        {
-            UserName = model.UserName,
-        };
-
-        var result = await _userManager.CreateAsync(user, model.Password);
-        return result;
+        var user = new User(request.Username, request.Password, request.Email);
+        var result = await _userManager.CreateAsync(user, request.Password);
+        
+        if (result.Succeeded)
+        {   
+            //display erros 
+            return Result.Ok();
+        }
+        // If user creation failed, return the error
+        return Result.Fail("Registration failed");
     }
 
     // Login a user and return JWT
-    public async Task<string> LoginAsync(UserLogin model)
+    public async Task<string> LoginAsync(UserLogin request)
     {
-        var user = await _userManager.FindByNameAsync(model.UserName);
+        var user = await _userManager.FindByNameAsync(request.UserName); // Corrected to use UserName
         if (user == null) return null;
 
-        var result = await _signInManager.PasswordSignInAsync(user, model.Password, false, false);
+        var result = await _signInManager.PasswordSignInAsync(user, request.Password, false, false);
         if (!result.Succeeded) return null;
 
         return GenerateJwtToken(user);
@@ -48,6 +57,7 @@ public class AuthService
     // Generate JWT token
     private string GenerateJwtToken(User user)
     {
+        
         var claims = new List<Claim>
         {
             new Claim(ClaimTypes.Name, user.UserName),
@@ -67,4 +77,3 @@ public class AuthService
         return new JwtSecurityTokenHandler().WriteToken(token);
     }
 }
-*/

@@ -13,7 +13,7 @@ public class UserDto{
     }
     
     public UserDto(User user){
-        Username = user.Username;
+        Username = user.UserName;
         Email = user.Email;
         RegisterDate = user.RegisterDate;
     }

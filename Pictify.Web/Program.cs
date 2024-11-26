@@ -3,11 +3,22 @@ using Pictify.Features.Images.Application.Services;
 using Pictify.Features.Images.Data;
 using Pictify.Features.Users.Data;
 using Pictify.SharedKernel;
+using Pictify.Features.Users.Domain;
+using Microsoft.AspNetCore.Identity;
+
+using Pictify.Features.Users.Domain;
+using Microsoft.AspNetCore.Identity;
+
 
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.IdentityModel.Tokens;
+using Pictify.Features.Users.Application;
+using Pictify.Features.Users.Application;
 using System.Text;
 using Pictify.Features.ImageGuessingGame.Data;
+
+using Pictify.Features.ImageGuessingGame.Data;
+
 
 
 var builder = WebApplication.CreateBuilder(args);
@@ -19,7 +30,14 @@ builder.Services.AddSignalR();
 
 // Add services to the container.
 // builder.Services.AddControllers();
-// builder.Services.AddScoped<AuthService>();
+builder.Services.AddScoped<AuthService>();
+
+
+// Add Identity services
+builder.Services.AddIdentity<User, IdentityRole<Guid>>()
+    .AddEntityFrameworkStores<UserContext>()
+    .AddDefaultTokenProviders();
+
 
 // Configure JWT ( Json Web Tokens ) user authentication,  SESSIONS < JWS "I AM COOLER" > COOKIES
 builder.Services.AddAuthentication(options =>
@@ -113,7 +131,11 @@ app.UseStaticFiles();
 
 app.UseRouting();
 
+app.UseAuthentication();
+app.UseAuthentication();
 app.UseAuthorization();
+
+
 
 app.MapRazorPages();
 

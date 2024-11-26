@@ -39,12 +39,12 @@ public class UserTests
         // Assert
         var savedUser = await context.Users.FindAsync(user.Id);
         Assert.NotNull(savedUser);
-        Assert.Equal(user.Username, savedUser.Username);
+        Assert.Equal(user.UserName, savedUser.UserName);
         Assert.Equal(user.PasswordHash, savedUser.PasswordHash);
         Assert.Equal(user.Email, savedUser.Email);
     }
 
-    [Fact]
+    [Fact] //(Im not sure bout this part, will look into after my exam! lmk if its urgent!! )
     public async Task SaveChangesAsync_WhenCalled_ShouldPublishDomainEvents()
     {
         // Arrange
@@ -101,3 +101,4 @@ public class UserTests
             Times.Once);
     }
 }
+

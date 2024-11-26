@@ -1,10 +1,19 @@
 ﻿@page
 @model IndexModel
 @{
-    ViewData["Title"] = "Home page";
+    ViewData["Title"] = "Home Page";
 }
 
 <div class="text-center">
-    <h1 class="display-4">Welcome</h1>
-    <p>Learn about <a href="https://learn.microsoft.com/aspnet/core">building Web apps with ASP.NET Core</a>.</p>
+    <h1 class="display-4">Welcome to the Image Guessing Game!</h1>
+    <p>Challenge yourself and see if you can guess the image based on the clues!</p>
+ 
+        <p>Welcome, @User.Identity.Name! Ready to play?</p> <!-- DOesnt seem like getting the user (FIX)-->
+        <a  href="/ChatHub">ChatHub</a>
+
+        <a  href="/join">Single Player</a> 
+
+        <a href="/Logout">Log Out</a>
+        
+   
 </div>
