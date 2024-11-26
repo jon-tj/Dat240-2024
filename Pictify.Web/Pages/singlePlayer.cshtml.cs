@@ -8,12 +8,12 @@ namespace Pictify.Web.Pages;
 
 public class singlePlayerModel : PageModel {
     
-    private readonly ILogger<ChatHubModel> _logger;
+    private readonly ILogger<singlePlayerModel> _logger;
     public string userName="No user";
 
     private readonly IMediator _mediator;
     private readonly UserContext _db;
-    public singlePlayerModel(ILogger<ChatHubModel> logger, IMediator mediator, UserContext db) {
+    public singlePlayerModel(ILogger<singlePlayerModel> logger, IMediator mediator, UserContext db) {
         _mediator = mediator ?? throw new ArgumentNullException(nameof( mediator));
         _db = db ?? throw new ArgumentNullException(nameof(db));
         _logger = logger;
