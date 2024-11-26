@@ -80,10 +80,12 @@ using (var scope = app.Services.CreateScope())
     var services = scope.ServiceProvider;
     var userContext = services.GetRequiredService<UserContext>();
     var imageContext = services.GetRequiredService<ImageContext>();
+    var gameContext = services.GetRequiredService<GameContext>();
 
     // Migrate the database if necessary
     await userContext.Database.MigrateAsync();
     await imageContext.Database.MigrateAsync();
+    await gameContext.Database.MigrateAsync();
 
     // Seed data if necessary
     if (imageContext.Images.Any())
