@@ -1,0 +1,20 @@
+using Pictify.Features.Users.Domain;
+
+public class UserDto{
+    public string Username;
+    public string Email;
+    public DateTime RegisterDate;
+
+    public UserDto(string username, string email, DateTime registerDate)
+    {
+        Username = username;
+        Email = email;
+        RegisterDate = registerDate;
+    }
+    
+    public UserDto(User user){
+        Username = user.Username;
+        Email = user.Email;
+        RegisterDate = user.RegisterDate;
+    }
+}

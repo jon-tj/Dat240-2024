@@ -9,7 +9,6 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/microsoft-signalr/3.1.18/signalr.min.js"></script>
     <link rel="stylesheet" href="~/css/style.css" asp-append-version="true"/>
     <link rel="stylesheet" href="~/css/game.css" asp-append-version="true"/>
 </head>
@@ -24,26 +23,9 @@
         <!-- Game -->
         <aside class="players">
             <!-- Players -->
-            <div id="players-container">
+            <div>
                 <table class="players-overview">
-                    <tbody>
-                        <tr class="dark">
-                            <td>#1</td>
-                            <td>Jon</td>
-                            <td>Oracle</td>
-                        </tr>
-                        
-                        <tr class="light">
-                            <td>#2</td>
-                            <td>Jon</td>
-                            <td>Guessing</td>
-                        </tr>
-                        
-                        <tr class="dark">
-                            <td>#3</td>
-                            <td>Jon</td>
-                            <td>Guessing</td>
-                        </tr>
+                    <tbody id="players-container">
                     </tbody>
                 </table>
             </div>
@@ -75,14 +57,14 @@
             <!-- Chat actions -->
             <div id="message-actions-container" class="actions">
 
-                <input type="text" id="userInput" placeholder="Enter your name" />
-                <input type="text" id="messageInput" placeholder="Enter your message" />
+                <input type="hidden" id="userInput" value="@User.Identity.Name" />
+                <input type="text" id="messageInput" placeholder="Guess image label ..." />
                 <button class="btn-primary" onclick="sendMessage()">Send</button>
             </div>
         </aside>
     </section>
 
-
+    <script src="~/js/singleplayer_ui.js" onload="registerPlayer('@User.Identity.Name')"></script>
     <script>
         const connection = new signalR.HubConnectionBuilder()
             .withUrl("/chat")
