@@ -8,13 +8,6 @@ namespace Pictify.Web.Pages;
 
 public class singlePlayerModel : PageModel {
     
-<<<<<<< HEAD
-    private readonly ILogger<ChatHubModel> _logger;
-
-    public singlePlayerModel(ILogger<ChatHubModel> logger)
-    {
-        _logger = logger;
-=======
     private readonly ILogger<singlePlayerModel> _logger;
     public string userName="No user";
 
@@ -33,7 +26,6 @@ public class singlePlayerModel : PageModel {
         if(getUserResponse.IsSuccess)
             userName = getUserResponse.Value.Username;
         else Console.WriteLine("Error: "+getUserResponse.Reasons.First().Message);
->>>>>>> b6804e800371b4642e7a09babe024bd1284ec265
     }
 
     public void OnGet()
