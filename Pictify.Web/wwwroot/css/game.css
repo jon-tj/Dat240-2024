@@ -26,9 +26,17 @@ aside.image {
     width: calc(50% + 1px - 0.4em);
 }
 
+div#messages-container{
+    overflow-y: scroll;
+    height: calc(100% - 10em);
+    width: calc(100% + 13px);
+    border-bottom: 1px solid var(--smoke);
+}
+
 section.message{
     border-radius: 0.5em;
-    border-bottom-right-radius: 2em;
+    border-bottom-right-radius: 1em;
+    margin-bottom: 0.7em;
     border: 1px solid var(--accent);
     overflow: hidden;
 }
