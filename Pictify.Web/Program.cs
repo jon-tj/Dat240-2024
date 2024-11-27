@@ -80,6 +80,7 @@ builder.Services.Scan(scan => scan
     .AsImplementedInterfaces()
     .WithTransientLifetime());
 
+
 // Problems with migrations? Check ADD MIGRATIONS under the file commands.txt
 builder.Services.AddDbContext<GameContext>(options =>
 {
@@ -109,6 +110,11 @@ builder.Services.AddSignalR(options =>
 });
 var app = builder.Build();
 
+app.UseStaticFiles(new StaticFileOptions
+{
+    FileProvider = new PhysicalFileProvider(Path.Combine(Directory.GetCurrentDirectory(), "db", "images")),
+    RequestPath = "/images"
+});
 
 using (var scope = app.Services.CreateScope())
 {

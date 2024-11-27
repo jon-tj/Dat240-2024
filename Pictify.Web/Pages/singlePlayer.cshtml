@@ -78,7 +78,7 @@
             .build();
 
         function sendAllFragments() {
-            const imageFolder = "ILSVRC2012_val_00005484"; // Replace with the actual ID or retrieve dynamically
+            const imageFolder = "ILSVRC2012_val_00000741"; // Replace with the actual ID or retrieve dynamically
             connection.invoke("SendAllFragments", imageFolder)
                 .catch(err => console.error("Error requesting all fragments:", err));
         }

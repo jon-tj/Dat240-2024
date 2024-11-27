@@ -31,7 +31,7 @@ public class ChatHub : Hub
 
         var imageDirectory = Path.Combine("db", "images", imageFolder);
         var fragmentFiles = Directory.GetFiles(imageDirectory, "*.png");
-        var fragmentPaths = fragmentFiles.Select(f => $"/images/{imageFolder}/{Path.GetFileName(f)}").ToList();
+        var fragmentPaths = fragmentFiles.Select(f => $"images/{imageFolder}/{Path.GetFileName(f)}").ToList();
 
         await Clients.Caller.SendAsync("ReceiveAllFragments", imageFolder, fragmentPaths);
     }
