@@ -1,0 +1,64 @@
+@page
+@model ChatHubModel
+@{
+    ViewData["Title"] = "ChatHub";
+}
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SignalR Chat</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/microsoft-signalr/3.1.18/signalr.min.js"></script>
+</head>
+<body>
+    <h2>Chat Room</h2>
+    <div id="messagesList"></div>
+    <input type="text" id="userInput" placeholder="Enter your name" />
+    <input type="text" id="messageInput" placeholder="Enter your message" />
+    <button onclick="sendMessage()">Send</button>
+    <button onclick="requestImage()">Get Image</button>
+    <img id="assembledImage" alt="Assembled Image" />
+
+
+    <script>
+        const connection = new signalR.HubConnectionBuilder()
+            .withUrl("/chat")
+            .build();
+
+        connection.start().then(() => {
+            console.log("Connected!");
+        }).catch(err => console.error("Error connecting to SignalR:", err));
+
+        // Listen for incoming messages from the server
+        connection.on("ReceiveMessage", (user, message) => {
+            const messageElement = document.createElement("div");
+            messageElement.textContent = `${user}: ${message}`;
+            document.getElementById("messagesList").appendChild(messageElement);
+        });
+
+        function sendMessage() {
+            const user = document.getElementById("userInput").value;
+            const message = document.getElementById("messageInput").value;
+            connection.invoke("SendMessage", user, message)
+                .catch(err => console.error("Error sending message:", err));
+        }
+
+        connection.on("ReceiveImage", (imageData) => {
+            document.getElementById("assembledImage").src = imageData;
+        });
+
+
+        connection.on("Error", (message) => {
+            console.error("Error:", message);
+        });
+
+        function requestImage() {
+            const imageId = "01C6384F-0B5F-4249-B938-13E80E1314AF";
+            connection.invoke("RequestImage", imageId)
+                .catch(err => console.error("Error requesting image:", err));
+        }
+    </script>
+</body>
+</html>
