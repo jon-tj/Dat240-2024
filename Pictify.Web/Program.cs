@@ -5,6 +5,7 @@ using Pictify.Features.Users.Data;
 using Pictify.SharedKernel;
 using Pictify.Features.Users.Domain;
 using Microsoft.AspNetCore.Identity;
+using Microsoft.Extensions.FileProviders;
 
 using Pictify.Features.Users.Domain;
 using Microsoft.AspNetCore.Identity;
@@ -100,7 +101,12 @@ builder.Services.AddMediatR(cfg =>
 });
 
 builder.Services.AddScoped<ImageCsvProcessor>();
-
+builder.Services.AddSignalR(options =>
+{
+    options.MaximumReceiveMessageSize = 100 * 1024 * 1024; // 100 MB
+    options.ClientTimeoutInterval = TimeSpan.FromSeconds(60);
+    options.KeepAliveInterval = TimeSpan.FromSeconds(30);
+});
 var app = builder.Build();
 
 

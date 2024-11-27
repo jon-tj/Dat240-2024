@@ -7,7 +7,7 @@ using Microsoft.AspNetCore.Hosting;
 
 namespace Pictify.Features.Images.Application.Services;
 
-public class GetImageFragments
+public class GetImageFragment
 {
     public record Request(Guid imageId) : IRequest<Result<List<string>>>;
 
