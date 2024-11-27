@@ -11,6 +11,8 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <link rel="stylesheet" href="~/css/style.css" asp-append-version="true"/>
     <link rel="stylesheet" href="~/css/game.css" asp-append-version="true"/>
+            <script src="https://cdnjs.cloudflare.com/ajax/libs/microsoft-signalr/3.1.18/signalr.min.js"></script>
+
 </head>
 <body>
 
@@ -88,9 +90,14 @@
         function sendMessage() {
             const user = document.getElementById("userInput").value;
             const message = document.getElementById("messageInput").value;
+
             connection.invoke("SendMessage", user, message)
+                .then(() => {
+                    document.getElementById("messageInput").value = ""; // Clear the input field
+                })
                 .catch(err => console.error("Error sending message:", err));
         }
+
     </script>
 </body>
 </html>
