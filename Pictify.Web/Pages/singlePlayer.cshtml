@@ -88,7 +88,7 @@
             .build();
 
         function sendAllFragments() {
-            const imageFolder = "ILSVRC2012_val_00000741"; // Replace with the actual ID or retrieve dynamically
+            const imageFolder = "ILSVRC2012_val_00001592"; // Replace with the actual ID or retrieve dynamically
             connection.invoke("SendAllFragments", imageFolder)
                 .catch(err => console.error("Error requesting all fragments:", err));
         }
@@ -129,7 +129,7 @@
                 const y = (canvas.height - img.height) / 2; // Center vertically
                 ctx.drawImage(img, x, y); // Draw image centered
             };
-            img.src = fragmentPath; // Load fragment
+            img.src = fragmentPath;
         });
 
 
