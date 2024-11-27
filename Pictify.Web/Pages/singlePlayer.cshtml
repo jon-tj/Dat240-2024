@@ -73,6 +73,16 @@
 
     <script src="~/js/singleplayer_ui.js" onload="registerPlayer('@User.Identity.Name')"></script>
     <script>
+
+        document.addEventListener("DOMContentLoaded", () => {
+            const canvas = document.getElementById("gameCanvas");
+            const ctx = canvas.getContext("2d");
+
+            // Set the canvas background to white
+            ctx.fillStyle = "white"; // Set the fill color to white
+            ctx.fillRect(0, 0, canvas.width, canvas.height); // Fill the entire canvas with white
+        });
+
         const connection = new signalR.HubConnectionBuilder()
             .withUrl("/chat")
             .build();
@@ -100,7 +110,9 @@
             fragmentPaths.forEach((path) => {
                 const img = new Image();
                 img.onload = function () {
-                    ctx.drawImage(img, 0, 0);
+                    const x = (canvas.width - img.width) / 2; // Center horizontally
+                    const y = (canvas.height - img.height) / 2; // Center vertically
+                    ctx.drawImage(img, x, y); // Draw image centered
                 };
                 img.src = path;
             });
@@ -108,12 +120,14 @@
 
 
         connection.on("ReceiveFragment", (imageId, fragmentPath) => {
-            const canvas = document.getElementById("myCanvas");
+            const canvas = document.getElementById("gameCanvas");
             const ctx = canvas.getContext("2d");
 
             const img = new Image();
             img.onload = function () {
-                ctx.drawImage(img, 0, 0);
+                const x = (canvas.width - img.width) / 2; // Center horizontally
+                const y = (canvas.height - img.height) / 2; // Center vertically
+                ctx.drawImage(img, x, y); // Draw image centered
             };
             img.src = fragmentPath; // Load fragment
         });
