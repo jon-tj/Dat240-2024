@@ -60,8 +60,8 @@
             </div>
 
             <form method="post" enctype="multipart/form-data" asp-page-handler="UploadImage">
-                <div>
-                    <input type="file" id="imageUpload" name="imageUpload" accept="image/*" required /><br>
+                <div id="uploadUserImage">
+                    <input type="file" id="imageUpload" name="imageUpload" accept="image/*" required />
                     <input type="text" id="guessword" name="guessword" placeholder="guessword" required>
                     <input type="text" id="shapesJson" name="shapesJson" placeholder="shapesJson" hidden>
                     <button type="submit" value="Submit">Submit</button>
