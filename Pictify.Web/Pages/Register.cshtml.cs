@@ -40,17 +40,17 @@ namespace Pictify.Web.Pages
             if (User.Identity.IsAuthenticated)
             {
     
-                return RedirectToPage("Index"); // Redirect to Index page as an example
+                return RedirectToPage("Index"); 
             }
 
-            return Page(); // Show registration form if not logged in
+            return Page(); 
         }
 
         public async Task<IActionResult> OnPostAsync()
         {
             if (User.Identity.IsAuthenticated)
             {
-                return RedirectToPage("Index"); // Redirect to Index page as an example
+                return RedirectToPage("Index"); 
             }
 
             if (!ModelState.IsValid)
