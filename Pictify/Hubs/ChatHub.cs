@@ -3,19 +3,32 @@ using MediatR;
 using Microsoft.Extensions.Configuration;
 using Pictify.Features.Images.Application;
 using Pictify.Features.Images.Application.Services;
+using Microsoft.AspNetCore.Authorization;
+using System.Security.Claims;
+using Pictify.Features.ImageGuessingGame.Application;
+using Pictify.Features.ImageGuessingGame.Domain;
 
 namespace Pictify.Hubs;
 
 public class ChatHub(IMediator mediator) : Hub
 {
-    public async void OnGet(string username){
-        
-        Console.WriteLine($"User {username} is connecting to the hub!");
-        
-        await Clients.All.SendAsync("PlayerJoin", username, Context.ConnectionId);
+    [Authorize]
+    public async void PlayerJoin(string gameId=""){
+        if(gameId==string.Empty){
+            var createGameResult = await mediator.Send(new CreateGame.Request());
+            if(!createGameResult.IsSuccess){
+                gameId = createGameResult.Value.Id.ToString();
+            }else{
+                Console.WriteLine("Failed to create game! ");
+                foreach(var e in createGameResult.Reasons)
+                    Console.WriteLine(e);
+            }
+        }
 
-        // Call the base method to ensure normal SignalR processing
-        await base.OnConnectedAsync();
+        string username = Context.User!.FindFirst(ClaimTypes.Name)?.Value!;
+        Console.WriteLine($"User {username} is connecting to game '{gameId}'!");
+        
+        await Clients.All.SendAsync("PlayerJoin", username, Context.ConnectionId, gameId);
     }
     public async Task SendMessage(string user, string message)
     {
@@ -34,9 +47,9 @@ public class ChatHub(IMediator mediator) : Hub
         // Send the path to the client
         await Clients.Caller.SendAsync("ReceiveFragment", imageId, fragmentPath);
     }
-    public async Task SendAllFragments(string imageId)
+    public async Task GetAllFragments(string imageId)
     {
-        Console.WriteLine($"SendAllFragments called with imageFolder: {imageId}");
+        Console.WriteLine($"GetAllFragments called with imageFolder: {imageId}");
         var result = await mediator.Send(new GetFragmentIds.Request(Guid.Parse(imageId)));
         if (!result.IsSuccess)
         {
@@ -46,9 +59,7 @@ public class ChatHub(IMediator mediator) : Hub
         
         var fragmentIds = result.Value;
         
-        
-
-        await Clients.Caller.SendAsync("ReceiveAllFragments", imageId, fragmentIds);
+        await Clients.Caller.SendAsync("ReceiveParts", imageId, fragmentIds);
     }
     
 }

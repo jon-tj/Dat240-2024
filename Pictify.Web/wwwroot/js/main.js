@@ -1,34 +1,38 @@
 const playerTable = new PlayerTable("players-container");
 const messageBoard = new MessageBoard("messages-container");
-const game = new Game();
+const game = new Game("game-canvas");
 const connection = new SignalR(game);
 
 function onStart(name, id){
-    const player = new Player(name, id, owner=true);
-    connection.join(player);
+    const host = new Player(name, id, isHost=true);
+    connection.join(host, game.id);
 
-    connection.onPlayerJoin = (newPlayer)=>{
+    connection.onPlayerJoined = (newPlayer)=>{
         playerTable.push(newPlayer);
     }
 
-    connection.onPlayerLeave = (newPlayer)=>{
+    connection.onPlayerLeft = (newPlayer)=>{
         playerTable.redo(game.players);
     }
 
-    connection.onReceiveMessage = (fromPlayer, msg)=>{
+    connection.onMessageReceived = (fromPlayer, msg)=>{
         messageBoard.push(fromPlayer,msg);
     }
 
+    connection.onImagePartReceived = (sources) => {
+        sources.forEach((source) => {
+            const img = new Image();
+            img.onload = function () {
+                const x = (game.canvas.width - img.width) / 2; // Center horizontally
+                const y = (game.canvas.height - img.height) / 2; // Center vertically
+                game.ctx.drawImage(img, x, y); // Draw image centered
+            };
+            img.src = source;
+        });
+    }
 }
 
 document.addEventListener("DOMContentLoaded", () => {
-    const canvas = document.getElementById("gameCanvas");
-    const ctx = canvas.getContext("2d");
-
-    // Set the canvas background to white
-    ctx.fillStyle = "white";
-    ctx.fillRect(0, 0, canvas.width, canvas.height);
-
     // Automatically send message (without clicking send) with Enter key
     const messageInput = document.getElementById("messageInput");
     messageInput.addEventListener("keydown", (event) => {
@@ -38,6 +42,12 @@ document.addEventListener("DOMContentLoaded", () => {
         }
     });
 });
+
+
+function getFragments(imageId = "01602408-1B17-4EA0-AAB9-A7597A92ED2C") {
+    connection.connection.invoke("GetAllFragments", imageId)
+        .catch(err => console.error("Error getting all fragments:", err));
+}
 
 function sendMessage() {
     const message = document.getElementById("messageInput").value;
