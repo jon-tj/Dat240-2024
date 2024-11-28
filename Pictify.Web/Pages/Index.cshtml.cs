@@ -5,8 +5,8 @@ using Microsoft.Extensions.Logging;
 using Microsoft.AspNetCore.Mvc;
 using Pictify.Features.Users.Application.Services;
 
-namespace Pictify.Web.Pages
-{
+namespace Pictify.Web.Pages;
+
     [Authorize]
     public class IndexModel(AuthService authService, ILogger<IndexModel> logger) : PageModel
     {
@@ -17,7 +17,7 @@ namespace Pictify.Web.Pages
         public bool IsUserAuthenticated => User?.Identity?.IsAuthenticated ?? false;
         public IActionResult OnGet()
         {
-            if (!IsUserAuthenticated)
+            if (User.Identity?.IsAuthenticated == false)
             {
                 return RedirectToPage("/Login");
             }
@@ -31,4 +31,4 @@ namespace Pictify.Web.Pages
             return Page();
         }
     }
-}
+

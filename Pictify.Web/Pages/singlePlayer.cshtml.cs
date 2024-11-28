@@ -3,12 +3,11 @@ using MediatR;
 using Microsoft.AspNetCore.Mvc.RazorPages;
 using Pictify.Features.Users.Application.Services;
 using Pictify.Features.Users.Data;
-using Pictify.Features.Images.Application;
 using Microsoft.AspNetCore.Authorization;
-using Microsoft.AspNetCore.Mvc;
 
 namespace Pictify.Web.Pages;
 
+[Authorize]
 [Authorize]
 public class singlePlayerModel : PageModel {
     
@@ -23,7 +22,8 @@ public class singlePlayerModel : PageModel {
         _logger = logger;
         LoadUserData();
     }
-    public async void LoadUserData(){  
+    public async void LoadUserData(){
+  
         Guid playerGuid = Guid.NewGuid(); // Debug stuff
         var getUserResponse = await _mediator.Send(new GetUserById.Request(playerGuid));
         if(getUserResponse.IsSuccess)
@@ -33,6 +33,10 @@ public class singlePlayerModel : PageModel {
 
     public void OnGet()
     {
+        if (User.Identity?.IsAuthenticated == false)
+                {
+                Response.Redirect("/Login"); 
+                }
     }
 
     public async Task<IActionResult> OnPostUploadImage(IFormFile imageUpload, string guessword, string shapesJson)

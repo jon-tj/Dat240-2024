@@ -20,7 +20,9 @@ namespace Pictify.Web.Pages
 
         [BindProperty]
         [Required(ErrorMessage = "Password is required.")]
-        
+        [MinLength(8, ErrorMessage = "Password must be at least 8 characters.")]
+        [RegularExpression(@"^(?=.*[a-zA-Z])(?=.*\d)(?=.*[@$!%*?&])[A-Za-z\d@$!%*?&]{8,}$", ErrorMessage = "Password must contain at least one letter, one number, and one special character.")]
+
         public string Password { get; set; }
 
         [BindProperty]
@@ -37,7 +39,7 @@ namespace Pictify.Web.Pages
         {
             if (User.Identity.IsAuthenticated)
             {
-                // Redirect the logged-in user to a different page (e.g., the homepage or dashboard)
+    
                 return RedirectToPage("Index"); // Redirect to Index page as an example
             }
 
@@ -48,7 +50,6 @@ namespace Pictify.Web.Pages
         {
             if (User.Identity.IsAuthenticated)
             {
-                // Redirect the logged-in user to a different page (e.g., the homepage or dashboard)
                 return RedirectToPage("Index"); // Redirect to Index page as an example
             }
 
