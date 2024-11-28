@@ -45,10 +45,10 @@ public class AuthService
     public async Task<string> LoginAsync(UserLogin request)
     {
         var user = await _userManager.FindByNameAsync(request.UserName); // Corrected to use UserName
-        if (user == null) return null;
+        if (user == null) return "";
 
         var result = await _signInManager.PasswordSignInAsync(user, request.Password, false, false);
-        if (!result.Succeeded) return null;
+        if (!result.Succeeded) return "";
 
         return GenerateJwtToken(user);
     }
@@ -56,14 +56,28 @@ public class AuthService
     // Generate JWT token
     private string GenerateJwtToken(User user)
     {
-        
+        if (string.IsNullOrEmpty(user.UserName)) 
+        {
+            throw new ArgumentException("UserName cannot be null or empty.");
+        }
+
+        if (user.Id == Guid.Empty) 
+        {
+            throw new ArgumentException("User ID cannot be null or empty.");
+        }
+
         var claims = new List<Claim>
         {
             new (ClaimTypes.Name, user.UserName),
             new (ClaimTypes.NameIdentifier, user.Id.ToString())
         };
 
-        var key = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(_configuration["Jwt:Key"]));
+        var JWTkey = _configuration["Jwt:Key"];
+        if (string.IsNullOrEmpty(JWTkey))
+        {
+            throw new ArgumentException("Missing JWTkey in config file");
+        }
+        var key = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(JWTkey));
         var creds = new SigningCredentials(key, SecurityAlgorithms.HmacSha256);
         var token = new JwtSecurityToken(
             _configuration["Jwt:Issuer"],

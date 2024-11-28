@@ -22,7 +22,7 @@
         <PackageReference Include="Microsoft.EntityFrameworkCore" Version="8.0.10" />
         <PackageReference Include="Microsoft.AspNetCore.Identity.EntityFrameworkCore" Version="8.0.0" />
         <PackageReference Include="FluentResults" Version="3.16.0" />
-        <PackageReference Include="Microsoft.AspNetCore.App" Version="8.0.0" /> <!-- This includes MVC -->
+        <!--PackageReference Include="Microsoft.AspNetCore.App" Version="8.0.0" /--> <!-- This includes MVC -->
         <PackageReference Include="Microsoft.AspNetCore.Authentication.JwtBearer" Version="8.0.10" />
         <PackageReference Include="Microsoft.AspNetCore.SignalR.Common" Version="8.0.11" />
         <PackageReference Include="Microsoft.IdentityModel.Tokens" Version="8.2.0" />
