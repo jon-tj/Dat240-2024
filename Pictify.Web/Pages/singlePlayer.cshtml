@@ -54,6 +54,7 @@
         <aside class="chat">
             <!-- Chat -->
             <div id="messages-container">
+
             </div>
 
             <!-- Chat actions -->
@@ -65,7 +66,7 @@
             </div>
         </aside>
     </section>
-
+    
     <script src="~/js/singleplayer_ui.js" onload="registerPlayer('@User.Identity.Name')"></script>
     <script>
         document.addEventListener("DOMContentLoaded", () => {
@@ -92,16 +93,20 @@
             console.log("Connected!");
         }).catch(err => console.error("Error connecting to SignalR:", err));
 
-        // Listen for incoming messages from the server
+                // Listen for incoming messages from the server
         connection.on("ReceiveMessage", (user, message) => {
-            const messageElement = document.createElement("div");
-            messageElement.innerHTML = `
-                <section class="message">
-                    <header>${user} said:</header>
-                    <section>${message}</section>
-                </section>`;
-            document.getElementById("messages-container").appendChild(messageElement);
-        });
+                const messageElement = document.createElement("div");
+                messageElement.innerHTML = `
+                    <section class="message">
+                        <header>${user} said:</header>
+                        <section>${message}</section>
+                    </section>`;
+                const messagesContainer = document.getElementById("messages-container");
+                messagesContainer.appendChild(messageElement);
+
+                // Scroll to the bottom of the chat
+                messagesContainer.scrollTop = messagesContainer.scrollHeight;
+            });
 
         function sendMessage() {
             const user = document.getElementById("userInput").value;
