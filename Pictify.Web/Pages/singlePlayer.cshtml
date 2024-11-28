@@ -12,6 +12,7 @@
     <link rel="stylesheet" href="~/css/style.css" asp-append-version="true"/>
     <link rel="stylesheet" href="~/css/game.css" asp-append-version="true"/>
     <script src="~/lib/signalr/dist/browser/signalr.js"></script>
+
 </head>
 <body>
 
@@ -44,7 +45,7 @@
         <aside class="image">
             <!-- Image -->
             <div id="image-container">
-                <canvas id="game-image" width="600" height="500">
+                <canvas id="gameCanvas" width="600" height="500">
                     Your browser cannot display the canvas.
                 </canvas>
             </div>
@@ -67,6 +68,22 @@
 
     <script src="~/js/singleplayer_ui.js" onload="registerPlayer('@User.Identity.Name')"></script>
     <script>
+        document.addEventListener("DOMContentLoaded", () => {
+            const canvas = document.getElementById("gameCanvas");
+            const ctx = canvas.getContext("2d");
+
+            // Set the canvas background to white
+            ctx.fillStyle = "white";
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+            const messageInput = document.getElementById("messageInput");
+            messageInput.addEventListener("keydown", (event) => {
+                if (event.key === "Enter") {
+                    sendMessage();
+                    event.preventDefault();
+                }
+            });
+        });
         const connection = new signalR.HubConnectionBuilder()
             .withUrl("/chat")
             .build();
@@ -89,9 +106,14 @@
         function sendMessage() {
             const user = document.getElementById("userInput").value;
             const message = document.getElementById("messageInput").value;
+
             connection.invoke("SendMessage", user, message)
+                .then(() => {
+                    document.getElementById("messageInput").value = "";
+                })
                 .catch(err => console.error("Error sending message:", err));
         }
+
     </script>
 </body>
 </html>
