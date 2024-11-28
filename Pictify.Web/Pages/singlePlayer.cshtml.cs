@@ -3,9 +3,11 @@ using MediatR;
 using Microsoft.AspNetCore.Mvc.RazorPages;
 using Pictify.Features.Users.Application.Services;
 using Pictify.Features.Users.Data;
+using Microsoft.AspNetCore.Authorization;
 
 namespace Pictify.Web.Pages;
 
+[Authorize]
 public class singlePlayerModel : PageModel {
     
     private readonly ILogger<singlePlayerModel> _logger;
@@ -19,8 +21,7 @@ public class singlePlayerModel : PageModel {
         _logger = logger;
         LoadUserData();
     }
-    public async void LoadUserData(){
-        
+    public async void LoadUserData(){  
         Guid playerGuid = Guid.NewGuid(); // Debug stuff
         var getUserResponse = await _mediator.Send(new GetUserById.Request(playerGuid));
         if(getUserResponse.IsSuccess)
