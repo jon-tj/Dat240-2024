@@ -15,7 +15,6 @@ namespace Pictify.Features.Images.Application;
 public class ImageUpload
 {
     public record Request(IFormFile ImageUpload, string Guessword, string ShapesJson) : IRequest<Result>;
-
     public class Handler : IRequestHandler<Request, Result>
     {
         private readonly IHostEnvironment _hostEnvironment;
@@ -38,20 +37,20 @@ public class ImageUpload
 
             var shapes = JsonSerializer.Deserialize<List<Shapes>>(request.ShapesJson);
 
-            var segments = new List<Image<Rgba32>>();
+            var imageParts = new List<Image<Rgba32>>();
             if (shapes?.Count > 0)
             {
-                segments = SliceImageManually(image, shapes);
+                imageParts = SliceImageManually(image, shapes);
             }
             else
             {
-                segments = SliceImageAutomatically(image);
+                imageParts = SliceImageAutomatically(image);
             }
 
             // Save images in file system, and save image label mapping in db
             var guessWord = request.Guessword;
 
-            await _imageUserUpload.SaveSegmentsAsync(segments, guessWord);
+            await _imageUserUpload.SaveImagePartsAsync(imageParts, guessWord);
 
             return Result.Ok();
         }
@@ -61,22 +60,22 @@ public class ImageUpload
             var width = image.Width;
             var height = image.Height;
 
-            var numberOfSegments = new Random().Next(30, 51);
-            int columns = (int)Math.Ceiling(Math.Sqrt(numberOfSegments));
-            int rows = (int)Math.Ceiling((double)numberOfSegments / columns);
+            var numberOfImageParts = new Random().Next(30, 51);
+            int columns = (int)Math.Ceiling(Math.Sqrt(numberOfImageParts));
+            int rows = (int)Math.Ceiling((double)numberOfImageParts / columns);
 
-            int segmentWidth = width / columns;
-            int segmentHeight = height / rows;
+            int imagePartWidth = width / columns;
+            int imagePartHeight = height / rows;
 
-            var imageSegments = new List<Image<Rgba32>>();
+            var imageImageParts = new List<Image<Rgba32>>();
 
             for (int i = 0; i < rows; i++)
             {
                 for (int j = 0; j < columns; j++)
                 {
-                    var partX = j * segmentWidth;
-                    var partY = i * segmentHeight;
-                    var cropArea = new Rectangle(partX, partY, segmentWidth, segmentHeight);
+                    var partX = j * imagePartWidth;
+                    var partY = i * imagePartHeight;
+                    var cropArea = new Rectangle(partX, partY, imagePartWidth, imagePartHeight);
                     var partImage = new Image<Rgba32>(width, height, Color.Transparent);
 
                     partImage.Mutate(ctx =>
@@ -84,11 +83,11 @@ public class ImageUpload
                         ctx.DrawImage(image.Clone(img => img.Crop(cropArea)), new Point(partX, partY), 1f);
                     });
 
-                    imageSegments.Add(partImage);
+                    imageImageParts.Add(partImage);
                 }
             }
 
-            return imageSegments;
+            return imageImageParts;
         }
 
         private static List<Image<Rgba32>> SliceImageManually(Image image, List<Shapes> shapes)
@@ -107,7 +106,7 @@ public class ImageUpload
 
             var width = image.Width;
             var height = image.Height;
-            var imageSegments = new List<Image<Rgba32>>();
+            var imageImageParts = new List<Image<Rgba32>>();
             var excludeImageParts = new Image<Rgba32>(width, height, Color.Transparent);
             foreach (var shape in shapes)
             {
@@ -126,7 +125,7 @@ public class ImageUpload
                     });
                 
                 }                
-                imageSegments.Add(partImage);
+                imageImageParts.Add(partImage);
             }
 
             // var remainingImage = image.Clone(); // doesnt work
@@ -150,9 +149,9 @@ public class ImageUpload
                     }
                 }
             });
-            imageSegments.Add(remainingImage);
+            imageImageParts.Add(remainingImage);
             
-            return imageSegments;
+            return imageImageParts;
         }
     }
 }
