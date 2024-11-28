@@ -6,14 +6,13 @@ using Pictify.Features.Images.Application.Services;
 namespace Pictify.Web.Controllers;
 
 
-[ApiController]  // Add this attribute
-[Route("api/[controller]")]  // Change route to be more RESTful
+[ApiController] 
+[Route("api/[controller]")]
 public class Image(IMediator mediator, IConfiguration configuration, IWebHostEnvironment env) : Controller
 {
     private readonly string _imageBasePath = configuration["ImageBasePath"] 
                                              ?? throw new ArgumentNullException("ImageBasePath is not set in the configuration");
     
-    // GET
     [HttpGet("{imageId}/parts/{partsId}")]
     public async Task<IActionResult> GetImage(Guid imageId, Guid partsId)
     {
