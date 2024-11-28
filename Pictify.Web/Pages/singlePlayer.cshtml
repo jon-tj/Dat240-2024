@@ -14,6 +14,8 @@
     <script src="~/lib/signalr/dist/browser/signalr.js"></script>
     <script type="text/javascript" src="/js/draw.js" defer></script>
     <script type="text/javascript" src="/js/upload.js" defer></script>
+    <script type="text/javascript" src="/js/draw.js" defer></script>
+    <script type="text/javascript" src="/js/upload.js" defer></script>
 </head>
 <body>
 
@@ -56,12 +58,11 @@
                 <canvas id="canvasDrawOverlay" width="600" height="500">
                     Your browser cannot display the canvas.
                 </canvas>
-                <p id="statusMessage">Oracle is choosing an image...</p>
             </div>
 
             <form method="post" enctype="multipart/form-data" asp-page-handler="UploadImage">
-                <div id="uploadUserImage">
-                    <input type="file" id="imageUpload" name="imageUpload" accept="image/*" required />
+                <div>
+                    <input type="file" id="imageUpload" name="imageUpload" accept="image/*" required /><br>
                     <input type="text" id="guessword" name="guessword" placeholder="guessword" required>
                     <input type="text" id="shapesJson" name="shapesJson" placeholder="shapesJson" hidden>
                     <button type="submit" value="Submit">Submit</button>

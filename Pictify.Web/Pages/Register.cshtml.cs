@@ -20,7 +20,9 @@ namespace Pictify.Web.Pages
 
         [BindProperty]
         [Required(ErrorMessage = "Password is required.")]
-        
+        [MinLength(8, ErrorMessage = "Password must be at least 8 characters, one letter, number and sepcial chr.")]
+        [RegularExpression(@"^(?=.*[a-zA-Z])(?=.*\d)(?=.*[@$!%*?&_])[A-Za-z\d@$!%*?&_]{8,}$", ErrorMessage = "Password must..")]
+
         public string Password { get; set; }
 
         [BindProperty]
@@ -37,19 +39,18 @@ namespace Pictify.Web.Pages
         {
             if (User.Identity.IsAuthenticated)
             {
-                // Redirect the logged-in user to a different page (e.g., the homepage or dashboard)
-                return RedirectToPage("Index"); // Redirect to Index page as an example
+    
+                return RedirectToPage("Index"); 
             }
 
-            return Page(); // Show registration form if not logged in
+            return Page(); 
         }
 
         public async Task<IActionResult> OnPostAsync()
         {
             if (User.Identity.IsAuthenticated)
             {
-                // Redirect the logged-in user to a different page (e.g., the homepage or dashboard)
-                return RedirectToPage("Index"); // Redirect to Index page as an example
+                return RedirectToPage("Index"); 
             }
 
             if (!ModelState.IsValid)
