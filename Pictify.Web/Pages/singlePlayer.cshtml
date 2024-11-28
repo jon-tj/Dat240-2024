@@ -58,75 +58,17 @@
 
             <!-- Chat actions -->
             <div id="message-actions-container" class="actions">
-
-                <input type="hidden" id="userInput" value="@User.Identity.Name" />
                 <input type="text" id="messageInput" placeholder="Guess image label ..." />
                 <button class="btn-primary" onclick="sendMessage()">Send</button>
             </div>
         </aside>
     </section>
 
-    <script src="~/js/singleplayer_ui.js"></script>
-    <script>
-        document.addEventListener("DOMContentLoaded", () => {
-            const canvas = document.getElementById("gameCanvas");
-            const ctx = canvas.getContext("2d");
-
-            // Set the canvas background to white
-            ctx.fillStyle = "white";
-            ctx.fillRect(0, 0, canvas.width, canvas.height);
-
-            const messageInput = document.getElementById("messageInput");
-            messageInput.addEventListener("keydown", (event) => {
-                if (event.key === "Enter") {
-                    sendMessage();
-                    event.preventDefault();
-                }
-            });
-        });
-        const connection = new signalR.HubConnectionBuilder()
-            .withUrl("/chat")
-            .build();
-
-        connection.start().then(() => {
-            console.log("Connected!");
-            connection.invoke("OnGet", "@Model.userName"); // Pass the username
-        }).catch(err => console.error("Error connecting to SignalR:", err));
-
-        // Listen for incoming messages from the server
-        connection.on("ReceiveMessage", (user, message) => {
-            const messageElement = document.createElement("div");
-            messageElement.innerHTML = `
-                <section class="message">
-                    <header>${user} said:</header>
-                    <section>${message}</section>
-                </section>`;
-            document.getElementById("messages-container").appendChild(messageElement);
-        });
-        
-        // Listen for incoming messages from the server
-        connection.on("OnConnect", (user, connectionId) => {
-            const messageElement = document.createElement("div");
-            messageElement.innerHTML = `
-                <section class="message">
-                    <header>Server:</header>
-                    <section>User ${user} connected! id: ${connectionId}</section>
-                </section>`;
-            document.getElementById("messages-container").appendChild(messageElement);
-            registerPlayer(user);
-        });
-
-        function sendMessage() {
-            const user = document.getElementById("userInput").value;
-            const message = document.getElementById("messageInput").value;
-
-            connection.invoke("SendMessage", user, message)
-                .then(() => {
-                    document.getElementById("messageInput").value = "";
-                })
-                .catch(err => console.error("Error sending message:", err));
-        }
-
-    </script>
+    <script src="~/js/PlayerTable.js"></script>
+    <script src="~/js/MessageBoard.js"></script>
+    <script src="~/js/SignalR.js"></script>
+    <script src="~/js/Game.js"></script>
+    <script src="~/js/Player.js"></script>
+    <script src="~/js/main.js" onload="onStart('@Model.userName','@Model.userId')"></script>
 </body>
 </html>

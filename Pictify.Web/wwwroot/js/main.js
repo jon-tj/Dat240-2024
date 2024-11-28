@@ -1,0 +1,42 @@
+const playerTable = new PlayerTable("players-container");
+const messageBoard = new MessageBoard("messages-container");
+const connection = new SignalR();
+const game = new Game();
+
+function onStart(name, id){
+    const player = new Player(name, id);
+    game.players.push(player);
+    connection.join(player);
+    connection.onPlayerJoin = (newPlayer)=>{
+        playerTable.push(newPlayer);
+    }
+    connection.onReceiveMessage = (fromPlayer, msg)=>{
+        
+    }
+}
+
+document.addEventListener("DOMContentLoaded", () => {
+    const canvas = document.getElementById("gameCanvas");
+    const ctx = canvas.getContext("2d");
+
+    // Set the canvas background to white
+    ctx.fillStyle = "white";
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+    // Automatically send message (without clicking send) with Enter key
+    const messageInput = document.getElementById("messageInput");
+    messageInput.addEventListener("keydown", (event) => {
+        if (event.key === "Enter") {
+            sendMessage();
+            event.preventDefault();
+        }
+    });
+});
+
+function sendMessage() {
+    const message = document.getElementById("messageInput").value;
+    connection.say(message)
+    .then(() => {
+        document.getElementById("messageInput").value = "";
+    })
+}
