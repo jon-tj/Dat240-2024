@@ -5,7 +5,6 @@ using Pictify.Features.Users.Data;
 using Pictify.SharedKernel;
 using Pictify.Features.Users.Domain;
 using Microsoft.AspNetCore.Identity;
-using Microsoft.Extensions.FileProviders;
 
 using Pictify.Features.Users.Domain;
 using Microsoft.AspNetCore.Identity;
@@ -80,7 +79,6 @@ builder.Services.Scan(scan => scan
     .AsImplementedInterfaces()
     .WithTransientLifetime());
 
-
 // Problems with migrations? Check ADD MIGRATIONS under the file commands.txt
 builder.Services.AddDbContext<GameContext>(options =>
 {
@@ -102,19 +100,9 @@ builder.Services.AddMediatR(cfg =>
 });
 
 builder.Services.AddScoped<ImageCsvProcessor>();
-builder.Services.AddSignalR(options =>
-{
-    options.MaximumReceiveMessageSize = 100 * 1024 * 1024; // 100 MB
-    options.ClientTimeoutInterval = TimeSpan.FromSeconds(60);
-    options.KeepAliveInterval = TimeSpan.FromSeconds(30);
-});
+
 var app = builder.Build();
 
-app.UseStaticFiles(new StaticFileOptions
-{
-    FileProvider = new PhysicalFileProvider(Path.Combine(Directory.GetCurrentDirectory(), "db", "images")),
-    RequestPath = "/images"
-});
 
 using (var scope = app.Services.CreateScope())
 {
