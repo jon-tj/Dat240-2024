@@ -7,7 +7,15 @@
 
 ## Running the application
 
-To run the application you have to use docker with the following command: 
+### Prerequisites
+- Docker should be installed on your machine. You can install Docker from [here](https://www.docker.com/get-started).
+
+1. Clone the repository to your local machine:
+   ```bash
+   git clone https://github.com/dat240-2024/HenKolKvaSeeVag.git
+   cd HenKolKvaSeeVag
+
+2. Use the following command to run the application, 
 
 ```bash
 docker compose up 

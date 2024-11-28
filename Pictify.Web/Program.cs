@@ -5,20 +5,13 @@ using Pictify.Features.Users.Data;
 using Pictify.SharedKernel;
 using Pictify.Features.Users.Domain;
 using Microsoft.AspNetCore.Identity;
-
-using Pictify.Features.Users.Domain;
-using Microsoft.AspNetCore.Identity;
-
-
+using Microsoft.Extensions.FileProviders;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.IdentityModel.Tokens;
-using Pictify.Features.Users.Application;
-using Pictify.Features.Users.Application;
 using System.Text;
 using Pictify.Features.ImageGuessingGame.Data;
-
-using Pictify.Features.ImageGuessingGame.Data;
 using Pictify.Features.Users.Application.Services;
+using Pictify.Hubs;
 
 
 var builder = WebApplication.CreateBuilder(args);
@@ -78,6 +71,7 @@ builder.Services.Scan(scan => scan
     .AddClasses(classes => classes.AssignableTo(typeof(IValidator<>)))
     .AsImplementedInterfaces()
     .WithTransientLifetime());
+
 
 // Problems with migrations? Check ADD MIGRATIONS under the file commands.txt
 builder.Services.AddDbContext<GameContext>(options =>
@@ -149,6 +143,7 @@ app.UseAuthorization();
 
 
 app.MapRazorPages();
+app.MapControllers();
 
 app.MapHub<ChatHub>("/chat");
 
