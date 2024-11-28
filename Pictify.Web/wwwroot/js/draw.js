@@ -6,7 +6,7 @@ class Draw {
         ctx.arc(x, y, radius, 0, 2 * Math.PI);
         ctx.fill();
     }
-    static image(ctx, file, canvas) {
+    static image(ctx, file, canvasBackground, canvasForeGround) {
         if (file && file.type.startsWith("image/")) {
             const img = new Image();
             img.onload = () => {
@@ -14,7 +14,7 @@ class Draw {
                 
                 // Resize image if larger than canvas
                 let { width, height } = img;
-                const aspectRatio = width / height;
+
                 canvasBackground.width = width;
                 canvasBackground.height = height;
                 
