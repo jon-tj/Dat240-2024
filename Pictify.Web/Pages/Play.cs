@@ -26,16 +26,13 @@ public class singlePlayerModel : PageModel {
         _db = db ?? throw new ArgumentNullException(nameof(db));
         _logger = logger;
     }
-    public void LoadUserData(){
-        userName = User.FindFirst(ClaimTypes.Name)?.Value!;
-        userId = User.FindFirst(ClaimTypes.NameIdentifier)?.Value!;
-    }
-
     public IActionResult OnGet()
     {
         if (!User?.Identity?.IsAuthenticated ?? false)
             return RedirectToPage("/Login");
-        LoadUserData();
+
+        userName = User!.FindFirst(ClaimTypes.Name)?.Value!;
+        userId = User.FindFirst(ClaimTypes.NameIdentifier)?.Value!;
         
         return Page();
     }

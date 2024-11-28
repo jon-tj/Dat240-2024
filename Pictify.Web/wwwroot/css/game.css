@@ -27,7 +27,7 @@ aside.image {
 }
 
 div#messages-container{
-    height: calc(100% - 10em);
+    height: calc(100% - 7em);
     width: calc(100% + 13px);
     border-bottom: 1px solid var(--smoke);
     overflow-y: auto;
@@ -166,8 +166,8 @@ body {
 }
 
 section.game {
-    display: flex;
-    flex-wrap: nowrap; /* Ensure static layout */
+    /*display: flex;*/
+    /*flex-wrap: nowrap;*/
     height: 70vh; /* Viewport height */
 }
 

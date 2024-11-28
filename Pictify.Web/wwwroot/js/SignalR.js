@@ -5,7 +5,7 @@ class SignalR{
         this.onOracleRevealed = null;
         this.onPlayerJoined = null;
         this.onPlayerLeft = null;
-        this.onImagePartReceived = null;
+        this.onImagePartsReceived = null;
         this.onGameEnded = null;
         this.onPlayerListReceived = null;
     }
@@ -63,17 +63,14 @@ class SignalR{
                 fetch(`../api/user/${playerId}`)
                 .then(r=>r.json())
                 .then(r=>{
-                    this.game.players.push({
-                        "id":playerId,
-                        "name": r["value"]
-                    });
+                    this.game.players.push(new Player(r["value"],playerId));
+                    if(this.onPlayerListReceived) this.onPlayerListReceived(this.game.players);
                 })
             }
-            if(this.onPlayerListReceived) this.onPlayerListReceived(this.game.players);
         });
         this.connection.on("ReceiveParts", (imageId, partIds) => {
             let sources = partIds.map((id) => `api/image/${imageId}/parts/${id}`);
-            if(this.onImagePartReceived) this.onImagePartReceived(sources);
+            if(this.onImagePartsReceived) this.onImagePartsReceived(sources);
         });
         this.connection.on("GameEnd", ()=>{
             if(this.onGameEnded) this.onGameEnded();
@@ -85,7 +82,7 @@ class SignalR{
     }
 
     getAllImageParts(imageId){
-        this.connection.invoke("GetAllFragments", imageId)
+        this.connection.invoke("GetAllImageParts", imageId)
             .catch(err => console.error("Error getting all fragments:", err));
     }
 }

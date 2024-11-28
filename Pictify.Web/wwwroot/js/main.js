@@ -8,16 +8,17 @@ const connection = new SignalR(game);
 
 function onStart(name, id){
     const host = new Player(name, id, isHost=true);
-    connection.onPlayerListReceived = (_)=>{
-        playerTable.redo();
+
+    connection.onPlayerListReceived = (players)=>{
+        playerTable.redo(players);
     }
     connection.join(host, game.id);
 
-    connection.onPlayerJoined = (newPlayer)=>{
-        playerTable.push(newPlayer);
+    connection.onPlayerJoined = (p)=>{
+        playerTable.push(p);
     }
 
-    connection.onPlayerLeft = (newPlayer)=>{
+    connection.onPlayerLeft = (p)=>{
         playerTable.redo(game.players);
     }
 
@@ -25,7 +26,8 @@ function onStart(name, id){
         messageBoard.push(fromPlayer,msg);
     }
 
-    connection.onImagePartReceived = (sources) => {
+    connection.onImagePartsReceived = (sources) => {
+        let imageId = sources[0].substring(10,46);
         sources.forEach((source) => {
             const img = new Image();
             img.onload = function () {
@@ -33,9 +35,20 @@ function onStart(name, id){
                 const y = (game.canvas.height - img.height) / 2; // Center vertically
                 game.ctx.drawImage(img, x, y); // Draw image centered
             };
-            img.src = source;
+            img.src = "../"+source;
         });
     }
+}
+
+function onBecomeOracle(){
+    // Get some random image ids we can choose from
+    fetch("http://localhost:5132/api/image/get-ids")
+    .then(r=>r.json())
+    .then(r=>{
+        let imageIds = r["value"];
+        console.log(imageIds);
+        connection.getAllImageParts(imageIds[0]);
+    })
 }
 
 document.addEventListener("DOMContentLoaded", () => {
@@ -48,12 +61,6 @@ document.addEventListener("DOMContentLoaded", () => {
         }
     });
 });
-
-
-function getFragments(imageId = "01602408-1B17-4EA0-AAB9-A7597A92ED2C") {
-    connection.connection.invoke("GetAllFragments", imageId)
-        .catch(err => console.error("Error getting all fragments:", err));
-}
 
 function sendMessage() {
     const message = document.getElementById("messageInput").value;

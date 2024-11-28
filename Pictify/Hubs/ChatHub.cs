@@ -68,17 +68,9 @@ public class ChatHub(IMediator mediator) : Hub
         await Clients.All.SendAsync("PlayerLeave", userGuid);
     }
 
-    public async Task SendSingleFragment(string imageId, string fragmentFileName)
+    public async Task GetAllImageParts(string imageId)
     {
-        // Build the file path relative to the static file directory
-        var fragmentPath = $"/images/{imageId}/{fragmentFileName}";
-
-        // Send the path to the client
-        await Clients.Caller.SendAsync("ReceiveFragment", imageId, fragmentPath);
-    }
-    public async Task GetAllFragments(string imageId)
-    {
-        Console.WriteLine($"GetAllFragments called with imageFolder: {imageId}");
+        Console.WriteLine($"GetAllImageParts called with imageFolder: {imageId}");
         var result = await mediator.Send(new GetFragmentIds.Request(Guid.Parse(imageId)));
         if (!result.IsSuccess)
         {
