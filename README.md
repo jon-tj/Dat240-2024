@@ -8,7 +8,7 @@
 ## Running the application
 
 ### Prerequisites
-- Docker should be installed on your machine. You can download and install Docker from [here](https://www.docker.com/get-started).
+- Docker should be installed on your machine. You can install Docker from [here](https://www.docker.com/get-started).
 
 1. Clone the repository to your local machine:
    ```bash
