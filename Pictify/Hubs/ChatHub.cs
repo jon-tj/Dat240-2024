@@ -1,12 +1,9 @@
 using Microsoft.AspNetCore.SignalR;
 using MediatR;
-using Microsoft.Extensions.Configuration;
 using Pictify.Features.Images.Application;
-using Pictify.Features.Images.Application.Services;
 using Microsoft.AspNetCore.Authorization;
 using System.Security.Claims;
 using Pictify.Features.ImageGuessingGame.Application;
-using Pictify.Features.ImageGuessingGame.Domain;
 
 namespace Pictify.Hubs;
 
@@ -14,18 +11,29 @@ public class ChatHub(IMediator mediator) : Hub
 {
     [Authorize]
     public async void PlayerJoin(string gameId=""){
+        string username = Context.User!.FindFirst(ClaimTypes.Name)?.Value!;
         if(gameId==string.Empty){
-            var createGameResult = await mediator.Send(new CreateGame.Request());
-            if(!createGameResult.IsSuccess){
+            var createGameResult = await mediator.Send(new CreateGame.Request(hostName:username));
+            if(createGameResult.IsSuccess){
                 gameId = createGameResult.Value.Id.ToString();
             }else{
                 Console.WriteLine("Failed to create game! ");
-                foreach(var e in createGameResult.Reasons)
-                    Console.WriteLine(e);
             }
         }
+        try{
+            Console.WriteLine("Requested by:"+Context.User!.FindFirst(ClaimTypes.NameIdentifier)?.Value);
+            Console.WriteLine("Requested to:"+gameId);
+            Guid gameIdGuid = new Guid(gameId);
+            var userGuid = new Guid(Context.User!.FindFirst(ClaimTypes.NameIdentifier)?.Value!);
+            var addPlayerResult = await mediator.Send(new AddPlayerToGame.Request(gameIdGuid, userGuid));
+            if(!addPlayerResult.IsSuccess){
+                Console.WriteLine("Game not found or player already in game!");
+                return;
+            }
+        }catch(Exception){
+            Console.WriteLine("Invalid Guid passed to PlayerJoin method in Hub");
+        }
 
-        string username = Context.User!.FindFirst(ClaimTypes.Name)?.Value!;
         Console.WriteLine($"User {username} is connecting to game '{gameId}'!");
         
         await Clients.All.SendAsync("PlayerJoin", username, Context.ConnectionId, gameId);

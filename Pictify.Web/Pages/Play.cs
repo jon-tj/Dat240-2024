@@ -8,9 +8,13 @@ using Pictify.Features.Users.Data;
 
 namespace Pictify.Web.Pages;
 
+
 [Authorize]
 public class singlePlayerModel : PageModel {
     
+    [BindProperty(SupportsGet = true)]
+    public string? Id { get; set; }
+
     private readonly ILogger<singlePlayerModel> _logger;
     public string userName="No user";
     public string userId="";

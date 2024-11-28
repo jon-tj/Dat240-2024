@@ -5,7 +5,6 @@ using Pictify.Features.Users.Data;
 using Pictify.SharedKernel;
 using Pictify.Features.Users.Domain;
 using Microsoft.AspNetCore.Identity;
-using Microsoft.Extensions.FileProviders;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.IdentityModel.Tokens;
 using System.Text;
@@ -91,6 +90,7 @@ builder.Services.AddMediatR(cfg =>
 {
     cfg.RegisterServicesFromAssemblyContaining<UserContext>();
     cfg.RegisterServicesFromAssemblyContaining<ImageContext>();
+    cfg.RegisterServicesFromAssemblyContaining<GameContext>();
 });
 
 builder.Services.AddScoped<ImageCsvProcessor>();

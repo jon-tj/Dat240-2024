@@ -1,6 +1,9 @@
 const playerTable = new PlayerTable("players-container");
 const messageBoard = new MessageBoard("messages-container");
 const game = new Game("game-canvas");
+game.id = window.location.href+"?";
+game.id = game.id.substring(game.id.indexOf("play")+5,game.id.indexOf("?")).replace("?","");
+
 const connection = new SignalR(game);
 
 function onStart(name, id){

@@ -11,9 +11,10 @@ public class Game : BaseEntity<Guid> {
         Ended,
         Zombie
     }
-    public int CurrentRound {get; set; }
-    public List<BasePlayer> Players { get; protected set; } = new ();
-    public int MaxPlayerCount;
+    public int CurrentRoundNumber { get; set; }
+    public List<Guid> PlayerIds { get; protected set; } = new ();
+    public string HostName="";
+    public int MaxPlayerCount { get; set; }
     private GameState _state = GameState.Ready;
     public GameState State {
         get => _state;
@@ -21,6 +22,9 @@ public class Game : BaseEntity<Guid> {
             _state = value;
 
         }
+    }
+    public bool HasVacantSpot(){
+        return PlayerIds.Count < MaxPlayerCount;
     }
 
     private readonly List<Guid> _imageIds = [];

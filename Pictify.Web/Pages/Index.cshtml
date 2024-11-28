@@ -4,16 +4,65 @@
     ViewData["Title"] = "Home Page";
 }
 
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <link rel="stylesheet" href="~/css/style.css" asp-append-version="true"/>
+    <link rel="stylesheet" href="~/css/game.css" asp-append-version="true"/>
+</head>
+
 <div class="text-center">
     <h1 class="display-4">Welcome to the Image Guessing Game!</h1>
-    <p>Challenge yourself and see if you can guess the image based on the clues!</p>
- 
-        <p>Welcome, @Model.Username! Ready to play?</p> <
-        <a  href="/SinglePlayer">ChatHub</a>
+    <p>Welcome, @Model.Username! <em>Ready to play?</em></p>
+    <a href="/play">
+        <button class="btn-primary short">
+            Host game
+        </button>
+    </a> 
 
-        <a  href="/join">Single Player</a> 
-
-        <a href="/Logout">Log Out</a>
+    <a href="/Logout">
+        <button class="btn-primary short">
+            Log Out
+        </button>
+    </a>
+    <hr>
+    <br>
         
+
+    <h2>Available Games</h2>
+    
+    <img src="~/img/cute-star.png" title="Have a great day" style="height:5em; position:absolute;top:10em; left:10em;">
+    <div class="games-overview">
+
+
+    <table class="table">
+        <thead>
+            <tr>
+                <th>#</th>
+                <th>State</th>
+                <th>Max Player Count</th>
+                <th>Host</th>
+                <th></th>
+            </tr>
+        </thead>
+        <tbody>
+            @for (var i = 0; i < Model.AvailableGames.Length; i++)
+            {
+                var game = Model.AvailableGames[i];
+                <tr class="@(i % 2 == 0 ? "dark" : "light") unselectable">
+                    <td>@(i + 1)</td>
+                    <td>@game.State.ToString()</td>
+                    <td>@game.PlayerIds.Count / @game.MaxPlayerCount</td>
+                    <td>@(game.PlayerIds.Count == 0 ? "No players yet" : game.HostName)</td>
+                    <td>
+                        <a href="/play/@game.Id">
+                            <button class="btn-primary short">Join</button>
+                        </a>
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+    </div>
    
 </div>

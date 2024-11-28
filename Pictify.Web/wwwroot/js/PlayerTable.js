@@ -7,6 +7,7 @@ class PlayerTable {
         this.players.push(player);
         let row = document.createElement("tr");
         row.classList.add(this.players.length%2==1?"dark":"light");
+        row.classList.add("player-table-row");
         row.innerHTML=`
             <td>#${this.players.length}</td>
             <td>${player.name}</td>

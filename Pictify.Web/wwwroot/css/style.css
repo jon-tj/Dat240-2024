@@ -9,6 +9,9 @@
   --primary: #fb8332;
   --primary-active: #c85000;
 }
+a{
+  text-decoration: none;
+}
 
 body {
   background: var(--background);
