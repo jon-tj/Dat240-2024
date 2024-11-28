@@ -4,7 +4,7 @@ const game = new Game();
 const connection = new SignalR(game);
 
 function onStart(name, id){
-    const player = new Player(name, id);
+    const player = new Player(name, id, owner=true);
     connection.join(player);
 
     connection.onPlayerJoin = (newPlayer)=>{
