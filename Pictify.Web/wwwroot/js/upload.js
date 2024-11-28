@@ -2,8 +2,6 @@ class SiteFunction {
     static init() {
 
         // Global variables
-        window.canvasOriginalWidth = 600;
-        window.canvasOriginalHeight = 500;
         window.canvasBG = document.getElementById("gameCanvas");
         window.canvas = document.getElementById("canvasDrawOverlay");
         window.ctxBG = canvasBG.getContext("2d");
@@ -25,18 +23,20 @@ class SiteFunction {
             imageUpload.addEventListener("change", (event) => {
                 console.log("ok");
                 const file = event.target.files[0];
-                Draw.image(ctxBG, file, canvasBG, canvas);
+                Draw.image(ctxBG, file, canvasBG);
+
+                // Option 1 when time scale canvas size to size of the image, 
+                // then use css to scale back down the canvas.
+                // Option 2 when time Scale image in clientside
             });
         });
     }
 
     static getMousePos(event) {
-        let canvasWidthRatio = canvas.width / canvasOriginalWidth;
-        let canvasHeightRatio = canvas.height / canvasOriginalHeight;
         var rect = canvas.getBoundingClientRect();
         let pos = {
-            x: Math.round((event.clientX - rect.left) * canvasWidthRatio),
-            y: Math.round((event.clientY - rect.top) * canvasHeightRatio)
+            x: Math.round(event.clientX - rect.left),
+            y: Math.round(event.clientY - rect.top)
         };
         pos.x = Math.min(Math.max(0, pos.x), canvas.width);
         pos.y = Math.min(Math.max(0, pos.y), canvas.height);
