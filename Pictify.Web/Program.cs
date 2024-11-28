@@ -94,6 +94,7 @@ builder.Services.AddMediatR(cfg =>
 });
 
 builder.Services.AddScoped<ImageCsvProcessor>();
+builder.Services.AddScoped<ImageUserUpload>();
 
 var app = builder.Build();
 
