@@ -9,8 +9,8 @@ class PlayerTable{
         row.classList.add(this.players.length%2==1?"dark":"light");
         row.innerHTML=`
             <td>#${this.players.length}</td>
-            <td>${playerName}</td>
-            <td>${role}</td>`;
-        playersContainer.appendChild(row);
+            <td>${player.name}</td>
+            <td>${player.role}</td>`;
+        this.container.appendChild(row);
     }
 }

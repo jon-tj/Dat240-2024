@@ -3,12 +3,12 @@ class MessageBoard{
         this.container = document.getElementById(containerElementId);
     }
     push(fromPlayer, message){
-        let row = document.createElement("tr");
-        row.classList.add(this.players.length%2==1?"dark":"light");
-        row.innerHTML=`
-            <td>#${this.players.length}</td>
-            <td>${playerName}</td>
-            <td>${role}</td>`;
-        playersContainer.appendChild(row);
+        let messageElement = document.createElement("div");
+        messageElement.innerHTML = `
+            <section class="message">
+                <header>${fromPlayer.name} said:</header>
+                <section>${message}</section>
+            </section>`;
+        this.container.appendChild(messageElement);
     }
 }

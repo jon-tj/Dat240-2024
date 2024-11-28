@@ -19,16 +19,18 @@ class SignalR{
 
         // Map SignalR events to the handlers
         this.connection.on("ReceiveMessage", (playerName, message) => {
-            if(this.onReceiveMessage) this.onReceiveMessage(player, message);
+            let playerDto = new Player(playerName, "--");
+            if(this.onReceiveMessage) this.onReceiveMessage(playerDto, message);
         });
         this.connection.on("OracleReveal", (player, part) => {
-            if(this.onOracleReveal) this.onOracleReveal(player, message);
+            if(this.onOracleReveal) this.onOracleReveal(player, part);
         });
-        this.connection.on("PlayerJoin", (playerName) => {
-            if(this.onPlayerJoin) this.onPlayerJoin(player, message);
+        this.connection.on("PlayerJoin", (playerName,id) => {
+            let playerDto = new Player(playerName, id);
+            if(this.onPlayerJoin) this.onPlayerJoin(playerDto);
         });
         this.connection.on("PlayerLeave", (player) => {
-            if(this.onPlayerLeave) this.onPlayerLeave(player, message);
+            if(this.onPlayerLeave) this.onPlayerLeave(player);
         });
     }
     say(message){

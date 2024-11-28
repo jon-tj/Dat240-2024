@@ -7,12 +7,15 @@ function onStart(name, id){
     const player = new Player(name, id);
     game.players.push(player);
     connection.join(player);
+
     connection.onPlayerJoin = (newPlayer)=>{
         playerTable.push(newPlayer);
     }
+
     connection.onReceiveMessage = (fromPlayer, msg)=>{
-        
+        messageBoard.push(fromPlayer,msg);
     }
+
 }
 
 document.addEventListener("DOMContentLoaded", () => {

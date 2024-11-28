@@ -6,7 +6,7 @@ public class ChatHub : Hub
         
         Console.WriteLine($"User {username} is connecting to the hub!");
         
-        await Clients.All.SendAsync("OnConnect", username, Context.ConnectionId);
+        await Clients.All.SendAsync("PlayerJoin", username, Context.ConnectionId);
 
         // Call the base method to ensure normal SignalR processing
         await base.OnConnectedAsync();
