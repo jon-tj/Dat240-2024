@@ -15,5 +15,9 @@ public class ChatHub : Hub
     {
         await Clients.All.SendAsync("ReceiveMessage", user, message);
     }
+    public async override Task OnDisconnectedAsync(Exception? exception)
+    {
+        await Clients.All.SendAsync("PlayerLeave", Context.ConnectionId);
+    }
 
 }

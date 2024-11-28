@@ -1,9 +1,9 @@
-class PlayerTable{
-    constructor(containerElementId){
+class PlayerTable {
+    constructor(containerElementId) {
         this.container = document.getElementById(containerElementId);
         this.players = [];
     }
-    push(player){
+    push(player) {
         this.players.push(player);
         let row = document.createElement("tr");
         row.classList.add(this.players.length%2==1?"dark":"light");
@@ -12,5 +12,16 @@ class PlayerTable{
             <td>${player.name}</td>
             <td>${player.role}</td>`;
         this.container.appendChild(row);
+    }
+
+    clear() {
+        this.container.innerHTML="";
+    }
+
+    redo(players) {
+        this.clear();
+        for(var player of players) {
+            this.push(player);
+        }
     }
 }

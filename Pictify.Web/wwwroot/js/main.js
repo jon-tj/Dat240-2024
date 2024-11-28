@@ -1,15 +1,18 @@
 const playerTable = new PlayerTable("players-container");
 const messageBoard = new MessageBoard("messages-container");
-const connection = new SignalR();
 const game = new Game();
+const connection = new SignalR(game);
 
 function onStart(name, id){
     const player = new Player(name, id);
-    game.players.push(player);
     connection.join(player);
 
     connection.onPlayerJoin = (newPlayer)=>{
         playerTable.push(newPlayer);
+    }
+
+    connection.onPlayerLeave = (newPlayer)=>{
+        playerTable.redo(game.players);
     }
 
     connection.onReceiveMessage = (fromPlayer, msg)=>{

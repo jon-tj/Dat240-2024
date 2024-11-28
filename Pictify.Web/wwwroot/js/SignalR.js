@@ -1,5 +1,6 @@
 class SignalR{
-    constructor(){
+    constructor(game){
+        this.game = game;
         this.onReceiveMessage = null;
         this.onOracleReveal = null;
         this.onPlayerJoin = null;
@@ -25,14 +26,28 @@ class SignalR{
         this.connection.on("OracleReveal", (player, part) => {
             if(this.onOracleReveal) this.onOracleReveal(player, part);
         });
-        this.connection.on("PlayerJoin", (playerName,id) => {
-            let playerDto = new Player(playerName, id);
+        this.connection.on("PlayerJoin", (name,connectionId) => {
+            let playerDto = new Player(name, connectionId);
+            this.game.players.push(playerDto);
             if(this.onPlayerJoin) this.onPlayerJoin(playerDto);
         });
-        this.connection.on("PlayerLeave", (player) => {
-            if(this.onPlayerLeave) this.onPlayerLeave(player);
+        this.connection.on("PlayerLeave", (connectionId) => {
+            let playerDto = null;
+            for(var player of this.game.players){
+                if(player.id == connectionId){
+                    playerDto = player;
+                    this.game.players.splice(this.game.players.indexOf(player), 1);
+                    break;
+                }
+            }
+            if(playerDto==null){
+                console.log(`Player has already left. (Connection id: ${connectionId})`);
+                return;
+            }
+            if(this.onPlayerLeave) this.onPlayerLeave(playerDto);
         });
     }
+
     say(message){
         return this.connection.invoke("SendMessage", this.player.name, message);
     }
