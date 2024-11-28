@@ -39,9 +39,9 @@
         <thead>
             <tr>
                 <th>#</th>
+                <th>Name</th>
+                <th>Player Count</th>
                 <th>State</th>
-                <th>Max Player Count</th>
-                <th>Host</th>
                 <th></th>
             </tr>
         </thead>
@@ -51,9 +51,9 @@
                 var game = Model.AvailableGames[i];
                 <tr class="@(i % 2 == 0 ? "dark" : "light") unselectable">
                     <td>@(i + 1)</td>
-                    <td>@game.State.ToString()</td>
+                    <td>@game.Name</td>
                     <td>@game.PlayerIds.Count / @game.MaxPlayerCount</td>
-                    <td>@(game.PlayerIds.Count == 0 ? "No players yet" : game.HostName)</td>
+                    <td>@game.State.ToString()</td>
                     <td>
                         <a href="/play/@game.Id">
                             <button class="btn-primary short">Join</button>

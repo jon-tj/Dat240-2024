@@ -13,7 +13,7 @@ public class Game : BaseEntity<Guid> {
     }
     public int CurrentRoundNumber { get; set; }
     public List<Guid> PlayerIds { get; protected set; } = new ();
-    public string HostName="";
+    public string Name {get; set;} = "";
     public int MaxPlayerCount { get; set; }
     private GameState _state = GameState.Ready;
     public GameState State {

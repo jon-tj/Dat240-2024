@@ -4,6 +4,7 @@ using Pictify.Features.Images.Application;
 using Microsoft.AspNetCore.Authorization;
 using System.Security.Claims;
 using Pictify.Features.ImageGuessingGame.Application;
+using Pictify.Features.Users.Application.Services;
 
 namespace Pictify.Hubs;
 
@@ -13,7 +14,7 @@ public class ChatHub(IMediator mediator) : Hub
     public async void PlayerJoin(string gameId=""){
         string username = Context.User!.FindFirst(ClaimTypes.Name)?.Value!;
         if(gameId==string.Empty){
-            var createGameResult = await mediator.Send(new CreateGame.Request(hostName:username));
+            var createGameResult = await mediator.Send(new CreateGame.Request(name:username+"'s game"));
             if(createGameResult.IsSuccess){
                 gameId = createGameResult.Value.Id.ToString();
             }else{
@@ -21,8 +22,6 @@ public class ChatHub(IMediator mediator) : Hub
             }
         }
         try{
-            Console.WriteLine("Requested by:"+Context.User!.FindFirst(ClaimTypes.NameIdentifier)?.Value);
-            Console.WriteLine("Requested to:"+gameId);
             Guid gameIdGuid = new Guid(gameId);
             var userGuid = new Guid(Context.User!.FindFirst(ClaimTypes.NameIdentifier)?.Value!);
             var addPlayerResult = await mediator.Send(new AddPlayerToGame.Request(gameIdGuid, userGuid));
@@ -38,13 +37,35 @@ public class ChatHub(IMediator mediator) : Hub
         
         await Clients.All.SendAsync("PlayerJoin", username, Context.ConnectionId, gameId);
     }
+    
+    public async void GetPlayerList(string gameId=""){
+        try{
+            var getGameResult = await mediator.Send(new GetGameById.Request(new Guid(gameId)));
+            if(getGameResult.IsSuccess)
+                await Clients.Caller.SendAsync("ReceivePlayerList", getGameResult.Value.PlayerIds);
+        }catch(Exception){
+            Console.WriteLine("Invalid Guid passed to PlayerJoin method in Hub");
+        }
+    }
+    
+    public async void GetPlayerName(string playerId){
+        try{
+            var getUserResult = await mediator.Send(new GetUserById.Request(new Guid(playerId)));
+            if(getUserResult.IsSuccess)
+                await Clients.Caller.SendAsync("ReceivePlayerName", getUserResult.Value.Username);
+        }catch(Exception){
+            Console.WriteLine("Invalid Guid passed to PlayerJoin method in Hub");
+        }
+    }
+
     public async Task SendMessage(string user, string message)
     {
         await Clients.All.SendAsync("ReceiveMessage", user, message);
     }
     public async override Task OnDisconnectedAsync(Exception? exception)
     {
-        await Clients.All.SendAsync("PlayerLeave", Context.ConnectionId);
+        var userGuid = new Guid(Context.User!.FindFirst(ClaimTypes.NameIdentifier)?.Value!);
+        await Clients.All.SendAsync("PlayerLeave", userGuid);
     }
 
     public async Task SendSingleFragment(string imageId, string fragmentFileName)

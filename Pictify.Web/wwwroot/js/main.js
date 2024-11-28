@@ -8,6 +8,9 @@ const connection = new SignalR(game);
 
 function onStart(name, id){
     const host = new Player(name, id, isHost=true);
+    connection.onPlayerListReceived = (_)=>{
+        playerTable.redo();
+    }
     connection.join(host, game.id);
 
     connection.onPlayerJoined = (newPlayer)=>{

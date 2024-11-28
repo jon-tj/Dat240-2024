@@ -29,6 +29,10 @@ namespace Pictify.Features.ImageGuessingGame.Data.Migrations
                     b.Property<int>("MaxPlayerCount")
                         .HasColumnType("INTEGER");
 
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
                     b.Property<string>("PlayerIds")
                         .IsRequired()
                         .HasColumnType("TEXT");
