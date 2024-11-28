@@ -26,6 +26,14 @@
       <PackageReference Include="Scrutor" Version="5.0.2" />
       <PackageReference Include="System.IdentityModel.Tokens.Jwt" Version="8.2.0" />
     </ItemGroup>
+    <ItemGroup>
+        <FrameworkReference Include="Microsoft.AspNetCore.App" />
+    </ItemGroup>
+    <ItemGroup>
+      <Folder Include="Features\ImageGuessingGame\Application\" />
+      <Folder Include="Features\ImageGuessingGame\Data\Images\" />
+      <Folder Include="Features\Images\Data\Migrations\" />
+    </ItemGroup>
 
     <ItemGroup>
       <Folder Include="Features\ImageGuessingGame\Application\" />
