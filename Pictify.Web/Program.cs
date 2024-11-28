@@ -137,10 +137,18 @@ app.UseStaticFiles();
 
 app.UseRouting();
 
+app.UseStatusCodePages(async context => //for redirection to login 
+{
+    var response = context.HttpContext.Response;
+
+    if (response.StatusCode == 401)
+    {
+        response.Redirect("/Login");
+    }
+});
+
 app.UseAuthentication();
 app.UseAuthorization();
-
-
 
 app.MapRazorPages();
 app.MapControllers();
