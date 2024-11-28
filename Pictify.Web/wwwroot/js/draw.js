@@ -6,29 +6,35 @@ class Draw {
         ctx.arc(x, y, radius, 0, 2 * Math.PI);
         ctx.fill();
     }
-    static image(ctx, file, canvas) {
+    static image(ctx, file, canvasBackground, canvasForeGround) {
         if (file && file.type.startsWith("image/")) {
             const img = new Image();
             img.onload = () => {
-                ctx.clearRect(0, 0, canvas.width, canvas.height);
-                
+                ctx.clearRect(0, 0, canvasBackground.width, canvasBackground.height);
+
                 // Resize image if larger than canvas
                 let { width, height } = img;
                 const aspectRatio = width / height;
-
-                if (width > canvas.width || height > canvas.height) {
+                canvasBackground.width = width;
+                canvasBackground.height = height;
+                
+                canvasForeGround.width = width;
+                canvasForeGround.height = height;
+                
+                /*
+                if (width > canvasBackground.width || height > canvasBackground.height) {
                     if (width > height) {
-                        width = canvas.width;
+                        width = canvasBackground.width;
                         height = width / aspectRatio;
                     } else {
-                        height = canvas.height;
+                        height = canvasBackground.height;
                         width = height * aspectRatio;
                     }
-                }
+                }*/
 
                 // Center the image on the canvas
-                const x = (canvas.width - width) / 2;
-                const y = (canvas.height - height) / 2;
+                const x = (canvasBackground.width - width) / 2;
+                const y = (canvasBackground.height - height) / 2;
                 ctx.drawImage(img, x, y, width, height);
             };
             img.src = URL.createObjectURL(file);
