@@ -15,16 +15,22 @@ class Draw {
                 // Resize image if larger than canvas
                 let { width, height } = img;
                 const aspectRatio = width / height;
-
-                if (width > canvas.width || height > canvas.height) {
+                canvasBackground.width = width;
+                canvasBackground.height = height;
+                
+                canvasForeGround.width = width;
+                canvasForeGround.height = height;
+                
+                /*
+                if (width > canvasBackground.width || height > canvasBackground.height) {
                     if (width > height) {
-                        width = canvas.width;
+                        width = canvasBackground.width;
                         height = width / aspectRatio;
                     } else {
-                        height = canvas.height;
+                        height = canvasBackground.height;
                         width = height * aspectRatio;
                     }
-                }
+                }*/
 
                 // Center the image on the canvas
                 const x = (canvas.width - width) / 2;
