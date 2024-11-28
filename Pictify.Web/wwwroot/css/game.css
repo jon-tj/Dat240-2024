@@ -13,6 +13,10 @@
     width: 100%;
 }
 
+canvas {
+    height: 500px;
+    width: 600px;
+}
 
 #gameCanvas {
     background-color: black;
