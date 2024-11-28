@@ -11,9 +11,3 @@ To run the application you have to use docker with the following command:
 
 ```bash
 docker compose up 
-
-
-
-
-
-
