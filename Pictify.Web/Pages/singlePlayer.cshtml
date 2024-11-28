@@ -73,23 +73,12 @@
 
     <script src="~/js/singleplayer_ui.js" onload="registerPlayer('@User.Identity.Name')"></script>
     <script>
+
         document.addEventListener("DOMContentLoaded", () => {
             const canvas = document.getElementById("gameCanvas");
             const ctx = canvas.getContext("2d");
 
             // Set the canvas background to white
-            ctx.fillStyle = "white";
-            ctx.fillRect(0, 0, canvas.width, canvas.height);
-
-            const messageInput = document.getElementById("messageInput");
-            messageInput.addEventListener("keydown", (event) => {
-                if (event.key === "Enter") {
-                    sendMessage();
-                    event.preventDefault();
-                }
-            });
-        });
-
             ctx.fillStyle = "white"; // Set the fill color to white
             ctx.fillRect(0, 0, canvas.width, canvas.height); // Fill the entire canvas with white
         });
@@ -172,18 +161,6 @@
                 </section>`;
             document.getElementById("messages-container").appendChild(messageElement);
         });
-
-
-        function sendMessage() {
-            const user = document.getElementById("userInput").value;
-            const message = document.getElementById("messageInput").value;
-
-            connection.invoke("SendMessage", user, message)
-                .then(() => {
-                    document.getElementById("messageInput").value = "";
-                })
-                .catch(err => console.error("Error sending message:", err));
-        }
 
         connection.start()
             .then(() => console.log("SignalR connected"))
