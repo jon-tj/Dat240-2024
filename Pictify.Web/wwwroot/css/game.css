@@ -27,10 +27,12 @@ aside.image {
 }
 
 div#messages-container{
-    overflow-y: scroll;
     height: calc(100% - 10em);
     width: calc(100% + 13px);
     border-bottom: 1px solid var(--smoke);
+    overflow-y: auto;
+    border: 1px solid #ccc; /* Optional for visual clarity */
+    padding: 10px; /* Optional for aesthetics */
 }
 
 section.message{
@@ -138,3 +140,21 @@ td:last-child{
 td{
     padding:0.8em;    
   }
+
+body {
+    margin: 0;
+    padding: 0;
+    overflow: hidden; /* Prevent unnecessary scrolling if desired */
+}
+
+section.game {
+    display: flex;
+    flex-wrap: nowrap; /* Ensure static layout */
+    height: 70vh; /* Viewport height */
+}
+
+.chat {
+    flex: 1; /* Allow chat section to resize responsively if needed */
+    display: flex;
+    flex-direction: column;
+}

@@ -25,11 +25,8 @@
 
                     @if (ViewData["IsUserAuthenticated"] != null && (bool)ViewData["IsUserAuthenticated"])
                     {
-                        <!-- Show Chat link only when logged in -->
-                        <li class="nav-item">
-                            <a class="nav-link text-dark" asp-area="" asp-page="/ChatHub">Chat</a>
-                        </li>
-                        <!-- Show Logout button when logged in -->
+                       
+                       
                         <li class="nav-item">
                             <form method="post" asp-page="/Logout" asp-route-returnUrl="@Context.Request.Path">
                                 <button type="submit" class="nav-link btn btn-link text-dark">Logout</button>
@@ -38,19 +35,18 @@
                     }
                     else
                     {
-                        <!-- Show Register link only when not logged in -->
+                    
                         <li class="nav-item">
                             <a class="nav-link text-dark" asp-area="" asp-page="/Register">Register</a>
                         </li>
-                        <!-- Show Login link only when not logged in -->
                         <li class="nav-item">
                             <a class="nav-link text-dark" asp-area="" asp-page="/Login">Login</a>
                         </li>
                     }
 
-                    <li class="nav-item">
+                    @* <li class="nav-item">
                         <a class="nav-link text-dark" asp-area="" asp-page="/Singleplayer">Singleplayer</a>
-                    </li>
+                    </li> *@
                 </ul>
             </div>
         </div>

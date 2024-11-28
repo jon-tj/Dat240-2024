@@ -5,6 +5,7 @@ using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.RazorPages;
 using Pictify.Features.Users.Data;
+using Microsoft.AspNetCore.Authorization;
 
 namespace Pictify.Web.Pages;
 
