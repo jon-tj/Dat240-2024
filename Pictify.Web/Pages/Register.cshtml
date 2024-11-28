@@ -13,15 +13,7 @@
     <form method="post">
         <h1 class="display-4">Register</h1>
 
-        @if (ModelState.ErrorCount > 0)
-        {
-            <div class="alert alert-danger">
-                @foreach (var error in ModelState.Values.SelectMany(v => v.Errors))
-                {
-                    <p>@error.ErrorMessage</p>
-                }
-            </div>
-        }
+
 
         <div class="form-group">
             <input asp-for="Username" placeholder="Username" class="form-control" required />

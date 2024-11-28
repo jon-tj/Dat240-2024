@@ -20,8 +20,8 @@ namespace Pictify.Web.Pages
 
         [BindProperty]
         [Required(ErrorMessage = "Password is required.")]
-        [MinLength(8, ErrorMessage = "Password must be at least 8 characters.")]
-        [RegularExpression(@"^(?=.*[a-zA-Z])(?=.*\d)(?=.*[@$!%*?&_])[A-Za-z\d@$!%*?&_]{8,}$", ErrorMessage = "Password must contain at least one letter, one number, and one special character.")]
+        [MinLength(8, ErrorMessage = "Password must be at least 8 characters, one letter, number and sepcial chr.")]
+        [RegularExpression(@"^(?=.*[a-zA-Z])(?=.*\d)(?=.*[@$!%*?&_])[A-Za-z\d@$!%*?&_]{8,}$", ErrorMessage = "Password must..")]
 
         public string Password { get; set; }
 

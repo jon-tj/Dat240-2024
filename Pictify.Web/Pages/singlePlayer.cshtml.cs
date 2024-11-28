@@ -5,11 +5,7 @@ using Pictify.Features.Users.Application.Services;
 using Pictify.Features.Users.Data;
 using Pictify.Features.Images.Application;
 using Microsoft.AspNetCore.Authorization;
-<<<<<<< HEAD
-using Microsoft.AspNetCore.Authorization;
-=======
 using Microsoft.AspNetCore.Mvc;
->>>>>>> 5825504 (image uploading)
 
 namespace Pictify.Web.Pages;
 
