@@ -1,15 +1,19 @@
 
+using System.Security.Claims;
 using MediatR;
+using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.RazorPages;
-using Pictify.Features.Users.Application.Services;
 using Pictify.Features.Users.Data;
 
 namespace Pictify.Web.Pages;
 
+[Authorize]
 public class singlePlayerModel : PageModel {
     
     private readonly ILogger<singlePlayerModel> _logger;
     public string userName="No user";
+    public string userId="";
 
     private readonly IMediator _mediator;
     private readonly UserContext _db;
@@ -17,19 +21,19 @@ public class singlePlayerModel : PageModel {
         _mediator = mediator ?? throw new ArgumentNullException(nameof( mediator));
         _db = db ?? throw new ArgumentNullException(nameof(db));
         _logger = logger;
-        LoadUserData();
     }
-    public async void LoadUserData(){
-        
-        Guid playerGuid = Guid.NewGuid(); // Debug stuff
-        var getUserResponse = await _mediator.Send(new GetUserById.Request(playerGuid));
-        if(getUserResponse.IsSuccess)
-            userName = getUserResponse.Value.Username;
-        else Console.WriteLine("Error: "+getUserResponse.Reasons.First().Message);
+    public void LoadUserData(){
+        userName = User.FindFirst(ClaimTypes.Name)?.Value!;
+        userId = User.FindFirst(ClaimTypes.NameIdentifier)?.Value!;
     }
 
-    public void OnGet()
+    public IActionResult OnGet()
     {
+        if (!User?.Identity?.IsAuthenticated ?? false)
+            return RedirectToPage("/Login");
+        LoadUserData();
+        
+        return Page();
     }
 
 }

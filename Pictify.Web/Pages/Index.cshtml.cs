@@ -8,7 +8,7 @@ using Pictify.Features.Users.Application.Services;
 namespace Pictify.Web.Pages
 {
     [Authorize]
-    public class IndexModel(AuthService authService, ILogger<IndexModel> logger) : PageModel
+    public class IndexModel(ILogger<IndexModel> logger) : PageModel
     {
         
         // Property to check if the user is authenticated

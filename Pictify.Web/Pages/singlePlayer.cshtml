@@ -66,7 +66,7 @@
         </aside>
     </section>
 
-    <script src="~/js/singleplayer_ui.js" onload="registerPlayer('@User.Identity.Name')"></script>
+    <script src="~/js/singleplayer_ui.js"></script>
     <script>
         document.addEventListener("DOMContentLoaded", () => {
             const canvas = document.getElementById("gameCanvas");
@@ -90,6 +90,7 @@
 
         connection.start().then(() => {
             console.log("Connected!");
+            connection.invoke("OnGet", "@Model.userName"); // Pass the username
         }).catch(err => console.error("Error connecting to SignalR:", err));
 
         // Listen for incoming messages from the server
@@ -101,6 +102,18 @@
                     <section>${message}</section>
                 </section>`;
             document.getElementById("messages-container").appendChild(messageElement);
+        });
+        
+        // Listen for incoming messages from the server
+        connection.on("OnConnect", (user, connectionId) => {
+            const messageElement = document.createElement("div");
+            messageElement.innerHTML = `
+                <section class="message">
+                    <header>Server:</header>
+                    <section>User ${user} connected! id: ${connectionId}</section>
+                </section>`;
+            document.getElementById("messages-container").appendChild(messageElement);
+            registerPlayer(user);
         });
 
         function sendMessage() {
