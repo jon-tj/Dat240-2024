@@ -3,7 +3,9 @@ using MediatR;
 using Microsoft.AspNetCore.Mvc.RazorPages;
 using Pictify.Features.Users.Application.Services;
 using Pictify.Features.Users.Data;
+using Pictify.Features.Images.Application;
 using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Mvc;
 
 namespace Pictify.Web.Pages;
 
@@ -31,6 +33,21 @@ public class singlePlayerModel : PageModel {
 
     public void OnGet()
     {
+    }
+
+    public async Task<IActionResult> OnPostUploadImage(IFormFile imageUpload, string guessword, string shapesJson)
+    {
+        shapesJson = string.IsNullOrEmpty(shapesJson) ? "[]" : shapesJson;
+        var result = await _mediator.Send(new ImageUpload.Request(imageUpload, guessword, shapesJson));
+        
+        if (result.IsSuccess)
+        {
+            return Page();
+        }
+
+        // If registration fails, add the error message to ModelState
+        ModelState.AddModelError(string.Empty, result.Errors.First().Message);
+        return Page();
     }
 
 }
