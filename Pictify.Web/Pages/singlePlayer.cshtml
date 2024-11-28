@@ -40,6 +40,10 @@
                 <button class="btn-primary">
                     Leave
                 </button>
+                <button class="btn-primary" onclick="sendAllFragments()">
+                    Oracle Reveal Image
+                </button>
+
             </div>
         </aside>
         <aside class="image">
@@ -48,15 +52,14 @@
                 <canvas id="gameCanvas" width="600" height="500">
                     Your browser cannot display the canvas.
                 </canvas>
+                <p id="statusMessage">Oracle is choosing an image...</p>
             </div>
 
         </aside>
         <aside class="chat">
             <!-- Chat -->
             <div id="messages-container">
-
             </div>
-
             <!-- Chat actions -->
             <div id="message-actions-container" class="actions">
 
@@ -64,11 +67,13 @@
                 <input type="text" id="messageInput" placeholder="Guess image label ..." />
                 <button class="btn-primary" onclick="sendMessage()">Send</button>
             </div>
+            <div id="oracle-container"></div>
         </aside>
     </section>
-    
+
     <script src="~/js/singleplayer_ui.js" onload="registerPlayer('@User.Identity.Name')"></script>
-    <script>
+<script>
+
         document.addEventListener("DOMContentLoaded", () => {
             const canvas = document.getElementById("gameCanvas");
             const ctx = canvas.getContext("2d");
@@ -85,6 +90,7 @@
                 }
             });
         });
+
         const connection = new signalR.HubConnectionBuilder()
             .withUrl("/chat")
             .build();
@@ -92,6 +98,70 @@
         connection.start().then(() => {
             console.log("Connected!");
         }).catch(err => console.error("Error connecting to SignalR:", err));
+
+        function sendAllFragments() {
+            const imageId = "01D26D36-019E-4F61-BB2E-70050355C2CB"; // Replace with the actual ID or retrieve dynamically
+            connection.invoke("SendAllFragments", imageId)
+                .catch(err => console.error("Error requesting all fragments:", err));
+        }
+
+
+        function sendMessage() {
+            const user = document.getElementById("userInput").value;
+            const message = document.getElementById("messageInput").value;
+            connection.invoke("SendMessage", user, message)
+                .catch(err => console.error("Error sending message:", err));
+        }
+
+        connection.on("ReceiveAllFragments", (imageId, fragmentPaths) => {
+            console.log("ReceiveAllFragments called with:", fragmentPaths);
+
+            const canvas = document.getElementById("gameCanvas");
+            const ctx = canvas.getContext("2d");
+
+            fragmentPaths.forEach((partId) => {
+                const img = new Image();
+                img.onload = function () {
+                    const x = (canvas.width - img.width) / 2; // Center horizontally
+                    const y = (canvas.height - img.height) / 2; // Center vertically
+                    ctx.drawImage(img, x, y); // Draw image centered
+                };
+                img.src = `api/image/${imageId}/parts/${partId}`;
+            });
+        });
+
+
+        connection.on("ReceiveFragment", (imageId, fragmentPath) => {
+            const canvas = document.getElementById("gameCanvas");
+            const ctx = canvas.getContext("2d");
+
+            const img = new Image();
+            img.onload = function () {
+                const x = (canvas.width - img.width) / 2; // Center horizontally
+                const y = (canvas.height - img.height) / 2; // Center vertically
+                ctx.drawImage(img, x, y); // Draw image centered
+            };
+            img.src = fragmentPath;
+        });
+
+
+        connection.on("GameOver", function (imageLabel) {
+            const canvas = document.getElementById("gameCanvas");
+            const ctx = canvas.getContext("2d");
+
+            // Final image should be shown with the full canvas size
+            ctx.clearRect(0, 0, canvas.width, canvas.height); // Clear the canvas before drawing
+
+            const img = new Image();
+            img.src = canvas.toDataURL("image/png");
+
+            img.onload = function () {
+                ctx.drawImage(img, 0, 0);
+            }
+
+            // Show the word
+            document.getElementById("statusMessage").innerText = "The word was... " + imageLabel;
+        });
 
                 // Listen for incoming messages from the server
         connection.on("ReceiveMessage", (user, message) => {
