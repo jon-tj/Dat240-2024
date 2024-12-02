@@ -137,15 +137,16 @@ app.UseStaticFiles();
 
 app.UseRouting();
 
-app.UseStatusCodePages(async context => //for redirection to login 
+app.UseStatusCodePages(async context =>
 {
     var response = context.HttpContext.Response;
 
     if (response.StatusCode == 401)
     {
-        response.Redirect("/Login");
+        await Task.Run(() => response.Redirect("/Login"));
     }
 });
+
 
 app.UseAuthentication();
 app.UseAuthorization();

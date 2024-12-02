@@ -12,7 +12,7 @@ public class GetGamesByState {
         private readonly GameContext _db = db ?? throw new ArgumentNullException(nameof(db));
         public async Task<Result<Game[]>> Handle(Request request, CancellationToken cancellationToken)
         {
-            Game[] games = _db.Games.Where(o => o.State == request.state).ToArray();
+            Game[] games = await Task.Run(() => _db.Games.Where(o => o.State == request.state).ToArray(), cancellationToken);
             return Result.Ok(games);
         }
     }
