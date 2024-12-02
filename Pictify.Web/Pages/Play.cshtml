@@ -1,0 +1,76 @@
+@page "/play/{id?}"
+@model singlePlayerModel
+@{
+    ViewData["Title"] = "Play";
+}
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" href="~/css/style.css" asp-append-version="true"/>
+    <link rel="stylesheet" href="~/css/game.css" asp-append-version="true"/>
+    <script src="~/lib/signalr/dist/browser/signalr.js"></script>
+
+</head>
+<body>
+    <div class="game">
+        <!-- Game -->
+        <aside class="players">
+            <!-- Players -->
+            <div>
+                <table class="players-overview">
+                    <tbody id="players-container">
+                    </tbody>
+                </table>
+            </div>
+            
+            <!-- Player actions -->
+            <div id="player-actions-container" class="actions">
+                <button class="btn-primary">
+                    Vote kick
+                </button>
+                <button class="btn-primary">
+                    Leave
+                </button>
+            </div>
+        </aside>
+        <aside class="image">
+            <!-- Image -->
+            <div id="image-container">
+                <canvas id="game-canvas" width="600" height="500">
+                    Your browser cannot display the canvas.
+                </canvas>
+                
+                <p id="statusMessage">Oracle is choosing an image...</p>
+                
+                <div id="oracle-actions-container" class="actions">
+                    <button class="btn-primary short" onclick="onBecomeOracle()">
+                        Oracle Reveal Image
+                    </button>
+                </div>
+            </div>
+
+        </aside>
+        <aside class="chat">
+            <!-- Chat -->
+            <div id="messages-container">
+            </div>
+            <!-- Chat actions -->
+            <div id="message-actions-container" class="actions">
+                <input type="text" id="messageInput" placeholder="Guess image label ..." />
+                <button class="btn-primary" onclick="sendMessage()">Send</button>
+            </div>
+            <div id="oracle-container"></div>
+        </aside>
+    </div>
+
+    <script src="~/js/Game.js"></script>
+    <script src="~/js/MessageBoard.js"></script>
+    <script src="~/js/Player.js"></script>
+    <script src="~/js/PlayerTable.js"></script>
+    <script src="~/js/SignalR.js"></script>
+    <script src="~/js/main.js" onload="onStart('@Model.userName','@Model.userId')"></script>
+</body>
+</html>

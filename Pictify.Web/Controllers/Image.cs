@@ -1,14 +1,16 @@
+using FluentResults;
 using MediatR;
 using Microsoft.AspNetCore.Mvc;
 using Pictify.Features.Images.Application;
 using Pictify.Features.Images.Application.Services;
+using Pictify.Features.Images.Data;
 
 namespace Pictify.Web.Controllers;
 
 
-[ApiController] 
-[Route("api/[controller]")]
-public class Image(IMediator mediator, IConfiguration configuration, IWebHostEnvironment env) : Controller
+[ApiController]  // Add this attribute
+[Route("api/[controller]")]  // Change route to be more RESTful
+public class Image(IMediator mediator, IConfiguration configuration, IWebHostEnvironment env, ImageContext db) : Controller
 {
     private readonly string _imageBasePath = configuration["ImageBasePath"] 
                                              ?? throw new ArgumentNullException("ImageBasePath is not set in the configuration");
@@ -32,5 +34,27 @@ public class Image(IMediator mediator, IConfiguration configuration, IWebHostEnv
         }
         
         return PhysicalFile(fullPath, "image/png");
+    }
+    
+    [HttpGet("get-ids/{n?}")]
+    public Result<string[]> GetImages(int n=3)
+    {
+        if(n>10) return Result.Fail("Greedy n");
+
+        var images = db.Images.ToList();
+        if (images.Count == 0)
+            return Result.Fail("No images available");
+
+        if (n > images.Count)
+            n = images.Count;
+
+        //TODO: dont shuffle the entire database bruh
+        var randomIds = images
+            .OrderBy(_ => Guid.NewGuid()) // Shuffle the list randomly
+            .Take(n) // Take `n` random images
+            .Select(image => image.Id.ToString())
+            .ToArray();
+
+        return Result.Ok(randomIds);
     }
 }

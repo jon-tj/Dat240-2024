@@ -30,6 +30,5 @@ class OracleService(Game game, Mediator mediator) : IOracleService
 
     public void Verify()
     {
-        _game.End();
     }
 }

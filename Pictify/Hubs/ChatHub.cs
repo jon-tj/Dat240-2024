@@ -1,29 +1,76 @@
 using Microsoft.AspNetCore.SignalR;
 using MediatR;
-using Microsoft.Extensions.Configuration;
 using Pictify.Features.Images.Application;
-using Pictify.Features.Images.Application.Services;
+using Microsoft.AspNetCore.Authorization;
+using System.Security.Claims;
+using Pictify.Features.ImageGuessingGame.Application;
+using Pictify.Features.Users.Application.Services;
 
 namespace Pictify.Hubs;
 
 public class ChatHub(IMediator mediator) : Hub
 {
+    [Authorize]
+    public async void PlayerJoin(string gameId=""){
+        string username = Context.User!.FindFirst(ClaimTypes.Name)?.Value!;
+        if(gameId==string.Empty){
+            var createGameResult = await mediator.Send(new CreateGame.Request(name:username+"'s game"));
+            if(createGameResult.IsSuccess){
+                gameId = createGameResult.Value.Id.ToString();
+            }else{
+                Console.WriteLine("Failed to create game! ");
+            }
+        }
+        try{
+            Guid gameIdGuid = new Guid(gameId);
+            var userGuid = new Guid(Context.User!.FindFirst(ClaimTypes.NameIdentifier)?.Value!);
+            var addPlayerResult = await mediator.Send(new AddPlayerToGame.Request(gameIdGuid, userGuid));
+            if(!addPlayerResult.IsSuccess){
+                Console.WriteLine("Game not found or player already in game!");
+                return;
+            }
+        }catch(Exception){
+            Console.WriteLine("Invalid Guid passed to PlayerJoin method in Hub");
+        }
+
+        Console.WriteLine($"User {username} is connecting to game '{gameId}'!");
+        
+        await Clients.All.SendAsync("PlayerJoin", username, Context.ConnectionId, gameId);
+    }
+    
+    public async void GetPlayerList(string gameId=""){
+        try{
+            var getGameResult = await mediator.Send(new GetGameById.Request(new Guid(gameId)));
+            if(getGameResult.IsSuccess)
+                await Clients.Caller.SendAsync("ReceivePlayerList", getGameResult.Value.PlayerIds);
+        }catch(Exception){
+            Console.WriteLine("Invalid Guid passed to PlayerJoin method in Hub");
+        }
+    }
+    
+    public async void GetPlayerName(string playerId){
+        try{
+            var getUserResult = await mediator.Send(new GetUserById.Request(new Guid(playerId)));
+            if(getUserResult.IsSuccess)
+                await Clients.Caller.SendAsync("ReceivePlayerName", getUserResult.Value.Username);
+        }catch(Exception){
+            Console.WriteLine("Invalid Guid passed to PlayerJoin method in Hub");
+        }
+    }
+
     public async Task SendMessage(string user, string message)
     {
         await Clients.All.SendAsync("ReceiveMessage", user, message);
     }
-
-    public async Task SendSingleFragment(string imageId, string fragmentFileName)
+    public async override Task OnDisconnectedAsync(Exception? exception)
     {
-        // Build the file path relative to the static file directory
-        var fragmentPath = $"/images/{imageId}/{fragmentFileName}";
-
-        // Send the path to the client
-        await Clients.Caller.SendAsync("ReceiveFragment", imageId, fragmentPath);
+        var userGuid = new Guid(Context.User!.FindFirst(ClaimTypes.NameIdentifier)?.Value!);
+        await Clients.All.SendAsync("PlayerLeave", userGuid);
     }
-    public async Task SendAllFragments(string imageId)
+
+    public async Task GetAllImageParts(string imageId)
     {
-        Console.WriteLine($"SendAllFragments called with imageFolder: {imageId}");
+        Console.WriteLine($"GetAllImageParts called with imageFolder: {imageId}");
         var result = await mediator.Send(new GetFragmentIds.Request(Guid.Parse(imageId)));
         if (!result.IsSuccess)
         {
@@ -33,9 +80,7 @@ public class ChatHub(IMediator mediator) : Hub
         
         var fragmentIds = result.Value;
         
-        
-
-        await Clients.Caller.SendAsync("ReceiveAllFragments", imageId, fragmentIds);
+        await Clients.Caller.SendAsync("ReceiveParts", imageId, fragmentIds);
     }
     
 }

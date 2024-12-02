@@ -1,4 +1,5 @@
 
+using System.Security.Claims;
 using MediatR;
 using Microsoft.AspNetCore.Mvc.RazorPages;
 using Pictify.Features.Users.Application.Services;
@@ -9,12 +10,17 @@ using Microsoft.AspNetCore.Mvc;
 
 namespace Pictify.Web.Pages;
 
+
 [Authorize]
 [Authorize]
 public class singlePlayerModel : PageModel {
     
+    [BindProperty(SupportsGet = true)]
+    public string? Id { get; set; }
+
     private readonly ILogger<singlePlayerModel> _logger;
     public string userName="No user";
+    public string userId="";
 
     private readonly IMediator _mediator;
     private readonly UserContext _db;
@@ -22,7 +28,6 @@ public class singlePlayerModel : PageModel {
         _mediator = mediator ?? throw new ArgumentNullException(nameof( mediator));
         _db = db ?? throw new ArgumentNullException(nameof(db));
         _logger = logger;
-        LoadUserData();
     }
     public async void LoadUserData(){
   
@@ -39,6 +44,9 @@ public class singlePlayerModel : PageModel {
                 {
                 Response.Redirect("/Login"); 
                 }
+                
+        userName = User!.FindFirst(ClaimTypes.Name)?.Value!;
+        userId = User.FindFirst(ClaimTypes.NameIdentifier)?.Value!;
     }
 
     public async Task<IActionResult> OnPostUploadImage(IFormFile imageUpload, string guessword, string shapesJson)
