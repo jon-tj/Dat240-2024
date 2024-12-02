@@ -66,7 +66,6 @@ function onBecomeOracle(){
         let imageIds = r["value"];
         for(let i in imageIds){
             let imageId = imageIds[i];
-            console.log("fetching parts for ",imageId);
             fetch(`/api/image/${imageId}/parts`)
             .then(r=>r.json())
             .then(r=>{

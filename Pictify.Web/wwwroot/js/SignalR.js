@@ -81,7 +81,7 @@ class SignalR{
     }
 
     say(message){
-        return this.connection.invoke("SendMessage", this.client.name, message);
+        return this.connection.invoke("SendMessage", this.client.name, message.trim());
     }
 
     getAllImageParts(imageId){
