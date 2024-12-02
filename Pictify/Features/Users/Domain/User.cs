@@ -7,8 +7,8 @@ namespace Pictify.Features.Users.Domain
     public record UserCreatedEvent(User User) : IDomainEvent;
 
     public class User : IdentityBaseEntity
-    {    public User()
-        {}
+    {    
+        public User() {}
        
         public User(string username, string passwordHash, string email)
         {

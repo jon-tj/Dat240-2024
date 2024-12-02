@@ -8,9 +8,15 @@ using Pictify.Features.Images.Data;
 namespace Pictify.Web.Controllers;
 
 
+<<<<<<< HEAD
 [ApiController]  // Add this attribute
 [Route("api/[controller]")]  // Change route to be more RESTful
 public class Image(IMediator mediator, IConfiguration configuration, IWebHostEnvironment env, ImageContext db) : Controller
+=======
+[ApiController] 
+[Route("api/[controller]")]
+public class Image(IMediator mediator, IConfiguration configuration, IWebHostEnvironment env) : Controller
+>>>>>>> 6dbe1bd0ed124ac74d5f88517828c8408f827875
 {
     private readonly string _imageBasePath = configuration["ImageBasePath"] 
                                              ?? throw new ArgumentNullException("ImageBasePath is not set in the configuration");

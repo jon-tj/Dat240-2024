@@ -18,6 +18,10 @@ public class Image: BaseEntity<Guid>
     
     public void AddImagePart(string? filePath)
     {
+        if (string.IsNullOrEmpty(filePath))
+        {
+            throw new ArgumentNullException(nameof(filePath), "File path cannot be null or empty.");
+        }
         _imageParts.Add(new ImagePart(filePath));
     }
 }

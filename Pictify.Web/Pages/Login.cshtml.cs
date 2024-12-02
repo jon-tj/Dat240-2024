@@ -24,7 +24,13 @@ namespace Pictify.Web.Pages
                 _logger = logger;
             }
 
-            public void OnGet() { }
+            public void OnGet()
+            {
+                if (User.Identity?.IsAuthenticated == true)
+                {
+                    Response.Redirect("/Index"); // Or another page as required
+                }
+            }
 
             public async Task<IActionResult> OnPostLoginUser()
             
@@ -46,5 +52,5 @@ namespace Pictify.Web.Pages
 
                 return RedirectToPage("Index");
             }
-        }
+        } 
 }
