@@ -258,3 +258,19 @@ section.game {
 .hidden{
     display: none;
 }
+.status-container{
+    position: fixed;
+    top:5em;
+    width: fit-content;
+    left:50%;
+    transform: translate(-50%,0);
+    background-color: rgba(255, 255, 255, 0.5);
+    padding:0.5em;
+    border-radius: 0.5em;
+    border: 1px solid var(--smoke);
+    transition: top 0.5s;
+}
+.status-container.hidden{
+    top:-5em;
+    display: block;
+}

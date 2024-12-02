@@ -2,6 +2,8 @@ const playerTable = new PlayerTable("players-container");
 const messageBoard = new MessageBoard("messages-container");
 const game = new Game("game-canvas");
 const oracleView = new OracleView("oracle-view-container");
+const oracleImageUploader = new ImageUploader("oracle-file-upload-form");
+const statusMessage = new StatusMessage("game-status-message-container");
 
 game.id = window.location.href+"?";
 game.id = game.id.substring(game.id.indexOf("play")+5,game.id.indexOf("?")).replace("?","");
@@ -29,7 +31,6 @@ function onStart(name, id){
     }
 
     connection.onImagePartsReceived = (sources) => {
-        let imageId = sources[0].substring(10,46);
         sources.forEach((source) => {
             const img = new Image();
             img.onload = function () {
@@ -41,10 +42,21 @@ function onStart(name, id){
         });
     }
 
+    connection.onStatusReceived = (message)=>{
+        statusMessage.popup(message);
+        console.log(message);
+    }
+
     oracleView.imageClicked = (imageId) => {
         console.log("Clicked on image ",imageId);
         connection.notifyImageClicked(imageId);
         oracleView.hide();
+    }
+
+    oracleImageUploader.onImageLoaded = (image) => {
+        game.ctx.drawImage(image,0,0,image.width,image.height,0,0,game.canvas.width,game.canvas.height);
+        oracleView.hide();
+        statusMessage.popup("Use your mouse to cut the image!");
     }
 }
 
@@ -59,6 +71,9 @@ function combineImageParts(imageId, partIds, ctx){
 }
 
 function onBecomeOracle(){
+    // Tell everyone the oracle is selecting an image
+    connection.status("Oracle is selecting image...", ignoreCaller=true);
+
     // Get some random image ids we can choose from
     fetch("/api/image/get-choice-ids")
     .then(r=>r.json())

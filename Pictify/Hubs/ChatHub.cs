@@ -62,6 +62,15 @@ public class ChatHub(IMediator mediator) : Hub
     {
         await Clients.All.SendAsync("ReceiveMessage", user, message);
     }
+    public async Task SendStatusMessage(bool ignoreCaller, string message)
+    {
+        IClientProxy audience;
+        if(ignoreCaller)
+            audience = Clients.AllExcept([Context.ConnectionId]);
+        else
+            audience = Clients.All;
+        await audience.SendAsync("ReceiveStatusMessage", message);
+    }
     public async override Task OnDisconnectedAsync(Exception? exception)
     {
         var userGuid = new Guid(Context.User!.FindFirst(ClaimTypes.NameIdentifier)?.Value!);

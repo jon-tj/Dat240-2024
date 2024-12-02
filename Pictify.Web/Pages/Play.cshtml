@@ -43,7 +43,9 @@
                     Your browser cannot display the canvas.
                 </canvas>
 
-                <p id="statusMessage">Oracle is choosing an image...</p>
+                <div id="game-status-message-container" class="status-container hidden">
+                    <h3 class="message"></h3>
+                </div>
                 
                 <div id="oracle-actions-container" class="actions">
                     <button class="btn-primary short" onclick="onBecomeOracle()">
@@ -63,7 +65,10 @@
                 </div>
                 <hr>
                 <p>Or upload your own image:</p>
-                <button class="btn-primary short" onclick="oracleChooseUploadImage()">Choose...</button>
+                <form method="post" enctype="multipart/form-data" id="oracle-file-upload-form">
+                    <input name="file" type="file">
+                    <button class="btn-primary short">Select</button>
+                </form>
 
             </div>
 
@@ -81,6 +86,8 @@
         </aside>
     </div>
 
+    <script src="~/js/StatusMessage.js"></script>
+    <script src="~/js/ImageUploader.js"></script>
     <script src="~/js/Game.js"></script>
     <script src="~/js/OracleView.js"></script>
     <script src="~/js/MessageBoard.js"></script>

@@ -2,6 +2,7 @@ class SignalR{
     constructor(game){
         this.game = game;
         this.onMessageReceived = null;
+        this.onStatusReceived = null;
         this.onOracleRevealed = null;
         this.onPlayerJoined = null;
         this.onPlayerLeft = null;
@@ -29,6 +30,9 @@ class SignalR{
         this.connection.on("ReceiveMessage", (playerName, message) => {
             let playerDto = new Player(playerName, "--");
             if(this.onMessageReceived) this.onMessageReceived(playerDto, message);
+        });
+        this.connection.on("ReceiveStatusMessage", (message) => {
+            if(this.onStatusReceived) this.onStatusReceived(message);
         });
         this.connection.on("OracleReveal", (player, part) => {
             if(this.onOracleRevealed) this.onOracleRevealed(player, part);
@@ -82,6 +86,10 @@ class SignalR{
 
     say(message){
         return this.connection.invoke("SendMessage", this.client.name, message.trim());
+    }
+
+    status(message, ignoreCaller=true){
+        return this.connection.invoke("SendStatusMessage", ignoreCaller, message.trim());
     }
 
     getAllImageParts(imageId){
