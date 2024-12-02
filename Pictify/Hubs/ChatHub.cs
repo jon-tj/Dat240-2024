@@ -38,7 +38,7 @@ public class ChatHub(IMediator mediator) : Hub
         await Clients.All.SendAsync("PlayerJoin", username, Context.ConnectionId, gameId);
     }
     
-    public async void GetPlayerList(string gameId=""){
+    public async void GetPlayerList(string gameId){
         try{
             var getGameResult = await mediator.Send(new GetGameById.Request(new Guid(gameId)));
             if(getGameResult.IsSuccess)
@@ -62,6 +62,15 @@ public class ChatHub(IMediator mediator) : Hub
     {
         await Clients.All.SendAsync("ReceiveMessage", user, message);
     }
+    public async Task SendStatusMessage(bool ignoreCaller, string message)
+    {
+        IClientProxy audience;
+        if(ignoreCaller)
+            audience = Clients.AllExcept([Context.ConnectionId]);
+        else
+            audience = Clients.All;
+        await audience.SendAsync("ReceiveStatusMessage", message);
+    }
     public async override Task OnDisconnectedAsync(Exception? exception)
     {
         var userGuid = new Guid(Context.User!.FindFirst(ClaimTypes.NameIdentifier)?.Value!);
@@ -77,10 +86,20 @@ public class ChatHub(IMediator mediator) : Hub
             Console.WriteLine($"Could not find image with ID {imageId}");
             return;
         }
-        
-        var fragmentIds = result.Value;
-        
-        await Clients.Caller.SendAsync("ReceiveParts", imageId, fragmentIds);
+        await Clients.All.SendAsync("ReceiveParts", imageId, result.Value);
+    }
+    
+    public async Task ImageClicked(string imageId)
+    {
+        // Essentially the same as GetAllImageParts but we send to all clients instead
+        Console.WriteLine($"GetAllImageParts called with imageFolder: {imageId}");
+        var result = await mediator.Send(new GetFragmentIds.Request(Guid.Parse(imageId)));
+        if (!result.IsSuccess)
+        {
+            Console.WriteLine($"Could not find image with ID {imageId}");
+            return;
+        }
+        await Clients.All.SendAsync("ReceiveParts", imageId, result.Value);
     }
     
 }
