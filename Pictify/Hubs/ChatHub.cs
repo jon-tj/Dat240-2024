@@ -38,7 +38,7 @@ public class ChatHub(IMediator mediator) : Hub
         await Clients.All.SendAsync("PlayerJoin", username, Context.ConnectionId, gameId);
     }
     
-    public async void GetPlayerList(string gameId=""){
+    public async void GetPlayerList(string gameId){
         try{
             var getGameResult = await mediator.Send(new GetGameById.Request(new Guid(gameId)));
             if(getGameResult.IsSuccess)
