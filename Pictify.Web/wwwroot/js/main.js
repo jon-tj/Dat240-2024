@@ -42,11 +42,10 @@ function onStart(name, id){
 
 function onBecomeOracle(){
     // Get some random image ids we can choose from
-    fetch("http://localhost:5132/api/image/get-ids")
+    fetch("/api/image/get-ids")
     .then(r=>r.json())
     .then(r=>{
         let imageIds = r["value"];
-        console.log(imageIds);
         connection.getAllImageParts(imageIds[0]);
     })
 }

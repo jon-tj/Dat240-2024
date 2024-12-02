@@ -15,13 +15,7 @@
 
 </head>
 <body>
-
-    <header>
-        <aside style="padding-left: 5em;">
-            <h2>Image Guessing Game</h2>
-        </aside>
-    </header>
-    <section class="game">
+    <div class="game">
         <!-- Game -->
         <aside class="players">
             <!-- Players -->
@@ -48,11 +42,14 @@
                 <canvas id="game-canvas" width="600" height="500">
                     Your browser cannot display the canvas.
                 </canvas>
+                
                 <p id="statusMessage">Oracle is choosing an image...</p>
                 
-                <button class="btn-primary short" onclick="onBecomeOracle()">
-                    Oracle Reveal Image
-                </button>
+                <div id="oracle-actions-container" class="actions">
+                    <button class="btn-primary short" onclick="onBecomeOracle()">
+                        Oracle Reveal Image
+                    </button>
+                </div>
             </div>
 
         </aside>
@@ -67,7 +64,7 @@
             </div>
             <div id="oracle-container"></div>
         </aside>
-    </section>
+    </div>
 
     <script src="~/js/Game.js"></script>
     <script src="~/js/MessageBoard.js"></script>

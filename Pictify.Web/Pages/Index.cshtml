@@ -31,38 +31,40 @@
 
     <h2>Available Games</h2>
     
-    <img src="~/img/cute-star.png" title="Have a great day" style="height:5em; position:absolute;top:10em; left:10em;">
-    <div class="games-overview">
-
-
-    <table class="table">
-        <thead>
-            <tr>
-                <th>#</th>
-                <th>Name</th>
-                <th>Player Count</th>
-                <th>State</th>
-                <th></th>
-            </tr>
-        </thead>
-        <tbody>
-            @for (var i = 0; i < Model.AvailableGames.Length; i++)
-            {
-                var game = Model.AvailableGames[i];
-                <tr class="@(i % 2 == 0 ? "dark" : "light") unselectable">
-                    <td>@(i + 1)</td>
-                    <td>@game.Name</td>
-                    <td>@game.PlayerIds.Count / @game.MaxPlayerCount</td>
-                    <td>@game.State.ToString()</td>
-                    <td>
-                        <a href="/play/@game.Id">
-                            <button class="btn-primary short">Join</button>
-                        </a>
-                    </td>
+        <table class="table" style="height:3.5em; position:sticky; top:2.5em; background-color: white;">
+            <thead>
+                <tr>
+                    <th>#</th>
+                    <th>Name</th>
+                    <th>Player Count</th>
+                    <th>State</th>
+                    <th></th>
                 </tr>
-            }
-        </tbody>
-    </table>
+            </thead>
+        </table>
+    
+    <img src="~/img/cute-star.png" title="Have a great day" style="height:5em; position:absolute;top:10em; left:10em;">
+
+    <div class="games-overview">
+        <table class="table">
+            <tbody>
+                @for (var i = 0; i < Model.AvailableGames.Length; i++)
+                {
+                    var game = Model.AvailableGames[i];
+                    <tr class="@(i % 2 == 0 ? "dark" : "light") unselectable">
+                        <td>@(i + 1)</td>
+                        <td>@game.Name</td>
+                        <td>@game.PlayerIds.Count / @game.MaxPlayerCount</td>
+                        <td>@game.State.ToString()</td>
+                        <td>
+                            <a href="/play/@game.Id">
+                                <button class="btn-primary short">Join</button>
+                            </a>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
     </div>
-   
+
 </div>

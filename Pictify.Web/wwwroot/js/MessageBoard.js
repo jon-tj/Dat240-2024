@@ -10,5 +10,6 @@ class MessageBoard{
                 <section>${message}</section>
             </section>`;
         this.container.appendChild(messageElement);
+        messageElement.scrollIntoView({ behavior: "smooth" });
     }
 }

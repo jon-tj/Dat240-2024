@@ -1,4 +1,24 @@
+body {
+    margin: 0;
+    margin-top: 5em;
+    margin-bottom: 5em;
+    padding: 0;
+}
+
+header {
+    position: fixed;
+    top: 0;
+    z-index: 10;
+    width: 100%;
+}
+
 .game {
+    position: absolute;
+    top: 4em;
+    bottom: 5em;
+    left: 2em;
+    right: 2em;
+    z-index: 10;
     display: grid;
     grid-template-columns: 0.25fr 0.5fr 0.25fr;
 }
@@ -18,11 +38,13 @@ canvas {
     width: 600px;
 }
 
-#gameCanvas {
+#game-canvas {
     background-color: black;
     /*box-shadow: 0px 4px 8px rgba(0, 0, 0, 0.2), 0px 6px 20px rgba(0, 0, 0, 0.19);*/
     /*box-shadow: 0px 4px 8px rgba(0, 0, 0, 0.2), 0px 6px 20px rgba(0, 0, 0, 0.19);*/
     border-radius: 0.5em;
+    margin: auto;
+    margin-top: 1em;
 }
 
 #image-container {
@@ -52,16 +74,22 @@ aside.image {
     text-align: center;
 }
 
+#player-actions-container{
+    display: grid;
+    grid-template-columns: 0.5fr 0.5fr;
+}
+
 #player-actions-container.actions>button {
-    width: calc(50% + 1px - 0.4em);
+    width: 100%;
 }
 
 div#messages-container{
-    height: calc(100% - 7em);
-    width: calc(100% + 13px);
+    position: absolute;
+    top: 0;
+    bottom: 7em;
+    width: calc(100% + 15px);
     border-bottom: 1px solid var(--smoke);
-    overflow-y: auto;
-    border: 1px solid #ccc; /* Optional for visual clarity */
+    overflow-y: scroll;
     padding: 10px; /* Optional for aesthetics */
 }
 
@@ -74,6 +102,7 @@ section.message{
 }
 
 section.message> header{
+    position:relative;
     background-color: var(--smoke);
     color: var(--text);
     padding: 0.3em;
@@ -119,9 +148,7 @@ button.short{
     user-select: none;
 }
 .games-overview{
-    overflow-y: scroll;
     overflow-x: hidden;
-    max-height: 50vh;
 }
 
 .btn-primary:hover,
@@ -178,6 +205,10 @@ tr.light{
 tr:hover{
     background-color: var(--accent);
 }
+thead>tr:hover{
+    background-color: white;
+
+}
 tr.player-table-row > td:first-child{
     border-right: 1px solid var(--accent);
     max-width: 1em;
@@ -189,11 +220,6 @@ tr.player-table-row > td{
     padding:0.8em;    
   }
 
-body {
-    margin: 0;
-    padding: 0;
-    overflow: hidden; /* Prevent unnecessary scrolling if desired */
-}
 
 section.game {
     /*display: flex;*/
@@ -202,7 +228,6 @@ section.game {
 }
 
 .chat {
-    flex: 1; /* Allow chat section to resize responsively if needed */
-    display: flex;
-    flex-direction: column;
+    position: relative;
 }
+
