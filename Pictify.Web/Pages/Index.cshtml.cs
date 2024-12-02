@@ -15,8 +15,8 @@ namespace Pictify.Web.Pages
     {
         IMediator _mediator = mediator;
         // Property to check if the user is authenticated
-        public string Username { get; set; }
-        public string UserId { get; set; }
+        public required string Username { get; set; }
+        public required string UserId { get; set; }
         public Game[] AvailableGames = [];
         public bool IsUserAuthenticated => User?.Identity?.IsAuthenticated ?? false;
         public async Task<IActionResult> OnGet()
@@ -27,8 +27,8 @@ namespace Pictify.Web.Pages
             }
 
             // Get user information from claims
-            Username = User.FindFirst(ClaimTypes.Name)?.Value;
-            UserId = User.FindFirst(ClaimTypes.NameIdentifier)?.Value;
+            Username = User.FindFirst(ClaimTypes.Name)?.Value ?? "Unknown User";
+            UserId = User.FindFirst(ClaimTypes.NameIdentifier)?.Value ?? string.Empty;
 
             logger.LogInformation($"User {Username} accessed the Index page");
 

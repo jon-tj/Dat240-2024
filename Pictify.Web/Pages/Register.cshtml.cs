@@ -16,19 +16,19 @@ namespace Pictify.Web.Pages
 
         [BindProperty]
         [Required(ErrorMessage = "Username is required.")]
-        public string Username { get; set; }
+        public string Username { get; set; } = string.Empty;
 
         [BindProperty]
         [Required(ErrorMessage = "Password is required.")]
         [MinLength(8, ErrorMessage = "Password must be at least 8 characters, one letter, number and sepcial chr.")]
         [RegularExpression(@"^(?=.*[a-zA-Z])(?=.*\d)(?=.*[@$!%*?&_])[A-Za-z\d@$!%*?&_]{8,}$", ErrorMessage = "Password must..")]
 
-        public string Password { get; set; }
+        public string Password { get; set; } = string.Empty;
 
         [BindProperty]
         [Required(ErrorMessage = "Email is required.")]
         [EmailAddress(ErrorMessage = "Please enter a valid email address.")]
-        public string Email { get; set; }
+        public string Email { get; set; } = string.Empty;
 
         public RegisterModel(AuthService authService)
         {
@@ -37,7 +37,7 @@ namespace Pictify.Web.Pages
 
         public IActionResult OnGet()
         {
-            if (User.Identity.IsAuthenticated)
+            if (User.Identity?.IsAuthenticated == true)
             {
     
                 return RedirectToPage("Index"); 
@@ -48,7 +48,7 @@ namespace Pictify.Web.Pages
 
         public async Task<IActionResult> OnPostAsync()
         {
-            if (User.Identity.IsAuthenticated)
+            if (User.Identity?.IsAuthenticated == true)
             {
                 return RedirectToPage("Index"); 
             }
