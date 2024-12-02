@@ -77,10 +77,20 @@ public class ChatHub(IMediator mediator) : Hub
             Console.WriteLine($"Could not find image with ID {imageId}");
             return;
         }
-        
-        var fragmentIds = result.Value;
-        
-        await Clients.Caller.SendAsync("ReceiveParts", imageId, fragmentIds);
+        await Clients.All.SendAsync("ReceiveParts", imageId, result.Value);
+    }
+    
+    public async Task ImageClicked(string imageId)
+    {
+        // Essentially the same as GetAllImageParts but we send to all clients instead
+        Console.WriteLine($"GetAllImageParts called with imageFolder: {imageId}");
+        var result = await mediator.Send(new GetFragmentIds.Request(Guid.Parse(imageId)));
+        if (!result.IsSuccess)
+        {
+            Console.WriteLine($"Could not find image with ID {imageId}");
+            return;
+        }
+        await Clients.All.SendAsync("ReceiveParts", imageId, result.Value);
     }
     
 }

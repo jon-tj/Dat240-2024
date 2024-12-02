@@ -9,8 +9,8 @@ class SignalR{
         this.onGameEnded = null;
         this.onPlayerListReceived = null;
     }
-    join(player){
-        this.player = player;
+    join(client){
+        this.client = client;
         // Connect to SignalR hub
         this.connection = new signalR.HubConnectionBuilder()
         .withUrl("/chat")
@@ -19,7 +19,9 @@ class SignalR{
         this.connection.start().then(() => {
             console.log("Connected!");
             this.connection.invoke("PlayerJoin", this.game.id);
-            if(this.game.id!="")
+            if(this.game.id=="")
+                this.client.isHost=true;
+            else
                 this.connection.invoke("GetPlayerList", this.game.id);
         }).catch(err => console.error("Error connecting to SignalR:", err));
 
@@ -79,11 +81,16 @@ class SignalR{
     }
 
     say(message){
-        return this.connection.invoke("SendMessage", this.player.name, message);
+        return this.connection.invoke("SendMessage", this.client.name, message);
     }
 
     getAllImageParts(imageId){
         this.connection.invoke("GetAllImageParts", imageId)
             .catch(err => console.error("Error getting all fragments:", err));
+    }
+
+    notifyImageClicked(imageId){
+        this.connection.invoke("ImageClicked", imageId)
+            .catch(err => console.error("Error notifying players of image clicked:", err));
     }
 }

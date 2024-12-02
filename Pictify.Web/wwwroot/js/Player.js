@@ -6,12 +6,13 @@ const PlayerRoles = Object.freeze({
 });
 
 class Player{
-    constructor(name, id, role=PlayerRoles.GUESSING, level=1, rank="Bronze", isHost=false){
+    constructor(name, id, role=PlayerRoles.GUESSING, level=1, rank="Bronze", isHost=false, isClient=false){
         this.name = name;
         this.id = id;
         this.role = role;
         this.level = level;
         this.rank = rank;
         this.isHost = isHost;
+        this.isClient = isClient;
     }
 }

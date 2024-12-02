@@ -16,7 +16,7 @@ public class Image(IMediator mediator, IConfiguration configuration, IWebHostEnv
                                              ?? throw new ArgumentNullException("ImageBasePath is not set in the configuration");
     
     [HttpGet("{imageId}/parts/{partsId}")]
-    public async Task<IActionResult> GetImage(Guid imageId, Guid partsId)
+    public async Task<IActionResult> GetImagePartById(Guid imageId, Guid partsId)
     {
         var result = await mediator.Send(new GetImagePath.Request(imageId, partsId));
         if (!result.IsSuccess)
@@ -36,7 +36,18 @@ public class Image(IMediator mediator, IConfiguration configuration, IWebHostEnv
         return PhysicalFile(fullPath, "image/png");
     }
     
-    [HttpGet("get-ids/{n?}")]
+    [HttpGet("{imageId}/parts")]
+    public async Task<Result<List<Guid>>> GetImagePartIds(Guid imageId)
+    {
+        Console.WriteLine($"GetAllImageParts called with imageFolder: {imageId}");
+        var result = await mediator.Send(new GetFragmentIds.Request(imageId));
+        if (!result.IsSuccess)
+            return Result.Fail($"Could not find image with ID {imageId}");
+
+        return Result.Ok(result.Value);
+    }
+    
+    [HttpGet("get-choice-ids/{n?}")]
     public Result<string[]> GetImages(int n=3)
     {
         if(n>10) return Result.Fail("Greedy n");

@@ -1,18 +1,20 @@
 const playerTable = new PlayerTable("players-container");
 const messageBoard = new MessageBoard("messages-container");
 const game = new Game("game-canvas");
+const oracleView = new OracleView("oracle-view-container");
+
 game.id = window.location.href+"?";
 game.id = game.id.substring(game.id.indexOf("play")+5,game.id.indexOf("?")).replace("?","");
 
 const connection = new SignalR(game);
 
 function onStart(name, id){
-    const host = new Player(name, id, isHost=true);
+    const clientPlayer = new Player(name, id, isClient=true);
 
     connection.onPlayerListReceived = (players)=>{
         playerTable.redo(players);
     }
-    connection.join(host, game.id);
+    connection.join(clientPlayer, game.id);
 
     connection.onPlayerJoined = (p)=>{
         playerTable.push(p);
@@ -38,16 +40,42 @@ function onStart(name, id){
             img.src = "../"+source;
         });
     }
+
+    oracleView.imageClicked = (imageId) => {
+        console.log("Clicked on image ",imageId);
+        connection.notifyImageClicked(imageId);
+        oracleView.hide();
+    }
+}
+
+function combineImageParts(imageId, partIds, ctx){
+    partIds.forEach((id) => {
+        const img = new Image();
+        img.onload = function () {
+            ctx.drawImage(img, 0,0,img.width,img.height,0,0,150,100); // Draw image centered
+        };
+        img.src = `../api/image/${imageId}/parts/${id}`;
+    });
 }
 
 function onBecomeOracle(){
     // Get some random image ids we can choose from
-    fetch("/api/image/get-ids")
+    fetch("/api/image/get-choice-ids")
     .then(r=>r.json())
     .then(r=>{
         let imageIds = r["value"];
-        connection.getAllImageParts(imageIds[0]);
-    })
+        for(let i in imageIds){
+            let imageId = imageIds[i];
+            console.log("fetching parts for ",imageId);
+            fetch(`/api/image/${imageId}/parts`)
+            .then(r=>r.json())
+            .then(r=>{
+                combineImageParts(imageId, r["value"], oracleView.ctx[i]);
+                oracleView.canvases[i].setAttribute("imageId",imageId);
+            });
+        }
+        oracleView.popup();
+    });
 }
 
 document.addEventListener("DOMContentLoaded", () => {
