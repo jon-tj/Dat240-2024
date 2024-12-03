@@ -106,6 +106,5 @@ function sendMessage() {
 }
 
 function leaveGame(){
-    connection.leave();
-    window.location = "/";
+    connection.leave().then(()=>{ window.location = "/"; });
 }
