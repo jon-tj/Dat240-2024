@@ -4,13 +4,9 @@ using Microsoft.EntityFrameworkCore;
 using Pictify.Features.Users.Domain;
 using Microsoft.AspNetCore.Identity;
 using Pictify.SharedKernel;
-using System.Linq;
-using System.Threading;
-using System.Threading.Tasks;
 
-namespace Pictify.Features.Users.Data
-{
-    public class UserContext : IdentityDbContext<User, IdentityRole<Guid>, Guid>
+namespace Pictify.Features.Users.Data;
+public class UserContext : IdentityDbContext<User, IdentityRole<Guid>, Guid>
 {
     private readonly IMediator _mediator;
 
@@ -48,9 +44,4 @@ namespace Pictify.Features.Users.Data
         return result;
     }
 
-    protected override void OnModelCreating(ModelBuilder builder)
-    {
-        base.OnModelCreating(builder);
-    }
-}
-}
+};
