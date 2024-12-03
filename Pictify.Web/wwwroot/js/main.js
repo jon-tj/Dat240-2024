@@ -1,9 +1,13 @@
 const playerTable = new PlayerTable("players-container");
 const messageBoard = new MessageBoard("messages-container");
-const game = new Game("game-canvas");
+const game = new Game("game-canvas", "game-canvas-overlay");
 const oracleView = new OracleView("oracle-view-container");
-const oracleImageUploader = new ImageUploader("oracle-file-upload-form");
+// const oracleImageUploader = new ImageUploader("oracle-file-upload-form");
 const statusMessage = new StatusMessage("game-status-message-container");
+
+
+const selectUserImageButton = document.getElementById("selectUserImageButton");
+const canvasDrawOverlay = document.getElementById("canvasDrawOverlay");
 
 game.id = window.location.href+"?";
 game.id = game.id.substring(game.id.indexOf("play")+5,game.id.indexOf("?")).replace("?","");
@@ -31,15 +35,7 @@ function onStart(name, id){
     }
 
     connection.onImagePartsReceived = (sources) => {
-        sources.forEach((source) => {
-            const img = new Image();
-            img.onload = function () {
-                const x = (game.canvas.width - img.width) / 2; // Center horizontally
-                const y = (game.canvas.height - img.height) / 2; // Center vertically
-                game.ctx.drawImage(img, x, y); // Draw image centered
-            };
-            img.src = "../"+source;
-        });
+        Draw.images(sources, game);
     }
 
     connection.onStatusReceived = (message)=>{
@@ -53,10 +49,10 @@ function onStart(name, id){
         oracleView.hide();
     }
 
-    oracleImageUploader.onImageLoaded = (image) => {
-        game.ctx.drawImage(image,0,0,image.width,image.height,0,0,game.canvas.width,game.canvas.height);
+    selectUserImage.onclick = function() {
         oracleView.hide();
-        statusMessage.popup("Use your mouse to cut the image!");
+        document.getElementById("userUploadImageForm").classList.remove("hidden");
+        statusMessage.popup("Upload an image (choose file), then use your mouse to cut the image!", 5);
     }
 }
 

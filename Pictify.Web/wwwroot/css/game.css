@@ -42,13 +42,15 @@ canvas {
     background-color: black;
     /*box-shadow: 0px 4px 8px rgba(0, 0, 0, 0.2), 0px 6px 20px rgba(0, 0, 0, 0.19);*/
     /*box-shadow: 0px 4px 8px rgba(0, 0, 0, 0.2), 0px 6px 20px rgba(0, 0, 0, 0.19);*/
-    border-radius: 0.5em;
-    margin: auto;
-    margin-top: 1em;
 }
 
 #image-container {
     display: grid;
+}
+
+#image-container canvas {
+    border-radius: 0.5em;
+    margin: auto;
 }
 
 #image-container canvas {
