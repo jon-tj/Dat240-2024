@@ -9,6 +9,7 @@ using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.IdentityModel.Tokens;
 using System.Text;
 using Pictify.Features.ImageGuessingGame.Data;
+using Pictify.Features.Leaderboard.Data;
 using Pictify.Features.Users.Application.Services;
 using Pictify.Hubs;
 
@@ -85,12 +86,15 @@ builder.Services.AddDbContext<ImageContext>(options =>
 {
     options.UseSqlite(builder.Configuration.GetConnectionString("AppDatabase"));
 });
+builder.Services.AddDbContext<LeaderboardContext>(options =>
+{
+    options.UseSqlite(builder.Configuration.GetConnectionString("AppDatabase"));
+});
 
 builder.Services.AddMediatR(cfg =>
 {
     cfg.RegisterServicesFromAssemblyContaining<UserContext>();
     cfg.RegisterServicesFromAssemblyContaining<ImageContext>();
-    cfg.RegisterServicesFromAssemblyContaining<GameContext>();
 });
 
 builder.Services.AddScoped<ImageCsvProcessor>();
@@ -105,11 +109,13 @@ using (var scope = app.Services.CreateScope())
     var userContext = services.GetRequiredService<UserContext>();
     var imageContext = services.GetRequiredService<ImageContext>();
     var gameContext = services.GetRequiredService<GameContext>();
+    var leaderboardContext = services.GetRequiredService<LeaderboardContext>();
 
     // Migrate the database if necessary
     await userContext.Database.MigrateAsync();
     await imageContext.Database.MigrateAsync();
     await gameContext.Database.MigrateAsync();
+    await leaderboardContext.Database.MigrateAsync();
 
     // Seed data if necessary
     if (imageContext.Images.Any())
@@ -137,6 +143,7 @@ app.UseStaticFiles();
 
 app.UseRouting();
 
+
 app.UseStatusCodePages(async context =>
 {
     var response = context.HttpContext.Response;
@@ -151,9 +158,12 @@ app.UseStatusCodePages(async context =>
 app.UseAuthentication();
 app.UseAuthorization();
 
+
+
 app.MapRazorPages();
 app.MapControllers();
 
 app.MapHub<ChatHub>("/chat");
 
 app.Run();
+

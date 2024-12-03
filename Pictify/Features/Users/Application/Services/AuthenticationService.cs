@@ -2,35 +2,59 @@ using System.IdentityModel.Tokens.Jwt;
 using System.Security.Claims;
 using System.Text;
 using FluentResults;
+using MediatR;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.Logging;
 using Microsoft.IdentityModel.Tokens;
 using Pictify.Features.Users.Domain;
+using Pictify.SharedKernel;
 
 namespace Pictify.Features.Users.Application.Services;
+
+public class UserRegisteredEvent : IDomainEvent
+{
+    public UserRegisteredEvent(Guid userId, string username)
+    {
+        UserId = userId;
+        Username = username;
+    }
+
+    public Guid UserId { get; }
+    public string Username { get; }
+}
 
 public class AuthService
 {
     private readonly IConfiguration _configuration;
     private readonly UserManager<User> _userManager;
     private readonly SignInManager<User> _signInManager;
+    private readonly IMediator _mediator;
 
     private readonly ILogger<AuthService> _logger;
 
-    public AuthService(IConfiguration configuration, UserManager<User> userManager, SignInManager<User> signInManager, ILogger<AuthService> logger)
+    public AuthService(IConfiguration configuration,
+        UserManager<User> userManager, 
+        SignInManager<User> signInManager, 
+        ILogger<AuthService> logger, 
+        IMediator mediator)
     {
         _configuration = configuration;
         _userManager = userManager;
         _signInManager = signInManager;
         _logger = logger;
+        _mediator = mediator;
     }
 
     // Register a user
     public async Task<Result> RegisterAsync(RegisterUser.Request request)
     {
         var user = new User(request.Username, request.Password, request.Email);
+        
         var result = await _userManager.CreateAsync(user, request.Password);
+        var userRegisteredEvent = new UserRegisteredEvent(user.Id, request.Username);
+        await _mediator.Publish(userRegisteredEvent);
+        
         
         if (result.Succeeded)
         {   
