@@ -1,4 +1,4 @@
-@page "/play/{id?}"
+@page "/play"
 @model singlePlayerModel
 @{
     ViewData["Title"] = "Play";
@@ -21,7 +21,9 @@
     <script type="text/javascript" src="/js/Player.js" defer></script>
     <script type="text/javascript" src="/js/PlayerTable.js" defer></script>
     <script type="text/javascript" src="/js/SignalR.js" defer></script>
-    <script type="text/javascript" src="/js/main.js" onload="onStart('@Model.userName','@Model.userId')" defer></script>
+    
+    <script type="text/javascript" src="/js/main.js"
+    onload="onStart('@Model.UserName','@Model.UserId','@Model.GameId')"></script>
     <script type="text/javascript" src="/js/Draw.js" defer></script>
     <script type="text/javascript" src="/js/Upload.js" defer></script>
 </head>
@@ -42,7 +44,7 @@
                 <button class="btn-primary">
                     Vote kick
                 </button>
-                <button class="btn-primary">
+                <button class="btn-primary" onclick="leaveGame()">
                     Leave
                 </button>
             </div>

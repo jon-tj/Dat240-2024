@@ -7,10 +7,10 @@ using Pictify.Features.ImageGuessingGame.Domain;
 namespace Pictify.Features.ImageGuessingGame.Application;
 
 public class GetGameById {
-    public record Request(Guid gameId) : IRequest<Result<Game>>;
-    public class Handler(GameContext db) : IRequestHandler<Request, Result<Game>> {
+    public record Request(Guid gameId) : IRequest<Result<GameDto>>;
+    public class Handler(GameContext db) : IRequestHandler<Request, Result<GameDto>> {
         private readonly GameContext _db = db ?? throw new ArgumentNullException(nameof(db));
-        public async Task<Result<Game>> Handle(Request request, CancellationToken cancellationToken)
+        public async Task<Result<GameDto>> Handle(Request request, CancellationToken cancellationToken)
         {
             Game? game = await _db.Games
                 .Where(o => o.Id == request.gameId)
@@ -20,7 +20,7 @@ public class GetGameById {
                 return Result.Fail($"Could not find game {request.gameId}");
             }
             
-            return Result.Ok(game);
+            return Result.Ok(new GameDto(game));
         }
     }
 }

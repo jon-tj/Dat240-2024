@@ -1,5 +1,6 @@
 using FluentResults;
 using MediatR;
+using Microsoft.EntityFrameworkCore;
 using Pictify.Features.ImageGuessingGame.Data;
 using Pictify.Features.ImageGuessingGame.Domain;
 using static Pictify.Features.ImageGuessingGame.Domain.Game;
@@ -7,13 +8,17 @@ using static Pictify.Features.ImageGuessingGame.Domain.Game;
 namespace Pictify.Features.ImageGuessingGame.Application;
 
 public class GetGamesByState {
-    public record Request(GameState state) : IRequest<Result<Game[]>>;
-    public class Handler(GameContext db) : IRequestHandler<Request, Result<Game[]>> {
+    public record Request(GameState state) : IRequest<Result<GameDto[]>>;
+    public class Handler(GameContext db) : IRequestHandler<Request, Result<GameDto[]>> {
         private readonly GameContext _db = db ?? throw new ArgumentNullException(nameof(db));
-        public async Task<Result<Game[]>> Handle(Request request, CancellationToken cancellationToken)
+        public async Task<Result<GameDto[]>> Handle(Request request, CancellationToken cancellationToken)
         {
-            Game[] games = await Task.Run(() => _db.Games.Where(o => o.State == request.state).ToArray(), cancellationToken);
-            return Result.Ok(games);
+            Game[] games = await _db.Games.Where(o => o.State == request.state).ToArrayAsync();
+            GameDto[] dtos = new GameDto[games.Length];
+            for(int i=0; i<games.Length; i++)
+                dtos[i] = games[i];
+
+            return Result.Ok(dtos);
         }
     }
 }

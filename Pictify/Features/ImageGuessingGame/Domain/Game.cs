@@ -23,14 +23,10 @@ public class Game : BaseEntity<Guid> {
 
         }
     }
-    public bool HasVacantSpot(){
-        return PlayerIds.Count < MaxPlayerCount;
-    }
-
     private readonly List<Guid> _imageIds = [];
-    public Guid CurrentImageId => _imageIds.Last();
+    public Guid? CurrentImageId => _imageIds.LastOrDefault();
 
-    private List<int> _guessedImagePartIds = [];
+    private List<Guid> _guessedImagePartIds = [];
 
     public Game(int maxPlayerCount=8)
     {
@@ -46,7 +42,7 @@ public class Game : BaseEntity<Guid> {
         _guessedImagePartIds = [];
 
     }
-    public void AddImagePart(int imagePartId){
+    public void AddImagePart(Guid imagePartId){
         _guessedImagePartIds.Add(imagePartId);
     }
 }

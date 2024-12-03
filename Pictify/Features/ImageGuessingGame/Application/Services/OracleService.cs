@@ -15,9 +15,10 @@ class OracleService(Game game, Mediator mediator) : IOracleService
         _game.AddGameImage(imageId);
     }
 
-    public async Task<Result> SelectImagePart(int imagePartId)
+    public async Task<Result> SelectImagePart(Guid imagePartId)
     {
-        var results = await _mediator.Send(new GetImageById.Request(_game.CurrentImageId));
+        if(_game.CurrentImageId is null) return Result.Fail("No image no choose from!");
+        var results = await _mediator.Send(new GetImageById.Request((Guid)_game.CurrentImageId));
 
         if(!results.IsSuccess){
             Console.WriteLine("Warning: Could not find image referenced by game!");

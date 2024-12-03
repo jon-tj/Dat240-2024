@@ -9,13 +9,11 @@ const statusMessage = new StatusMessage("game-status-message-container");
 const selectUserImageButton = document.getElementById("selectUserImageButton");
 const canvasDrawOverlay = document.getElementById("canvasDrawOverlay");
 
-game.id = window.location.href+"?";
-game.id = game.id.substring(game.id.indexOf("play")+5,game.id.indexOf("?")).replace("?","");
-
 const connection = new SignalR(game);
 
-function onStart(name, id){
-    const clientPlayer = new Player(name, id, isClient=true);
+function onStart(username, playerId, gameId){
+    const clientPlayer = new Player(username, playerId, isClient=true);
+    game.id = gameId;
 
     connection.onPlayerListReceived = (players)=>{
         playerTable.redo(players);
@@ -88,8 +86,8 @@ function onBecomeOracle(){
     });
 }
 
+// Automatically send message (without clicking send) with Enter key
 document.addEventListener("DOMContentLoaded", () => {
-    // Automatically send message (without clicking send) with Enter key
     const messageInput = document.getElementById("messageInput");
     messageInput.addEventListener("keydown", (event) => {
         if (event.key === "Enter") {
@@ -105,4 +103,9 @@ function sendMessage() {
     .then(() => {
         document.getElementById("messageInput").value = "";
     })
+}
+
+function leaveGame(){
+    connection.leave();
+    window.location = "/";
 }
