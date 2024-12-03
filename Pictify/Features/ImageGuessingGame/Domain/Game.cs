@@ -12,8 +12,12 @@ public class Game : BaseEntity<Guid> {
         Zombie
     }
     public int CurrentRoundNumber { get; set; }
+    public int NumberOfRoundsToPlay { get; set; } = 1;
     public List<Guid> PlayerIds { get; protected set; } = new ();
-    public string Name {get; set;} = "";
+    public int PlayerOracleIndex { get; protected set; } = 0;
+    public int NumberOfBots { get; set; }
+    public bool OracleRotate = false;
+    public string Name { get; set; } = "";
     public int MaxPlayerCount { get; set; }
     private GameState _state = GameState.Ready;
     public GameState State {
@@ -28,9 +32,12 @@ public class Game : BaseEntity<Guid> {
 
     private List<Guid> _guessedImagePartIds = [];
 
-    public Game(int maxPlayerCount=8)
+    public Game(string name, int maxPlayerCount=8, bool oracleRotate=false, int numberOfRoundsToPlay=1)
     {
         MaxPlayerCount = maxPlayerCount;
+        OracleRotate = oracleRotate;
+        Name = name;
+        NumberOfRoundsToPlay = numberOfRoundsToPlay;
     }
     public Game() : base(){}
 
