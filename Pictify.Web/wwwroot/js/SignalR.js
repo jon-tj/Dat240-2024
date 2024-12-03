@@ -19,7 +19,7 @@ class SignalR{
 
         this.connection.start().then(() => {
             console.log("Connected!");
-            this.connection.invoke("PlayerJoinOrCreate", this.game.id);
+            this.connection.invoke("PlayerJoin", this.game.id);
         }).catch(err => console.error("Error connecting to SignalR:", err));
 
         // Map SignalR events to the handlers

@@ -70,21 +70,21 @@
                 @for (var i = 0; i < Model.AvailableGames.Length; i++)
                 {
                     var game = Model.AvailableGames[i];
-                    <tr class="@(i % 2 == 0 ? "dark" : "light") unselectable">
-                        <td>@(i + 1)</td>
-                        <td>@game.Name</td>
-                        <td>@game.PlayerIds.Count / @game.MaxPlayerCount</td>
-                        <td>@(game.State==Pictify.Features.ImageGuessingGame.Domain.Game.GameState.Ready?"Not started yet":$"{@game.CurrentRoundNumber} / {@game.NumberOfRoundsToPlay}")</td>
-                        <td>@(game.OracleRotate?"Rotate":"Don't rotate")</td>
-                        <td>
-                            @if(game.HasVacantSpot()){
+                    @if(game.HasVacantSpot()){
+                        <tr class="@(i % 2 == 0 ? "dark" : "light") unselectable">
+                            <td>@(i + 1)</td>
+                            <td>@game.Name</td>
+                            <td>@game.PlayerIds.Count / @game.MaxPlayerCount</td>
+                            <td>@(game.State==Pictify.Features.ImageGuessingGame.Domain.Game.GameState.Ready?"Not started yet":$"{@game.CurrentRoundNumber} / {@game.NumberOfRoundsToPlay}")</td>
+                            <td>@(game.OracleRotate?"Rotate":"Don't rotate")</td>
+                            <td>
                                 <form method="post" asp-page-handler="JoinGame">
                                     <button class="btn-primary short">Join</button>
                                     <input type="hidden" name="gameId" value="@game.Id">
                                 </form>
-                            }
-                        </td>
-                    </tr>
+                            </td>
+                        </tr>
+                    }
                 }
             </tbody>
         </table>

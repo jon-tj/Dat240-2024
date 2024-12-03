@@ -70,7 +70,7 @@
                         <input type="text" id="Name" name="Name" value="@Model.Game.Name" required>
                     </div>
                     <div>
-                        <input type="checkbox" id="OracleRotate" name="OracleRotate" @(Model.Game.OracleRotate ? "checked" : "")>
+                        <input type="checkbox" id="OracleRotate" name="OracleRotate" @(Model.Game.OracleRotate ? "checked" : "") value="@Model.Game.OracleRotate">
                         <label for="OracleRotate" style="display: inline;">Rotate oracle role per round?</label>
                     </div>
                     <div>
