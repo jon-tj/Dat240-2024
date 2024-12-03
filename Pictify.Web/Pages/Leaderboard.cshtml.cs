@@ -5,10 +5,10 @@ using Pictify.Features.Leaderboard.Application;
 namespace Pictify.Web.Pages;
 public class LeaderboardViewModel
 {
-    public Guid UserId { get; set; }
-    public string Username { get; set; }
-    public int Score { get; set; }
-    public int Rank { get; set; }
+    public Guid UserId { get; init; }
+    public required string Username { get; init; }
+    public int Score { get; init; }
+    public int Rank { get; init; }
 }
 
 public class Leaderboard(IMediator mediator) : PageModel
