@@ -84,7 +84,7 @@ class SignalR{
     }
 
     leave(){
-        this.connection.invoke("PlayerLeave", this.game.id);
+        return this.connection.invoke("PlayerLeave", this.game.id);
     }
 
     say(message){

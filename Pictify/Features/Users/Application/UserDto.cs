@@ -3,13 +3,15 @@ using Pictify.Features.Users.Domain;
 namespace Pictify.Features.Users.Application;
 public class UserDto
 {
+    public Guid Id;
     public string Username;
     public string Email;
     public DateTime RegisterDate;
     public Guid ActiveGameId;
 
-    public UserDto(string username, string email, DateTime registerDate)
+    public UserDto(Guid id, string username, string email, DateTime registerDate)
     {
+        Id = id;
         Username = username;
         Email = email;
         RegisterDate = registerDate;
@@ -18,7 +20,8 @@ public class UserDto
     
     public UserDto(User user)
     {
-        Username = user.UserName ?? "";
+        Id = user.Id;
+        Username = user.Username ?? "";
         Email = user.Email ?? "";
         RegisterDate = user.RegisterDate;
         ActiveGameId = user.ActiveGameId;

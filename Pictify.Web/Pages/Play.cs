@@ -2,13 +2,13 @@
 using System.Security.Claims;
 using MediatR;
 using Microsoft.AspNetCore.Mvc.RazorPages;
-using Pictify.Features.Users.Application.Services;
 using Pictify.Features.Users.Data;
 using Pictify.Features.Images.Application;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
-using Pictify.Features.ImageGuessingGame.Domain;
 using Pictify.Features.ImageGuessingGame.Application;
+using Pictify.Features.ImageGuessingGame.Domain;
+using Pictify.Features.Users.Application;
 
 namespace Pictify.Web.Pages;
 
@@ -52,10 +52,6 @@ public class singlePlayerModel : PageModel {
     }
     public async Task<IActionResult> OnGet()
     {
-        // Will not occur since [Authorize] is used.
-        if (User.Identity?.IsAuthenticated == false){
-            Response.Redirect("/Login"); 
-        }
 
         var redir = await LoadUser();
         if(redir is not null) return redir;

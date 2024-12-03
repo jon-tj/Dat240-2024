@@ -6,7 +6,7 @@ using Microsoft.AspNetCore.Identity;
 using Pictify.SharedKernel;
 
 namespace Pictify.Features.Users.Data;
-public class UserContext : IdentityDbContext<User, IdentityRole<Guid>, Guid>
+public class UserContext : DbContext
 {
     private readonly IMediator _mediator;
 
@@ -16,12 +16,12 @@ public class UserContext : IdentityDbContext<User, IdentityRole<Guid>, Guid>
         _mediator = mediator;
     }
 
-    public new DbSet<User> Users { get; set; }
+    public DbSet<User> Users { get; set; }
 
     public override async Task<int> SaveChangesAsync(CancellationToken cancellationToken = default)
     {
         var domainEntities = ChangeTracker
-            .Entries<IdentityBaseEntity>()
+            .Entries<BaseEntity<Guid>>()
             .Where(x => x.Entity.DomainEvents.Any())
             .ToArray();
 

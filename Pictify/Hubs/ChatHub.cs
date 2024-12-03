@@ -4,7 +4,7 @@ using Pictify.Features.Images.Application;
 using Microsoft.AspNetCore.Authorization;
 using System.Security.Claims;
 using Pictify.Features.ImageGuessingGame.Application;
-using Pictify.Features.Users.Application.Services;
+using Pictify.Features.Users.Application;
 
 namespace Pictify.Hubs;
 
@@ -105,7 +105,7 @@ public class ChatHub(IMediator mediator) : Hub
             audience = Clients.All;
         await audience.SendAsync("ReceiveStatusMessage", message);
     }
-    public async override Task OnDisconnectedAsync(Exception? exception)
+    public override async Task OnDisconnectedAsync(Exception? exception)
     {
         var userGuid = new Guid(Context.User!.FindFirst(ClaimTypes.NameIdentifier)?.Value!);
         await Clients.All.SendAsync("PlayerLeave", userGuid);

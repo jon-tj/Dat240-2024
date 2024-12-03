@@ -14,7 +14,7 @@ public class LeaderboardContext(DbContextOptions<LeaderboardContext> options, IM
     public override async Task<int> SaveChangesAsync(CancellationToken cancellationToken = default)
     {
         var domainEntities = ChangeTracker
-            .Entries<IBaseEntity<Guid>>()
+            .Entries<BaseEntity<Guid>>()
             .Where(x => x.Entity.DomainEvents.Any())
             .ToArray();
 

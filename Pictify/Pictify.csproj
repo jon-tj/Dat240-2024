@@ -33,7 +33,6 @@
     </ItemGroup>
 
     <ItemGroup>
-      <Folder Include="Features\ImageGuessingGame\Application\" />
       <Folder Include="Features\ImageGuessingGame\Data\Images\" />
       <Folder Include="Features\Images\Data\Migrations\" />
       <Folder Include="Features\Leaderboard\Data\Migrations\" />
