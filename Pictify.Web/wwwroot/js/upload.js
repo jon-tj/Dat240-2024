@@ -1,11 +1,11 @@
-class SiteFunction {
+class ImageCutter {
     static init() {
 
         // Global variables
         window.canvasOriginalWidth = 600;
         window.canvasOriginalHeight = 500;
-        window.canvasBG = document.getElementById("gameCanvas");
-        window.canvas = document.getElementById("canvasDrawOverlay");
+        window.canvasBG = document.getElementById("game-canvas");
+        window.canvas = document.getElementById("game-canvas-overlay");
         window.ctxBG = canvasBG.getContext("2d");
         window.ctx = canvas.getContext("2d");
         window.mouse = {down: false, x: 0, y: 0, canvasDrawing: false};
@@ -15,8 +15,8 @@ class SiteFunction {
         window.colorShapesData = {};
         
         // Setup site functionality
-        SiteFunction.imageUploadListener();
-        SiteFunction.DrawOnMouseDown();
+        ImageCutter.imageUploadListener();
+        ImageCutter.DrawOnMouseDown();
     }
 
     static imageUploadListener() {
@@ -26,11 +26,6 @@ class SiteFunction {
                 console.log("ok");
                 const file = event.target.files[0];
                 Draw.image(ctxBG, file, canvasBG, canvas);
-
-
-                // Option 1 when time scale canvas size to size of the image, 
-                // then use css to scale back down the canvas.
-                // Option 2 when time Scale image in clientside
             });
         });
     }
@@ -46,15 +41,6 @@ class SiteFunction {
         pos.x = Math.min(Math.max(0, pos.x), canvas.width);
         pos.y = Math.min(Math.max(0, pos.y), canvas.height);
         return pos;
-    }
-
-    static distance(coor1, coor2) {
-        return Math.hypot(coor2.x - coor1.x, coor2.y - coor1.y);
-    };
-
-    // From vaakirhack v3 (Kiran Vaagen 2021)
-    static rColor() {
-        return `rgba(${Math.floor(Math.random() * 255)}, ${Math.floor(Math.random() * 255)}, ${Math.floor(Math.random() * 255)}, 0.5)`;
     }
 
     static getPointsBetween(p1, p2) {
@@ -99,14 +85,14 @@ class SiteFunction {
             }
 
             mouse.canvasDrawing = false;
-            const m = SiteFunction.getMousePos(event);
+            const m = ImageCutter.getMousePos(event);
 
             if (newShape.length > 0) {
-                newShape.push( ...SiteFunction.getPointsBetween(newShape[0], m));
+                newShape.push( ...ImageCutter.getPointsBetween(newShape[0], m));
             }
 
             shapes.push(newShape);
-            shapeColors.push(SiteFunction.rColor());
+            shapeColors.push(ImageCutter.randomColor());
 
             for (let i = 0; i < newShape.length; i++) {
                 Draw.circle(ctx, newShape[i].x, newShape[i].y, brushSize, "black");
@@ -115,7 +101,7 @@ class SiteFunction {
             Draw.polygon(ctx, newShape, "", true);
             Draw.polygon(ctx, newShape, shapeColors[shapes.length-2]);
 
-            SiteFunction.storeShapes()
+            ImageCutter.storeShapes()
         });
         canvas.addEventListener("mousemove", (event) => {
             if (mouse.down) {
@@ -132,7 +118,7 @@ class SiteFunction {
                 return;
             }
 
-            const m = SiteFunction.getMousePos(event);
+            const m = ImageCutter.getMousePos(event);
             
             if (newShape.length === 0) {
                 newShape.push( {x: m.x, y: m.y} );
@@ -142,7 +128,7 @@ class SiteFunction {
             const p1 = newShape[newShape.length-1];
 
             if (p1.x !== m && p1.y !== m.y) {
-                newShape.push( ...SiteFunction.getPointsBetween(p1, m));
+                newShape.push( ...ImageCutter.getPointsBetween(p1, m));
             }
 
             for (let i = 0; i < newShape.length; i++) {
@@ -185,7 +171,6 @@ class SiteFunction {
             }
         }
 
-        console.log(colorShapesDataTemp);
         // Speed improvements
         // Now instead of sending all these pixels to the server for it to copy each pixel color 
         // onto a new transparent image, we send only the {x, y, width} data
@@ -225,7 +210,6 @@ class SiteFunction {
                     // New y coordinate detected, we should add the previous pixeldata {x,y,width}
                     if (startX != -1 && startY != -1) {
                         shapeData.LeftmostCorners.push({X: startX, Y: startY, Width: width});
-                        // leftMostCorners.push( {x: startX, y: startY, width: width});
                     }
                     prevY = startY = coordinate.y;
                     prevX = startX = coordinate.x;
@@ -243,21 +227,22 @@ class SiteFunction {
                         // This pixel appeared out of nowhere, as this shape border went 
                         // below this y-coordinate and then went up here again.
                         shapeData.LeftmostCorners.push({X: startX, Y: startY, Width: width});
-                        // shapeData.leftmostcorners.push({x: startX, y: startY, width: width});
-                        // leftMostCorners.push( {x: startX, y: startY, width: width});
                         prevY = startY = coordinate.y;
                         prevX = startX = coordinate.x;
                         width = 1;
                     }
                 }
             }
-            // window.colorShapesData.push(leftMostCorners);
             window.colorShapesData.push(shapeData);
         }
         
         // Send to the server..
         document.getElementById("shapesJson").value = JSON.stringify(colorShapesData);
     }
+
+    static randomColor() {
+        return `rgba(${Math.floor(Math.random() * 255)}, ${Math.floor(Math.random() * 255)}, ${Math.floor(Math.random() * 255)}, 0.5)`;
+    }
 }
 
-SiteFunction.init();
+ImageCutter.init();

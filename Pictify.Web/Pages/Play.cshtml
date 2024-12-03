@@ -11,8 +11,19 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <link rel="stylesheet" href="~/css/style.css" asp-append-version="true"/>
     <link rel="stylesheet" href="~/css/game.css" asp-append-version="true"/>
-    <script src="~/lib/signalr/dist/browser/signalr.js"></script>
 
+    <script type="text/javascript" src="/lib/signalr/dist/browser/signalr.js" defer></script>
+    <script type="text/javascript" src="/js/StatusMessage.js" defer></script>
+    <script type="text/javascript" src="/js/ImageUploader.js" defer></script>
+    <script type="text/javascript" src="/js/Game.js" defer></script>
+    <script type="text/javascript" src="/js/OracleView.js" defer></script>
+    <script type="text/javascript" src="/js/MessageBoard.js" defer></script>
+    <script type="text/javascript" src="/js/Player.js" defer></script>
+    <script type="text/javascript" src="/js/PlayerTable.js" defer></script>
+    <script type="text/javascript" src="/js/SignalR.js" defer></script>
+    <script type="text/javascript" src="/js/main.js" onload="onStart('@Model.userName','@Model.userId')" defer></script>
+    <script type="text/javascript" src="/js/Draw.js" defer></script>
+    <script type="text/javascript" src="/js/Upload.js" defer></script>
 </head>
 <body>
     <div class="game">
@@ -42,6 +53,9 @@
                 <canvas id="game-canvas" width="600" height="500">
                     Your browser cannot display the canvas.
                 </canvas>
+                <canvas id="game-canvas-overlay" width="600" height="500">
+                    Your browser cannot display the canvas.
+                </canvas>
 
                 <div id="game-status-message-container" class="status-container hidden">
                     <h3 class="message"></h3>
@@ -52,6 +66,15 @@
                         Oracle Reveal Image
                     </button>
                 </div>
+
+                <form method="post" enctype="multipart/form-data" asp-page-handler="UploadImage" id="userUploadImageForm" class="hidden">
+                    <div id="uploadUserImage">
+                        <input type="file" id="imageUpload" name="imageUpload" accept="image/*" required /><br>
+                        <input type="text" id="guessword" name="guessword" placeholder="Guessword" required>
+                        <input type="text" id="shapesJson" name="shapesJson" placeholder="shapesJson" hidden>
+                        <button type="submit" value="Submit">Submit</button>
+                    </div>
+                </form>
             </div>
 
             <!-- Oracle view -->
@@ -64,11 +87,15 @@
                     <canvas width="150px" height="100px"></canvas>
                 </div>
                 <hr>
+
+
                 <p>Or upload your own image:</p>
-                <form method="post" enctype="multipart/form-data" id="oracle-file-upload-form">
+
+                <button class="btn-primary-short" id="selectUserImage" onclick="">Select</button>
+                <!--form method="post" enctype="multipart/form-data" id="oracle-file-upload-form">
                     <input name="file" type="file">
                     <button class="btn-primary short">Select</button>
-                </form>
+                </form-->
 
             </div>
 
@@ -85,15 +112,5 @@
             <div id="oracle-container"></div>
         </aside>
     </div>
-
-    <script src="~/js/StatusMessage.js"></script>
-    <script src="~/js/ImageUploader.js"></script>
-    <script src="~/js/Game.js"></script>
-    <script src="~/js/OracleView.js"></script>
-    <script src="~/js/MessageBoard.js"></script>
-    <script src="~/js/Player.js"></script>
-    <script src="~/js/PlayerTable.js"></script>
-    <script src="~/js/SignalR.js"></script>
-    <script src="~/js/main.js" onload="onStart('@Model.userName','@Model.userId')"></script>
 </body>
 </html>

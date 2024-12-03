@@ -1,3 +1,4 @@
+/*
 class ImageUploader{
     constructor(formElementId){
         this.uploadForm = document.getElementById(formElementId);
@@ -30,4 +31,4 @@ class ImageUploader{
             reader.readAsDataURL(file); // Start reading the file
         }
     }
-}
+}*/
