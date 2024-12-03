@@ -8,12 +8,12 @@ using static Pictify.Features.ImageGuessingGame.Domain.Game;
 namespace Pictify.Features.ImageGuessingGame.Application;
 
 public class GetGamesByState {
-    public record Request(GameState state) : IRequest<Result<GameDto[]>>;
+    public record Request(GameState[] state) : IRequest<Result<GameDto[]>>;
     public class Handler(GameContext db) : IRequestHandler<Request, Result<GameDto[]>> {
         private readonly GameContext _db = db ?? throw new ArgumentNullException(nameof(db));
         public async Task<Result<GameDto[]>> Handle(Request request, CancellationToken cancellationToken)
         {
-            Game[] games = await _db.Games.Where(o => o.State == request.state).ToArrayAsync();
+            Game[] games = await _db.Games.Where(o => request.state.Contains(o.State)).ToArrayAsync();
             GameDto[] dtos = new GameDto[games.Length];
             for(int i=0; i<games.Length; i++)
                 dtos[i] = games[i];

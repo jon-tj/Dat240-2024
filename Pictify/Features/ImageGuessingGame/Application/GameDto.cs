@@ -20,13 +20,17 @@ public class GameDto {
         // The number of bots should not change the player count we're allowed to have :)
         return PlayerIds.Count < MaxPlayerCount;
     }
+    public GameDto(){}
     public GameDto(Game game){
         CurrentRoundNumber = game.CurrentRoundNumber;
         NumberOfRoundsToPlay = game.NumberOfRoundsToPlay;
         Id = game.Id;
         PlayerIds = game.PlayerIds;
         NumberOfBots = game.NumberOfBots;
-        OracleId = game.PlayerIds[game.PlayerOracleIndex];
+        if(game.PlayerOracleIndex>=game.PlayerIds.Count)
+            OracleId=Guid.Empty;
+        else
+            OracleId = game.PlayerIds[game.PlayerOracleIndex];
         OracleRotate = game.OracleRotate;
         Name = game.Name;
         MaxPlayerCount = game.MaxPlayerCount;

@@ -27,6 +27,7 @@ public class SetGameProperties {
             game.NumberOfBots = request.gameProperties.NumberOfBots;
             game.Name = request.gameProperties.Name;
             game.MaxPlayerCount = request.gameProperties.MaxPlayerCount;
+            game.NumberOfRoundsToPlay = request.gameProperties.NumberOfRoundsToPlay;
 
             await _db.SaveChangesAsync();
             

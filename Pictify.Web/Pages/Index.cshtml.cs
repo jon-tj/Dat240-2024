@@ -64,7 +64,7 @@ namespace Pictify.Web.Pages
             if(gameResult.IsSuccess)
                 UserActiveGame = gameResult.Value;
 
-            var getGamesResult = await _mediator.Send(new GetGamesByState.Request(Game.GameState.Ready));
+            var getGamesResult = await _mediator.Send(new GetGamesByState.Request([Game.GameState.Ready,Game.GameState.InProgress]));
             if(getGamesResult.IsSuccess)
                 AvailableGames = getGamesResult.Value;
 

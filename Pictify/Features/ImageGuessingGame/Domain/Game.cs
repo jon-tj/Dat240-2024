@@ -11,12 +11,12 @@ public class Game : BaseEntity<Guid> {
         Ended,
         Zombie
     }
-    public int CurrentRoundNumber { get; set; }
+    public int CurrentRoundNumber { get; set; } = 1;
     public int NumberOfRoundsToPlay { get; set; } = 1;
     public List<Guid> PlayerIds { get; protected set; } = new ();
     public int PlayerOracleIndex { get; protected set; } = 0;
     public int NumberOfBots { get; set; }
-    public bool OracleRotate = false;
+    public bool OracleRotate {get; set; } = false;
     public string Name { get; set; } = "";
     public int MaxPlayerCount { get; set; }
     private GameState _state = GameState.Ready;
