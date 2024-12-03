@@ -1,0 +1,133 @@
+@page
+@model Pictify.Web.Pages.Leaderboard
+
+@{
+ViewData["Title"] = "Leaderboard";
+}
+
+<div class="container py-5">
+    
+    <div class="row mb-4">
+        <div class="col-12">
+            <h1 class="text-center mb-4">🏆 Pictify Champions</h1>
+            <div class="d-flex justify-content-center gap-4 mb-5">
+                <!-- Top 3 Players Podium -->
+                @if (Model.LeaderboardEntries.Count >= 2)
+                {
+                    <!-- Second Place -->
+                    <div class="text-center" style="margin-top: 40px">
+                        <div class="position-relative">
+                            <div class="badge bg-secondary position-absolute top-0 start-50 translate-middle">
+                                <i class="bi bi-2-circle-fill"></i>
+                            </div>
+                        </div>
+                        <div class="bg-light rounded-circle p-3 shadow-sm" style="width: 80px; height: 80px">
+                            <div class="fs-2">🥈</div>
+                        </div>
+                        <div class="mt-2 position-relative w-100" style="left: 50%; transform: translateX(-50%)">
+                            <div class="fw-bold">@Model.LeaderboardEntries[1].Username</div>
+                            <small class="text-muted">@Model.LeaderboardEntries[1].Score pts</small>
+                        </div>
+                    </div>
+                }
+
+                @if (Model.LeaderboardEntries.Any())
+                {
+                    <div class="text-center">
+                        <div class="position-relative">
+                            <div class="badge bg-warning position-absolute top-0 start-50 translate-middle">
+                                <i class="bi bi-1-circle-fill"></i>
+                            </div>
+                        </div>
+                        <div class="bg-light rounded-circle p-3 shadow" style="width: 100px; height: 100px">
+                            <div class="fs-1">👑</div>
+                        </div>
+                        <div class="mt-2 position-relative w-100" style="left: 50%; transform: translateX(-50%)">
+                            <div class="fw-bold">@Model.LeaderboardEntries[0].Username</div>
+                            <small class="text-muted">@Model.LeaderboardEntries[0].Score pts</small>
+                        </div>
+                    </div>
+                }
+
+                @if (Model.LeaderboardEntries.Count >= 3)
+                {
+                    <div class="text-center" style="margin-top: 60px">
+                        <div class="position-relative">
+                            <div class="badge bg-danger position-absolute top-0 start-50 translate-middle">
+                                <i class="bi bi-3-circle-fill"></i>
+                            </div>
+                        </div>
+                        <div class="bg-light rounded-circle p-3 shadow-sm" style="width: 80px; height: 80px">
+                            <div class="fs-2">🥉</div>
+                        </div>
+                        <div class="mt-2 position-relative w-100" style="left: 50%; transform: translateX(-50%)">
+                            <div class="fw-bold">@Model.LeaderboardEntries[2].Username</div>
+                            <small class="text-muted">@Model.LeaderboardEntries[2].Score pts</small>
+                        </div>
+                    </div>
+                }
+            </div>
+        </div>
+    </div>
+
+
+    <div class="row">
+        <div class="col-12 col-lg-8 mx-auto">
+            <div class="card shadow-sm">
+                <div class="card-header bg-light">
+                    <h3 class="card-title mb-0">Top Players</h3>
+                </div>
+                <div class="card-body p-0">
+                    <div class="table-responsive">
+                        <table class="table table-hover mb-0">
+                            <thead>
+                            <tr>
+                                <th scope="col" class="ps-4">Rank</th>
+                                <th scope="col">Player</th>
+                                <th scope="col" class="text-end pe-4">Score</th>
+                            </tr>
+                            </thead>
+                            <tbody>
+                            @if (Model.LeaderboardEntries.Any())
+                            {
+                                @foreach (var entry in Model.LeaderboardEntries)
+                                {
+                                    <tr>
+                                        <td class="ps-4">
+                                            <span class="badge rounded-pill bg-light text-dark">
+                                                #@(entry.Rank)
+                                            </span>
+                                        </td>
+                                        <td>
+                                            <div class="d-flex align-items-center">
+                                                <div class="ms-2">
+                                                    @entry.Username
+                                                </div>
+                                            </div>
+                                        </td>
+                                        <td class="text-end pe-4">
+                                            <span class="fw-bold">@entry.Score</span>
+                                            <small class="text-muted">pts</small>
+                                        </td>
+                                    </tr>
+                                }
+                            }
+                            else
+                            {
+                                <tr>
+                                    <td colspan="3" class="text-center py-4">
+                                        <div class="text-muted">
+                                            <i class="bi bi-emoji-neutral fs-4 d-block mb-2"></i>
+                                            No players yet. Be the first to play!
+                                        </div>
+                                    </td>
+                                </tr>
+                            }
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
