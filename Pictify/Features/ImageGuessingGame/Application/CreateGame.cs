@@ -12,10 +12,7 @@ public class CreateGame {
         private readonly GameContext _db = db ?? throw new ArgumentNullException(nameof(db));
         public async Task<Result<GameDto>> Handle(Request request, CancellationToken cancellationToken)
         {
-            Game game = new(request.maxPlayerCount)
-            {
-                Name = request.name
-            };
+            Game game = new(request.name, request.maxPlayerCount);
 
             Game? existingGameWithName = game;
             for (int i = 1; i < 100; i++)

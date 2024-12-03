@@ -20,25 +20,18 @@
 <div class="text-center">
     <h1 class="display-4">Welcome to the Image Guessing Game!</h1>
     <p>Welcome, @Model.Username! <em>Ready to play?</em></p>
-    <a href="/play">
-        @if(Model.UserActiveGame is null){
-            <form method="post" asp-page-handler="CreateGame">
-                <button class="btn-primary short">Host game</button>
-                <input type="hidden" name="gameName" value="@Model.Username's game">
-            </form>
-        }else{
-            <form method="post" asp-page-handler="JoinGame">
-                <button class="btn-primary short">Go to @Model.UserActiveGame.Name</button>
-                <input type="hidden" name="gameId" value="@Model.UserActiveGame.Id">
-            </form>
-        }
-    </a> 
+    @if(Model.UserActiveGame is null){
+        <form method="post" asp-page-handler="CreateGame">
+            <button class="btn-primary short">Host game</button>
+            <input type="hidden" name="gameName" value="@Model.Username's game">
+        </form>
+    }else{
+        <form method="post" asp-page-handler="JoinGame">
+            <button class="btn-primary short">Go to @Model.UserActiveGame.Name</button>
+            <input type="hidden" name="gameId" value="@Model.UserActiveGame.Id">
+        </form>
+    }
 
-    <a href="/Logout">
-        <button class="btn-primary short">
-            Log Out
-        </button>
-    </a>
     <hr>
     <br>
         
@@ -68,7 +61,8 @@
                     <th>#</th>
                     <th>Name</th>
                     <th>Player Count</th>
-                    <th>State</th>
+                    <th>Round</th>
+                    <th>Oracle rotate mode</th>
                     <th></th>
                 </tr>
             </thead>
@@ -80,7 +74,8 @@
                         <td>@(i + 1)</td>
                         <td>@game.Name</td>
                         <td>@game.PlayerIds.Count / @game.MaxPlayerCount</td>
-                        <td>@game.State.ToString()</td>
+                        <td>@(game.State==Pictify.Features.ImageGuessingGame.Domain.Game.GameState.Ready?"Not started yet":$"{@game.CurrentRoundNumber} / {@game.NumberOfRoundsToPlay}")</td>
+                        <td>@(game.OracleRotate?"Rotate":"Don't rotate")</td>
                         <td>
                             @if(game.HasVacantSpot()){
                                 <form method="post" asp-page-handler="JoinGame">

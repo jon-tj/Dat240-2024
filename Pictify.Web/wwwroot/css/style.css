@@ -46,7 +46,7 @@ form input {
   border: 1px solid #ccc;
   border-radius: 4px;
   background: none;
-  font-size: larger;
+  /*font-size: larger;*/
   text-align: center;
 }
 
@@ -60,7 +60,7 @@ form button {
   padding: 10px;
   border-radius: 4px;
   background: none;
-  font-size: larger;
+  /*font-size: larger;*/
 }
 
 form input:hover {

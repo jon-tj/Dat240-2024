@@ -72,8 +72,20 @@ canvas {
     width: 140px;
 }
 
-aside.image {
+aside.center {
     text-align: center;
+}
+
+form>section{
+    display: grid;
+    grid-template-columns: 0.5fr 0.5fr;
+    min-width: 70%;
+    text-align: left;
+}
+form>section>label{
+    margin:auto;
+    margin-left: 0;
+    padding-right: 1em;
 }
 
 #player-actions-container{
