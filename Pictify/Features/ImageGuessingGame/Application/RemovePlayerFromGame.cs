@@ -21,6 +21,8 @@ public class RemovePlayerFromGame {
             }
             if(game.PlayerIds.Contains(request.playerId)){
                 game.PlayerIds.Remove(request.playerId);
+                if(game.PlayerIds.Count==0)
+                    _db.Games.Remove(game);
                 await _db.SaveChangesAsync();
                 return Result.Ok();
             }else{

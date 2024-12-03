@@ -12,15 +12,14 @@ namespace Pictify.Web.Pages;
 
 
 [Authorize]
-[Authorize]
 public class singlePlayerModel : PageModel {
-    
-    [BindProperty(SupportsGet = true)]
-    public string? Id { get; set; }
-
     private readonly ILogger<singlePlayerModel> _logger;
-    public string userName="No user";
-    public string userId="";
+    
+    // Since the endpoint is authorized, we will technically not get an error here :)
+    public string UserName => User!.FindFirst(ClaimTypes.Name)?.Value!;
+    public string UserId => User!.FindFirst(ClaimTypes.NameIdentifier)?.Value!;
+    public string Errors;
+    public Guid GameId = Guid.Empty;
 
     private readonly IMediator _mediator;
     private readonly UserContext _db;
@@ -29,24 +28,26 @@ public class singlePlayerModel : PageModel {
         _db = db ?? throw new ArgumentNullException(nameof(db));
         _logger = logger;
     }
-    public async void LoadUserData(){
-  
-        Guid playerGuid = Guid.NewGuid(); // Debug stuff
-        var getUserResponse = await _mediator.Send(new GetUserById.Request(playerGuid));
-        if(getUserResponse.IsSuccess)
-            userName = getUserResponse.Value.Username;
-        else Console.WriteLine("Error: "+getUserResponse.Reasons.First().Message);
-    }
 
-    public void OnGet()
+    public async Task<IActionResult> OnGet()
     {
-        if (User.Identity?.IsAuthenticated == false)
-                {
-                Response.Redirect("/Login"); 
-                }
-                
-        userName = User!.FindFirst(ClaimTypes.Name)?.Value!;
-        userId = User.FindFirst(ClaimTypes.NameIdentifier)?.Value!;
+        // Will not occur since [Authorize] is used.
+        if (User.Identity?.IsAuthenticated == false){
+            Response.Redirect("/Login"); 
+        }
+        
+        var getUserResult = await _mediator.Send(new GetUserById.Request(new Guid(UserId)));
+        if(getUserResult.IsFailed){
+            Errors = "Failed to find user: "+getUserResult.Errors.First().Message;
+            return Page();
+        }
+
+        GameId = getUserResult.Value.ActiveGameId;
+        if(GameId == Guid.Empty){
+            return RedirectToPage("/index",pageHandler:"CreateGame");
+        }
+
+        return Page();
     }
 
     public async Task<IActionResult> OnPostUploadImage(IFormFile imageUpload, string guessword, string shapesJson)
