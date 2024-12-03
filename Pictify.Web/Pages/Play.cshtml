@@ -12,18 +12,18 @@
     <link rel="stylesheet" href="~/css/style.css" asp-append-version="true"/>
     <link rel="stylesheet" href="~/css/game.css" asp-append-version="true"/>
 
-    <script type="text/javascript" src="/lib/signalr/dist/browser/signalr.js" defer></script>
-    <script type="text/javascript" src="/js/StatusMessage.js" defer></script>
-    <script type="text/javascript" src="/js/ImageUploader.js" defer></script>
-    <script type="text/javascript" src="/js/Game.js" defer></script>
-    <script type="text/javascript" src="/js/OracleView.js" defer></script>
-    <script type="text/javascript" src="/js/MessageBoard.js" defer></script>
-    <script type="text/javascript" src="/js/Player.js" defer></script>
-    <script type="text/javascript" src="/js/PlayerTable.js" defer></script>
-    <script type="text/javascript" src="/js/SignalR.js" defer></script>
+    <script type="text/javascript" src="/lib/signalr/dist/browser/signalr.js"></script>
+    <script type="text/javascript" src="/js/StatusMessage.js"></script>
+    <script type="text/javascript" src="/js/ImageUploader.js"></script>
+    <script type="text/javascript" src="/js/Game.js"></script>
+    <script type="text/javascript" src="/js/OracleView.js"></script>
+    <script type="text/javascript" src="/js/MessageBoard.js"></script>
+    <script type="text/javascript" src="/js/Player.js"></script>
+    <script type="text/javascript" src="/js/PlayerTable.js"></script>
+    <script type="text/javascript" src="/js/SignalR.js"></script>
     
     <script type="text/javascript" src="/js/main.js"
-    onload="onStart('@Model.UserName','@Model.UserId','@Model.GameId')"></script>
+    onload="onStart('@Model.UserName','@Model.UserId','@Model.GameId')" defer></script>
     <script type="text/javascript" src="/js/Draw.js" defer></script>
     <script type="text/javascript" src="/js/Upload.js" defer></script>
 </head>
