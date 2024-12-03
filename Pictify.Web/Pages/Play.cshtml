@@ -51,9 +51,6 @@
         </aside>
         <aside class="center">
             @if(@Model.Game!.State==Pictify.Features.ImageGuessingGame.Domain.Game.GameState.Ready){
-
-            <div id="pre-game">
-                
                 <form method="post" asp-page-handler="StartGame">
                     <section>
                         <label for="MaxPlayerCount">Maximum player count</label>
@@ -79,12 +76,7 @@
                         <button type="submit" class="btn-primary short">Start Game</button>
                     </div>
                 </form>
-            </div>
             }else{
-
-            <div id="in-game" class="hidden">
-
-                <!-- Image -->
                 <div id="image-container">
                     <canvas id="game-canvas" width="600" height="500">
                         Your browser cannot display the canvas.
@@ -133,7 +125,6 @@
                     </form-->
 
                 </div>
-            </div>
             }
 
         </aside>
