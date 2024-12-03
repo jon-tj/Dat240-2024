@@ -7,7 +7,7 @@ namespace Pictify.Features.Images.Application;
 
 public class GetFragmentIds
 {
-    public record Request(Guid imageId) : IRequest<Result<List<Guid>>>;
+    public record Request(Guid ImageId) : IRequest<Result<List<Guid>>>;
     
     public class Handler(ImageContext db) : IRequestHandler<Request, Result<List<Guid>>>
     {
@@ -15,14 +15,14 @@ public class GetFragmentIds
         public async Task<Result<List<Guid>>> Handle(Request request, CancellationToken cancellationToken)
         {
             var result = await db.Images
-                .Where(i => i.Id == request.imageId)
+                .Where(i => i.Id == request.ImageId)
                 .Include(i => i.ImageParts)
                 .Select(i => i.ImageParts.Select(f => f.Id).ToList())
                 .SingleOrDefaultAsync(cancellationToken);
             
             if (result is null)
             {
-                return Result.Fail<List<Guid>>($"Could not find image with ID {request.imageId}");
+                return Result.Fail<List<Guid>>($"Could not find image with ID {request.ImageId}");
             }
             return Result.Ok(result);
         }

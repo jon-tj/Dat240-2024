@@ -13,18 +13,18 @@ namespace Pictify.Web.Pages;
 
 [Authorize]
 [Authorize]
-public class singlePlayerModel : PageModel {
+public class SinglePlayerModel : PageModel {
     
     [BindProperty(SupportsGet = true)]
     public string? Id { get; set; }
 
-    private readonly ILogger<singlePlayerModel> _logger;
+    private readonly ILogger<SinglePlayerModel> _logger;
     public string userName="No user";
     public string userId="";
 
     private readonly IMediator _mediator;
     private readonly UserContext _db;
-    public singlePlayerModel(ILogger<singlePlayerModel> logger, IMediator mediator, UserContext db) {
+    public SinglePlayerModel(ILogger<SinglePlayerModel> logger, IMediator mediator, UserContext db) {
         _mediator = mediator ?? throw new ArgumentNullException(nameof( mediator));
         _db = db ?? throw new ArgumentNullException(nameof(db));
         _logger = logger;

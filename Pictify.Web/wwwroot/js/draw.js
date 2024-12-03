@@ -6,7 +6,7 @@ class Draw {
         ctx.arc(x, y, radius, 0, 2 * Math.PI);
         ctx.fill();
     }
-    static image(ctx, file, canvasBackground, canvasForeGround, clearRect=true) {
+    static image(ctx, file, canvasBackground, canvasForeGround) {
         if (file && file.type.startsWith("image/")) {
             const img = new Image();
             img.onload = () => {
@@ -42,8 +42,9 @@ class Draw {
             alert("Please upload a valid image file.");
         }
     }
-    static images(sources, game) {
 
+    static images(sources, game) {
+        
         // Ensure the canvas dimensions match the first image
         const img = new Image();
         img.onload = function () {
@@ -67,35 +68,35 @@ class Draw {
             });
         };
         img.src = "../" + sources[0]; // Load the first image to determine canvas size
-        
-        /*// canvasOverlay, canvas
-        sources.forEach((source) => {
-            
-            const img = new Image();
-            img.onload = function () {
-                
-                // Resize image if larger than canvas
-                let { width, height } = img;
-
-                game.canvas.width = width;
-                game.canvas.height = height;
-                
-                game.canvasOverlay.width = width;
-                game.canvasOverlay.height = height;
-
-                const x = (game.canvas.width - img.width) / 2; // Center horizontally
-                const y = (game.canvas.height - img.height) / 2; // Center vertically
-                
-                game.ctx.drawImage(img, x, y, width, height);
-
-                // game.ctx.drawImage(img, x, y); // Draw image centered
-                // Draw.image(game.ctx, )
-                // static image(ctx, file, canvasBackground, canvasForeGround) {
-
-            };
-            img.src = "../"+source;
-        });*/
     }
+    
+    static async imagePart(imageId, partId) {
+        try {
+            const imageUrl = await fetchImagePart(imageId, partId);
+            if (imageUrl) {
+                // Fetch the image file as a blob
+                const file = await fetch(imageUrl).then(res => res.blob());
+    
+                const img = new Image();
+                img.onload = () => {
+
+                    let { width, height } = img;
+                    const x = (game.canvas.width - width) / 2; // Center the image horizontally
+                    const y = (game.canvas.height - height) / 2; // Center the image vertically
+    
+                    game.ctx.drawImage(img, x, y, width, height);
+                };
+    
+                // Set the image source to the blob URL
+                img.src = URL.createObjectURL(file);
+            } else {
+                console.error("Failed to fetch image part.");
+            }
+        } catch (error) {
+            console.error("Error updating canvas:", error);
+        }
+    }
+
     static polygon(ctx, corners, color, clear = false) {
         if (clear) {
             ctx.globalCompositeOperation = 'destination-out';

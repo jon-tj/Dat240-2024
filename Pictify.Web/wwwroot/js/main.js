@@ -35,6 +35,7 @@ function onStart(name, id){
     }
 
     connection.onImagePartsReceived = (sources) => {
+        game.imagePartIds = sources;
         Draw.images(sources, game);
     }
 
@@ -44,6 +45,7 @@ function onStart(name, id){
     }
 
     oracleView.imageClicked = (imageId) => {
+        game.imageId = imageId;
         console.log("Clicked on image ",imageId);
         connection.notifyImageClicked(imageId);
         oracleView.hide();
@@ -53,6 +55,7 @@ function onStart(name, id){
         oracleView.hide();
         document.getElementById("userUploadImageForm").classList.remove("hidden");
         statusMessage.popup("Upload an image (choose file), then use your mouse to cut the image!", 5);
+        // connection.notifyImageClicked(imageId);
     }
 }
 
@@ -66,26 +69,55 @@ function combineImageParts(imageId, partIds, ctx){
     });
 }
 
-function onBecomeOracle(){
-    // Tell everyone the oracle is selecting an image
-    connection.status("Oracle is selecting image...", ignoreCaller=true);
+async function onBecomeOracle() {
+    try {
+        // Notify everyone that the oracle is selecting an image
+        connection.status("Oracle is selecting an image...", true);
 
-    // Get some random image ids we can choose from
-    fetch("/api/image/get-choice-ids")
-    .then(r=>r.json())
-    .then(r=>{
-        let imageIds = r["value"];
-        for(let i in imageIds){
-            let imageId = imageIds[i];
-            fetch(`/api/image/${imageId}/parts`)
-            .then(r=>r.json())
-            .then(r=>{
-                combineImageParts(imageId, r["value"], oracleView.ctx[i]);
-                oracleView.canvases[i].setAttribute("imageId",imageId);
-            });
+        // Fetch random image IDs to choose from
+        const choiceResponse = await fetch("/api/image/get-choice-ids");
+        const choiceData = await choiceResponse.json();
+        const imageIds = choiceData.value;
+
+        // Process each image ID
+        for (const [index, imageId] of imageIds.entries()) {
+            const partsResponse = await fetch(`/api/image/${imageId}/parts`);
+            const partsData = await partsResponse.json();
+
+            combineImageParts(imageId, partsData.value, oracleView.ctx[index]);
+            oracleView.canvases[index].setAttribute("imageId", imageId);
         }
+
+        // Show the popup
         oracleView.popup();
-    });
+    } catch (error) {
+        console.error("Error during onBecomeOracle:", error);
+    }
+}
+
+async function fetchImagePart(imageId, partId) {
+    const endpoint = `/api/image/${imageId}/parts/${partId}`;
+
+    try {
+        const response = await fetch(endpoint, {
+            method: "GET",
+            headers: {
+                "Accept": "image/png" // Specify the expected response format
+            }
+        });
+
+        if (!response.ok) {
+            console.error(`Error: ${response.status} - ${response.statusText}`);
+            return null; // Return null if the request fails
+        }
+
+        // return response;
+        const blob = await response.blob();
+        return URL.createObjectURL(blob); // Return the image URL
+    } catch (error) {
+        console.error("Fetch failed:", error);
+        return null; // Return null on failure
+    }
 }
 
 document.addEventListener("DOMContentLoaded", () => {
