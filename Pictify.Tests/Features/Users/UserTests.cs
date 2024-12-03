@@ -96,7 +96,7 @@ public class UserTests
         _mediatorMock.Verify(
             x => x.Publish(
                 It.Is<IDomainEvent>(e => e.GetType() == typeof(UserCreatedEvent) && 
-                                         ((UserCreatedEvent)e).User == user),
+                                         ((UserCreatedEvent)e).User.Username == user.UserName),
                 It.IsAny<CancellationToken>()),
             Times.Once);
     }

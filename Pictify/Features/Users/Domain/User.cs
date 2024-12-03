@@ -1,12 +1,12 @@
+using Pictify.Features.Users.Application;
 using Pictify.SharedKernel;
 
 namespace Pictify.Features.Users.Domain;
 
-public record UserCreatedEvent(User User) : IDomainEvent;
+public record UserCreatedEvent(UserDto User) : IDomainEvent;
 
 public class User : IdentityBaseEntity
 {
-    public record UserCreatedEvent(User User) : IDomainEvent;
     public Guid ActiveGameId {get;set;} = Guid.Empty;
     public User() {}
     
@@ -16,7 +16,7 @@ public class User : IdentityBaseEntity
         PasswordHash = passwordHash;
         Email = email;
         
-        var userCreated = new UserCreatedEvent(this);
+        var userCreated = new UserCreatedEvent(new UserDto(UserName, Email, RegisterDate));
         AddDomainEvent(userCreated);
     }
     public DateTime RegisterDate { get; init; } = DateTime.UtcNow;
