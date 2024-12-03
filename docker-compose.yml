@@ -3,8 +3,13 @@
     build:
       context: .
       dockerfile: Pictify.Web/Dockerfile
-    ports: 
+    ports:
       - "5005:8080"
     volumes:
       - ./Pictify.Web/db:/app/db
     user: "${UID}:${GID}"
+    environment:
+      JWT_KEY: "${JWT_KEY?Required environment variable - generate with openssl rand -base64 48}"
+      JWT_ISSUER: "${JWT_ISSUER:-Pictify}"
+      JWT_AUDIENCE: "${JWT_AUDIENCE:-PictifyClient}"
+      JWT_EXPIRATION_HOURS: "${JWT_EXPIRATION_HOURS:-24}"

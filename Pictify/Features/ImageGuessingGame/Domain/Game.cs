@@ -1,7 +1,9 @@
-using Pictify.Features.ImageGuessingGame.Domain.Players;
+using FluentResults;
+using Pictify.Features.ImageGuessingGame.Application.Events;
 using Pictify.SharedKernel;
 
 namespace Pictify.Features.ImageGuessingGame.Domain;
+
 
 public class Game : BaseEntity<Guid> {
     
@@ -39,7 +41,7 @@ public class Game : BaseEntity<Guid> {
         Name = name;
         NumberOfRoundsToPlay = numberOfRoundsToPlay;
     }
-    public Game() : base(){}
+    public Game() {}
 
     public IEnumerable<Guid> ImageIds => _imageIds.AsReadOnly();
 
@@ -52,4 +54,35 @@ public class Game : BaseEntity<Guid> {
     public void AddImagePart(Guid imagePartId){
         _guessedImagePartIds.Add(imagePartId);
     }
+    
+    public Result AddPlayer(Guid playerId)
+    {
+        if (State != GameState.Ready)
+            return Result.Fail("Cannot join game in current state");
+
+        if (PlayerIds.Count >= MaxPlayerCount)
+            return Result.Fail("Game is full");
+        
+        PlayerIds.Add(playerId);
+        AddDomainEvent(new PlayerJoinedGameEvent(Id, playerId));
+        
+        return Result.Ok();
+    }
+    
+    public Result RemovePlayer(Guid playerId)
+    {
+        if (!PlayerIds.Contains(playerId))
+            return Result.Fail("Player not in game");
+
+        PlayerIds.Remove(playerId);
+        AddDomainEvent(new PlayerLeftGameEvent(Id, playerId));
+
+        if (PlayerIds.Count == 0 && State != GameState.Ended)
+        {
+            State = GameState.Zombie;
+        }
+
+        return Result.Ok();
+    }
+    
 }

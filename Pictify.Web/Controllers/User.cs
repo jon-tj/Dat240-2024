@@ -1,6 +1,7 @@
 using FluentResults;
 using MediatR;
 using Microsoft.AspNetCore.Mvc;
+using Pictify.Features.Users.Application;
 using Pictify.Features.Users.Application.Services;
 
 namespace Pictify.Web.Controllers;

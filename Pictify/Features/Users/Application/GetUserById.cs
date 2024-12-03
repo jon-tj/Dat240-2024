@@ -1,15 +1,10 @@
-
-using System;
-using System.Linq;
-using System.Threading;
-using System.Threading.Tasks;
 using FluentResults;
 using MediatR;
 using Microsoft.EntityFrameworkCore;
 using Pictify.Features.Users.Data;
 using Pictify.Features.Users.Domain;
 
-namespace Pictify.Features.Users.Application.Services;
+namespace Pictify.Features.Users.Application;
 
 public class GetUserById {
     public record Request(Guid Id) : IRequest<Result<UserDto>>;

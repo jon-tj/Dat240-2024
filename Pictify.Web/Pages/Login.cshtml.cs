@@ -1,56 +1,71 @@
-using System;
-using System.Threading.Tasks;
 using Microsoft.AspNetCore.Mvc;
 using Pictify.Features.Users.Application.Services;
 using Microsoft.AspNetCore.Mvc.RazorPages;
 using Pictify.Features.Users.Application;
+using Pictify.Features.Users.Application.Configuration;
+using Pictify.Web.Config;
 
-namespace Pictify.Web.Pages
+namespace Pictify.Web.Pages;
+public class LoginModel : PageModel
 {
-        public class LoginModel : PageModel
+    private readonly AuthService _authService;
+    private readonly ILogger<LoginModel> _logger;
+    private readonly IJwtSettings _jwtSettings;
+
+    [BindProperty]
+    public required string Username { get; set; }
+
+    [BindProperty]
+    public required string Password { get; set; }
+
+    public LoginModel(AuthService authService, ILogger<LoginModel> logger, IJwtSettings jwtSettings)
+    {
+        _authService = authService ?? throw new ArgumentNullException(nameof(authService));
+        _logger = logger;
+        _jwtSettings = jwtSettings;
+    }
+
+    public void OnGet()
+    {
+        if (User.Identity?.IsAuthenticated == true)
         {
-            private readonly AuthService _authService;
-            private readonly ILogger<LoginModel> _logger;
+            Response.Redirect("/Index"); // Or another page as required
+        }
+    }
 
-            [BindProperty]
-            public required string Username { get; set; }
-
-            [BindProperty]
-            public required string Password { get; set; }
-
-            public LoginModel(AuthService authService, ILogger<LoginModel> logger)
+    public async Task<IActionResult> OnPostLoginUser()
+    {
+        try
+        {
+            if (!ModelState.IsValid)
             {
-                _authService = authService ?? throw new ArgumentNullException(nameof(authService));
-                _logger = logger;
+                return Page();
             }
 
-            public void OnGet()
-            {
-                if (User.Identity?.IsAuthenticated == true)
-                {
-                    Response.Redirect("/Index"); // Or another page as required
-                }
-            }
+            var request = new UserLogin(Username, Password);
+            var loginResult = await _authService.LoginAsync(request);
 
-            public async Task<IActionResult> OnPostLoginUser()
+            if (loginResult.IsFailed)
+            {
+                ModelState.AddModelError(string.Empty, "Invalid username or password");
+                return Page();
+            }
             
-            {
-                var request = new UserLogin { UserName = Username, Password = Password };
-                Console.WriteLine($"trying to log in user: {Username}");
-                var token = await _authService.LoginAsync(request);
-                Console.WriteLine($"token generated: {token}");
+            Response.Cookies.Append("JwtToken", loginResult.Value, new CookieOptions 
+            { 
+                HttpOnly = true,
+                // TODO - Set the secure flag. But we currently don't have HTTPS setup
+                SameSite = SameSiteMode.Strict,
+                MaxAge = _jwtSettings.ExpirationTime
+            });
 
-                if (string.IsNullOrEmpty(token))
-                {
-                    ModelState.AddModelError(string.Empty, "Invalid username or password.");
-                    return Page();
-                }
-
-                // Store token in a cookie
-                Response.Cookies.Append("JwtToken", token, new Microsoft.AspNetCore.Http.CookieOptions { HttpOnly = true });// prevent XSS no jss
-                Console.WriteLine("Login successful");
-
-                return RedirectToPage("Index");
-            }
-        } 
-}
+            return RedirectToPage("/Index");
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "Unexpected error during login attempt");
+            ModelState.AddModelError(string.Empty, "An unexpected error occurred. Please try again later.");
+            return Page();
+        }
+    }
+} 
