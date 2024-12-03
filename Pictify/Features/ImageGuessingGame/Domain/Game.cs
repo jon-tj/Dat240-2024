@@ -57,9 +57,6 @@ public class Game : BaseEntity<Guid> {
     
     public Result AddPlayer(Guid playerId)
     {
-        if (State != GameState.Ready)
-            return Result.Fail("Cannot join game in current state");
-
         if (PlayerIds.Count >= MaxPlayerCount)
             return Result.Fail("Game is full");
         
