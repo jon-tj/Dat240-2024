@@ -5,6 +5,7 @@ using Microsoft.AspNetCore.Authorization;
 using System.Security.Claims;
 using Pictify.Features.ImageGuessingGame.Application;
 using Pictify.Features.Users.Application;
+using Pictify.Features.Players.Application;
 
 namespace Pictify.Hubs;
 
@@ -16,8 +17,13 @@ public class ChatHub(IMediator mediator) : Hub
     
     [Authorize]
     public async void PlayerJoin(string gameId){
+        var pl = await mediator.Send(new GetPlayerByUserId.Request(UserId));
+        if(pl.IsFailed)
+            return;
+            
+        var audience = Clients.AllExcept([Context.ConnectionId]);
+        await audience.SendAsync("PlayerJoin", pl.Value);
         Console.WriteLine($"User {UserName} is connecting to game '{gameId}'!");
-        await Clients.All.SendAsync("PlayerJoin", UserName, UserId, gameId);
     }
     
     [Authorize]
@@ -41,24 +47,14 @@ public class ChatHub(IMediator mediator) : Hub
     
     public async void GetPlayerList(string gameId){
         try{
-            var getGameResult = await mediator.Send(new GetGameById.Request(new Guid(gameId)));
-            if(getGameResult.IsSuccess)
-                await Clients.Caller.SendAsync("ReceivePlayerList", getGameResult.Value.PlayerIds);
+            var pl = await mediator.Send(new GetPlayersByGameId.Request(new Guid(gameId)));
+            if(pl.IsSuccess)
+                await Clients.Caller.SendAsync("ReceivePlayerList", pl.Value);
         }catch(Exception){
             Console.WriteLine("Invalid Guid passed to PlayerJoin method in Hub");
         }
     }
     
-    public async void GetPlayerName(string playerId){
-        try{
-            var getUserResult = await mediator.Send(new GetUserById.Request(new Guid(playerId)));
-            if(getUserResult.IsSuccess)
-                await Clients.Caller.SendAsync("ReceivePlayerName", getUserResult.Value.Username);
-        }catch(Exception){
-            Console.WriteLine("Invalid Guid passed to PlayerJoin method in Hub");
-        }
-    }
-
     public async Task SendMessage(string user, string message)
     {
         await Clients.All.SendAsync("ReceiveMessage", user, message);

@@ -75,4 +75,12 @@ class Game{
         }
         return false;
     }
+
+    AddPlayer(playerObj){
+        // If the player is already in the registered list, skip
+        for(var player of this.players)
+            if(player.id == playerObj.id) return;
+
+        this.players.push(playerObj);
+    }
 }
