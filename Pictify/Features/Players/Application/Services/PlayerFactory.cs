@@ -22,7 +22,7 @@ public class PlayerFactory : IPlayerFactory
 
         if (gameId == Guid.Empty)
             return Result.Fail<PlayerDto>("Game ID cannot be empty");
-
+        
         var player = new Human(user, gameId);
         await _dbContext.Players.AddAsync(player);
         await _dbContext.SaveChangesAsync();

@@ -7,7 +7,7 @@ using Pictify.Features.Players.Data;
 
 #nullable disable
 
-namespace Pictify.Migrations
+namespace Pictify.Features.Players.Data.Migrations
 {
     [DbContext(typeof(PlayerContext))]
     partial class PlayerContextModelSnapshot : ModelSnapshot

@@ -3,7 +3,7 @@ using Microsoft.EntityFrameworkCore.Migrations;
 
 #nullable disable
 
-namespace Pictify.Migrations
+namespace Pictify.Features.Players.Data.Migrations
 {
     /// <inheritdoc />
     public partial class InitialCreate : Migration
