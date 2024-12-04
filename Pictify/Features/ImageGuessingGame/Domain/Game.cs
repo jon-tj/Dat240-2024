@@ -1,7 +1,6 @@
 using FluentResults;
 using Pictify.Features.ImageGuessingGame.Application.Events;
 using Pictify.Features.Players.Application;
-using Pictify.Features.Users.Application;
 using Pictify.SharedKernel;
 
 namespace Pictify.Features.ImageGuessingGame.Domain;
@@ -31,13 +30,14 @@ public class Game : BaseEntity<Guid> {
     public GameState State {
         get => _state;
         set {
+            if(_state==value) return;
             var oldState = _state;
             _state = value;
             AddDomainEvent(new GameStateChangedEvent(Id, oldState, value));
         }
     }
     private readonly List<Guid> _imageIds = [];
-    public Guid? CurrentImageId => _imageIds.LastOrDefault();
+    public Guid CurrentImageId => _imageIds.LastOrDefault();
 
     private List<Guid> _guessedImagePartIds = [];
 
@@ -107,6 +107,16 @@ public class Game : BaseEntity<Guid> {
         AddDomainEvent(new PlayerLeftGameEvent(Id, playerId, userId));
 
         return Result.Ok();
+    }
+
+    public void StartNextRound(){
+        CurrentRoundNumber++;
+        if(CurrentRoundNumber>=NumberOfRoundsToPlay){
+            CurrentRoundNumber=NumberOfRoundsToPlay;
+            State = GameState.Ended; // Notify GameStateChangedEvent
+        }else{
+            AddDomainEvent(new NextRoundStartedEvent(Id, CurrentRoundNumber));
+        }
     }
     
 }

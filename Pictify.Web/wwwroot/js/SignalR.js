@@ -10,6 +10,7 @@ class SignalR{
         this.onSomeImagePartsReceived = null;
         this.onGameEnded = null;
         this.onPlayerListReceived = null;
+        this.onGuessedCorrect = null;
     }
     join(client){
         this.client = client;
@@ -21,6 +22,7 @@ class SignalR{
         this.connection.start().then(() => {
             console.log("Connected!");
             this.connection.invoke("PlayerJoin", this.game.id);
+            this.connection.invoke("GetPlayerList", this.game.id);
         }).catch(err => console.error("Error connecting to SignalR:", err));
 
         // Map SignalR events to the handlers
@@ -34,20 +36,14 @@ class SignalR{
         this.connection.on("OracleReveal", (player, part) => {
             if(this.onOracleRevealed) this.onOracleRevealed(player, part);
         });
-        this.connection.on("PlayerJoin", (name,connectionId, gameId) => {
-            if(this.game.id==""){
-                this.game.id = gameId;
-            }
-            if(this.game.id!= gameId){
-                console.warn("PlayerJoin message received on wrong game!");
+        this.connection.on("PlayerJoin", (playerObj) => {
+            if(this.game.id!= playerObj.gameId){
+                console.warn(`PlayerJoin message received on wrong game! Expected: ${this.game.id}. Got: ${playerObj.gameId}`);
                 return;
             }
-            let playerDto = new Player(name, connectionId);
-            if(this.game.players.length==0)
-                this.connection.invoke("GetPlayerList", this.game.id);
-            else
-                this.game.players.push(playerDto);
-            if(this.onPlayerJoined) this.onPlayerJoined(playerDto);
+            let pl = new Player(playerObj.name, playerObj.id,GetPlayerState(playerObj.state));
+            this.game.AddPlayer(pl);
+            if(this.onPlayerJoined) this.onPlayerJoined(pl);
         });
         this.connection.on("PlayerLeave", (playerId) => {
             let playerDto = null;
@@ -64,16 +60,12 @@ class SignalR{
             }
             if(this.onPlayerLeft) this.onPlayerLeft(playerDto);
         });
-        this.connection.on("ReceivePlayerList", (playerIds) => {
-            this.game.players=[];
-            for(var playerId of playerIds){
-                fetch(`../api/user/${playerId}`)
-                .then(r=>r.json())
-                .then(r=>{
-                    this.game.players.push(new Player(r["value"],playerId));
-                    if(this.onPlayerListReceived) this.onPlayerListReceived(this.game.players);
-                })
-            }
+        this.connection.on("ReceivePlayerList", (playerObjs) => {
+            this.game.players.splice(0,this.game.players.length)
+            for(var p of playerObjs)
+                this.game.AddPlayer(new Player(p.name,p.id,GetPlayerState(p.state)));
+            
+            if(this.onPlayerListReceived) this.onPlayerListReceived(this.game.players);
         });
         this.connection.on("ReceiveAllParts", (imageId, partIds) => {
             let sources = partIds.map((id) => `api/image/${imageId}/parts/${id}`);
@@ -86,6 +78,9 @@ class SignalR{
         this.connection.on("GameEnd", ()=>{
             if(this.onGameEnded) this.onGameEnded();
         });
+        this.connection.on("GuessCorrect", (playerObj)=>{
+            if(this.onGuessedCorrect) this.onGuessedCorrect(playerObj);
+        })
     }
 
     leave(){
@@ -93,7 +88,7 @@ class SignalR{
     }
 
     say(message){
-        return this.connection.invoke("SendMessage", this.client.name, message.trim());
+        return this.connection.invoke("SendMessage", message.trim());
     }
 
     status(message, ignoreCaller=true){

@@ -3,13 +3,13 @@ using Pictify.Features.Players.Domain;
 namespace Pictify.Features.Players.Application;
 
 public class PlayerDto{
-    public string Name;
-    public Guid? UserId;
-    public Guid Id;
-    public bool IsHuman;
-    public Guid GameId;
-    public int Score;
-    public PlayerState State;
+    public string Name { get; set; }
+    public Guid? UserId { get; set; }
+    public Guid Id { get; set; }
+    public bool IsHuman { get; set; }
+    public Guid GameId { get; set; }
+    public int Score { get; set; }
+    public PlayerState State { get; set; }
 
     public PlayerDto(string name, Guid? userId, Guid gameId, int score, PlayerState state)
     {

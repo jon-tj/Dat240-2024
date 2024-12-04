@@ -1,8 +1,8 @@
-const playerTable = new PlayerTable("players-container");
 const messageBoard = new MessageBoard("messages-container");
 const game = new Game("game-canvas", "game-canvas-overlay");
+const playerTable = new PlayerTable("players-container");
+playerTable.players = game.players;
 const oracleView = new OracleView("oracle-view-container");
-// const oracleImageUploader = new ImageUploader("oracle-file-upload-form");
 const statusMessage = new StatusMessage("game-status-message-container");
 const imageUploadForm = new ImageUpload();
 
@@ -16,16 +16,15 @@ function onStart(username, playerId, gameId){
     game.id = gameId;
 
     connection.onPlayerListReceived = (players)=>{
-        playerTable.redo(players);
+        playerTable.render();
+    }
+    connection.onPlayerJoined = (p)=>{
+        playerTable.render();
     }
     connection.join(clientPlayer, game.id);
 
-    connection.onPlayerJoined = (p)=>{
-        playerTable.push(p);
-    }
-
     connection.onPlayerLeft = (p)=>{
-        playerTable.redo(game.players);
+        playerTable.render();
     }
 
     connection.onMessageReceived = (fromPlayer, msg)=>{
@@ -48,6 +47,11 @@ function onStart(username, playerId, gameId){
     connection.onStatusReceived = (message)=>{
         statusMessage.popup(message);
         console.log(message);
+    }
+
+    connection.onGuessedCorrect = (playerObj) => {
+        game.GetPlayer(playerObj.id).score++;
+        playerTable.render();
     }
 
     oracleView.imageClicked = (imageId) => {

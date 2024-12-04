@@ -1,3 +1,4 @@
+using Pictify.Features.Players.Application;
 using Pictify.Features.Players.Application.Events;
 using Pictify.Features.Players.Application.Services;
 using Pictify.SharedKernel;
@@ -15,10 +16,13 @@ public enum PlayerState{
 
 public abstract class BasePlayer : BaseEntity<Guid>
 {
+    public static int NumberGuessesPerRound = 3;
     public Guid GameId { get; init; }
 
     public Guid? UserId { get; init; }
     public bool IsHuman => UserId is not null;
+
+    public int GuessesLeft { get; set; }
 
     public IOracleService? OracleService;
     public IPlayerService? PlayerService;
@@ -29,7 +33,7 @@ public abstract class BasePlayer : BaseEntity<Guid>
         set{
             var oldScore = _score;
             _score = value;
-            AddDomainEvent(new PlayerScoreChangedEvent(Id, oldScore, value));
+            AddDomainEvent(new PlayerScoreChangedEvent(new PlayerDto(this), oldScore));
         }
     }
     private PlayerState _state;
@@ -38,7 +42,7 @@ public abstract class BasePlayer : BaseEntity<Guid>
         set{
             var oldState = _state;
             _state = value;
-            AddDomainEvent(new PlayerStateChangedEvent(Id, oldState, value));
+            AddDomainEvent(new PlayerStateChangedEvent(new PlayerDto(this), oldState));
         }
     }
 

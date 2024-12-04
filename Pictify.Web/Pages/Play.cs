@@ -7,7 +7,6 @@ using Pictify.Features.Images.Application;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Pictify.Features.ImageGuessingGame.Application;
-using Pictify.Features.ImageGuessingGame.Domain;
 using Pictify.Features.Users.Application;
 
 namespace Pictify.Web.Pages;
@@ -24,12 +23,9 @@ public class SinglePlayerModel : PageModel {
     public Guid GameId = Guid.Empty;
     [BindProperty]
     public GameDto? Game {get;set;}
-
     private readonly IMediator _mediator;
-    private readonly UserContext _db;
-    public SinglePlayerModel(ILogger<SinglePlayerModel> logger, IMediator mediator, UserContext db) {
+    public SinglePlayerModel(ILogger<SinglePlayerModel> logger, IMediator mediator) {
         _mediator = mediator ?? throw new ArgumentNullException(nameof( mediator));
-        _db = db ?? throw new ArgumentNullException(nameof(db));
         _logger = logger;
     }
 

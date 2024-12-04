@@ -5,6 +5,8 @@ using Microsoft.AspNetCore.Authorization;
 using System.Security.Claims;
 using Pictify.Features.ImageGuessingGame.Application;
 using Pictify.Features.Users.Application;
+using Pictify.Features.Players.Application;
+using Pictify.Features.Images.Application.Services;
 
 namespace Pictify.Hubs;
 
@@ -16,8 +18,13 @@ public class ChatHub(IMediator mediator) : Hub
     
     [Authorize]
     public async void PlayerJoin(string gameId){
+        var pl = await mediator.Send(new GetPlayerByUserId.Request(UserId));
+        if(pl.IsFailed)
+            return;
+            
+        var audience = Clients.AllExcept([Context.ConnectionId]);
+        await audience.SendAsync("PlayerJoin", pl.Value);
         Console.WriteLine($"User {UserName} is connecting to game '{gameId}'!");
-        await Clients.All.SendAsync("PlayerJoin", UserName, UserId, gameId);
     }
     
     [Authorize]
@@ -41,27 +48,52 @@ public class ChatHub(IMediator mediator) : Hub
     
     public async void GetPlayerList(string gameId){
         try{
-            var getGameResult = await mediator.Send(new GetGameById.Request(new Guid(gameId)));
-            if(getGameResult.IsSuccess)
-                await Clients.Caller.SendAsync("ReceivePlayerList", getGameResult.Value.PlayerIds);
-        }catch(Exception){
-            Console.WriteLine("Invalid Guid passed to PlayerJoin method in Hub");
-        }
-    }
-    
-    public async void GetPlayerName(string playerId){
-        try{
-            var getUserResult = await mediator.Send(new GetUserById.Request(new Guid(playerId)));
-            if(getUserResult.IsSuccess)
-                await Clients.Caller.SendAsync("ReceivePlayerName", getUserResult.Value.Username);
+            var pl = await mediator.Send(new GetPlayersByGameId.Request(new Guid(gameId)));
+            if(pl.IsSuccess)
+                await Clients.Caller.SendAsync("ReceivePlayerList", pl.Value);
         }catch(Exception){
             Console.WriteLine("Invalid Guid passed to PlayerJoin method in Hub");
         }
     }
 
-    public async Task SendMessage(string user, string message)
+    public async Task SendPlayerReady(){
+        var pl = await mediator.Send(new GetPlayerByUserId.Request(UserId));
+        if(pl.IsFailed || pl.Value is null){
+            Console.WriteLine($"Player for user {UserId} not found");
+            return;
+        }
+        await Clients.All.SendAsync("PlayerReady", pl.Value.Id);
+    }
+    public async Task SendMessage(string message)
     {
-        await Clients.All.SendAsync("ReceiveMessage", user, message);
+        // Sending a message is the same as guessing.
+        var pl = await mediator.Send(new GetPlayerByUserId.Request(UserId));
+        if(pl.IsFailed || pl.Value is null){
+            Console.WriteLine($"Player for user {UserId} not found");
+        }else{
+            
+            var game = await mediator.Send(new GetGameById.Request(pl.Value.GameId));
+            if(game.IsFailed){
+                Console.WriteLine($"Could not find game {pl.Value.GameId}");
+            }else{
+                // Cannot guess the label if the image has not been chosen
+                if(game.Value.CurrentImageId != Guid.Empty){
+                    var img = await mediator.Send(new GetImageById.Request(game.Value.CurrentImageId));
+                    if(img.IsFailed){
+                        Console.WriteLine($"Could not find image {game.Value.CurrentImageId}");
+                    }else{
+                        bool guessWasCorrect = img.Value.Label == message;
+                        await mediator.Send(new PlayerMakeGuess.Request(pl.Value.Id, guessWasCorrect));
+                        if(guessWasCorrect){
+                            await Clients.Caller.SendAsync("GuessCorrect", pl);
+                        }
+                    }
+                }
+            }
+        }
+
+        // Send out message in chat
+        await Clients.All.SendAsync("ReceiveMessage", UserName, message);
     }
     public async Task SendStatusMessage(bool ignoreCaller, string message)
     {
