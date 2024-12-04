@@ -11,8 +11,8 @@ using Pictify.Features.Players.Data;
 namespace Pictify.Features.Players.Data.Migrations
 {
     [DbContext(typeof(PlayerContext))]
-    [Migration("20241204172337_InitialCreate")]
-    partial class InitialCreate
+    [Migration("20241204174147_InitalCreate")]
+    partial class InitalCreate
     {
         /// <inheritdoc />
         protected override void BuildTargetModel(ModelBuilder modelBuilder)
@@ -28,6 +28,9 @@ namespace Pictify.Features.Players.Data.Migrations
 
                     b.Property<Guid>("GameId")
                         .HasColumnType("TEXT");
+
+                    b.Property<int>("GuessesLeft")
+                        .HasColumnType("INTEGER");
 
                     b.Property<string>("Name")
                         .IsRequired()
