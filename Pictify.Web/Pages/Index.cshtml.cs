@@ -83,8 +83,19 @@ namespace Pictify.Web.Pages
         
         public async Task<IActionResult> OnPostJoinGame(Guid gameId){
             LoadUserData();
+            
+            var userResult = await _mediator.Send(new GetUserById.Request(UserId));
+            
+            // User was deleted? mayhaps so
+            if(userResult.IsFailed){
+                Response.Cookies.Delete("JwtToken");
+                return RedirectToPage("/login");
+            }else{
+                userDto = userResult.Value;
+            }
+
             Console.WriteLine("Joined game");
-            var addPlayerResult = await _mediator.Send(new AddPlayerToGame.Request(gameId,UserId));
+            var addPlayerResult = await _mediator.Send(new AddUserToGame.Request(gameId,userDto));
             if(addPlayerResult.IsFailed){
                 Errors = "Failed to join game: "+addPlayerResult.Errors.First().Message;
                 logger.LogError(Errors);

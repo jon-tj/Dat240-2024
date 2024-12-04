@@ -1,6 +1,6 @@
-using static Pictify.Features.ImageGuessingGame.Domain.Game;
+using Pictify.Features.ImageGuessingGame.Domain;
 
-namespace Pictify.Features.ImageGuessingGame.Domain;
+namespace Pictify.Features.ImageGuessingGame.Application;
 
 public class GameDto {
     
@@ -8,29 +8,26 @@ public class GameDto {
     public int NumberOfRoundsToPlay { get; set; }
     public bool OracleRotate { get; set; }
     public Guid Id;
-    public List<Guid> PlayerIds { get; init; } = [];
+    public Guid[] PlayerIds { get; init; } = [];
     public int NumberOfBots {get; set;}
     public Guid OracleId { get; init; } = Guid.Empty;
     public string Name {get; init;} = "";
     public int MaxPlayerCount { get; init; }
-    public GameState State { get; set; }
+    public Game.GameState State { get; set; }
     public Guid? CurrentImageId;
-    public bool HasVacantSpot(){
-        // PlayerIds only contains the Ids of real players.
-        // The number of bots should not change the player count we're allowed to have :)
-        return PlayerIds.Count < MaxPlayerCount;
-    }
+    public bool HasVacantSpot;
     public GameDto(){}
     public GameDto(Game game){
         CurrentRoundNumber = game.CurrentRoundNumber;
         NumberOfRoundsToPlay = game.NumberOfRoundsToPlay;
         Id = game.Id;
-        PlayerIds = game.PlayerIds;
+        PlayerIds = game.Identities.Select(i=>i.PlayerId).ToArray();
+        HasVacantSpot = game.HasVacantSpot;
         NumberOfBots = game.NumberOfBots;
-        if(game.PlayerOracleIndex>=game.PlayerIds.Count)
+        if(game.PlayerOracleIndex>=game.Identities.Count)
             OracleId=Guid.Empty;
         else
-            OracleId = game.PlayerIds[game.PlayerOracleIndex];
+            OracleId = game.Identities[game.PlayerOracleIndex].PlayerId;
         OracleRotate = game.OracleRotate;
         Name = game.Name;
         MaxPlayerCount = game.MaxPlayerCount;

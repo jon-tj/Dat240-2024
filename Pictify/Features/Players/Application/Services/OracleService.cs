@@ -3,7 +3,7 @@ using MediatR;
 using Pictify.Features.ImageGuessingGame.Domain;
 using Pictify.Features.Images.Application.Services;
 
-namespace Pictify.Features.ImageGuessingGame.Application.Services;
+namespace Pictify.Features.Players.Application.Services;
 
 class OracleService(Game game, Mediator mediator) : IOracleService
 {

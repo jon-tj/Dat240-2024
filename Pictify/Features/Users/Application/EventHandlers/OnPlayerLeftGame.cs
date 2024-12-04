@@ -1,33 +1,34 @@
 using MediatR;
 using Microsoft.Extensions.Logging;
 using Pictify.Features.ImageGuessingGame.Application.Events;
+using Pictify.Features.ImageGuessingGame.Data;
 using Pictify.Features.Users.Data;
 
 namespace Pictify.Features.Users.Application.EventHandlers;
 
 public class OnPlayerLeftGame : INotificationHandler<PlayerLeftGameEvent>
 {
-    private readonly UserContext _userContext;
+    private readonly UserContext _context;
     private readonly ILogger _logger;
 
-    public OnPlayerLeftGame(UserContext userContext, ILogger<OnPlayerLeftGame> logger)
+    public OnPlayerLeftGame(UserContext context, ILogger<OnPlayerLeftGame> logger)
     {
-        _userContext = userContext;
+        _context = context;
         _logger = logger;
     }
 
     public async Task Handle(PlayerLeftGameEvent notification, CancellationToken cancellationToken)
     {
-        var user = await _userContext.Users.FindAsync([notification.PlayerId], cancellationToken);
+        var user = await _context.Users.FindAsync([notification.UserId], cancellationToken);
         if (user is null)
         {
-            _logger.LogWarning("User {UserId} not found when handling PlayerJoinedGameEvent", notification.PlayerId);
+            _logger.LogWarning("User {UserId} not found when handling PlayerJoinedGameEvent", notification.UserId);
             return;
         }
 
         user.ActiveGameId = notification.GameId;
-        await _userContext.SaveChangesAsync(cancellationToken);
+        await _context.SaveChangesAsync(cancellationToken);
         
-        _logger.LogInformation("User {UserId} joined game {GameId}", notification.PlayerId, notification.GameId);
+        _logger.LogInformation("User {UserId} joined game {GameId}", notification.UserId, notification.GameId);
     }
 }

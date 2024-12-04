@@ -10,47 +10,14 @@ namespace Pictify.Hubs;
 
 public class ChatHub(IMediator mediator) : Hub
 {
+    
+    string UserName => Context.User!.FindFirst(ClaimTypes.Name)?.Value!;
+    Guid UserId => new Guid(Context.User!.FindFirst(ClaimTypes.NameIdentifier)?.Value!);
+    
     [Authorize]
-    public async void PlayerJoinOrCreate(string gameId=""){
-        string username = Context.User!.FindFirst(ClaimTypes.Name)?.Value!;
-        var userGuid = new Guid(Context.User!.FindFirst(ClaimTypes.NameIdentifier)?.Value!);
-
-        // If no game ID is provided, we want to create a new game.
-        // This should only be allowed if the player is not already in a game.
-        if(gameId==string.Empty){
-            // Check if player is in a game already
-            var getUserResult = await mediator.Send(new GetUserById.Request(userGuid));
-            if(getUserResult.IsSuccess){
-                if(getUserResult.Value.ActiveGameId!=Guid.Empty){
-                    gameId = getUserResult.Value.ActiveGameId.ToString();
-                    Console.WriteLine($"User is already in a game! Transferring to game {gameId}...");
-                }else{
-                    // If player was not found in any games, create a new game
-                    var createGameResult = await mediator.Send(new CreateGame.Request(name:username+"'s game"));
-                    if(createGameResult.IsSuccess){
-                        gameId = createGameResult.Value.Id.ToString();
-                        Console.WriteLine($"Created a new game with id {gameId}");
-                    }else{
-                        Console.WriteLine("Failed to create game! ");
-                    }
-                }
-            }
-
-        }
-        try{
-            Guid gameIdGuid = new Guid(gameId);
-            var addPlayerResult = await mediator.Send(new AddPlayerToGame.Request(gameIdGuid, userGuid));
-            /*if(!addPlayerResult.IsSuccess){
-                Console.WriteLine("Game not found or player already in game!");
-                return;
-            }*/
-        }catch(Exception){
-            Console.WriteLine("Invalid Guid passed to PlayerJoin method in Hub");
-        }
-
-        Console.WriteLine($"User {username} is connecting to game '{gameId}'!");
-        
-        await Clients.All.SendAsync("PlayerJoin", username, userGuid, gameId);
+    public async void PlayerJoin(string gameId){
+        Console.WriteLine($"User {UserName} is connecting to game '{gameId}'!");
+        await Clients.All.SendAsync("PlayerJoin", UserName, UserId, gameId);
     }
     
     [Authorize]
