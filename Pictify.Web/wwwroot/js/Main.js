@@ -49,6 +49,11 @@ function onStart(username, playerId, gameId){
         console.log(message);
     }
 
+    connection.onGuessedCorrect = (playerObj) => {
+        game.GetPlayer(playerObj.id).score++;
+        playerTable.render();
+    }
+
     oracleView.imageClicked = (imageId) => {
         game.imageId = imageId;
         console.log("Clicked on image ",imageId);

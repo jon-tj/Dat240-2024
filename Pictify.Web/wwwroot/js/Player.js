@@ -23,5 +23,6 @@ class Player{
         this.level = level;
         this.rank = rank;
         this.isClient = isClient;
+        this.score = 0;
     }
 }

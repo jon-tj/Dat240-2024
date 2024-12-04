@@ -14,7 +14,7 @@ public class GameDto {
     public string Name {get; init;} = "";
     public int MaxPlayerCount { get; init; }
     public Game.GameState State { get; set; }
-    public Guid? CurrentImageId;
+    public Guid CurrentImageId;
     public bool HasVacantSpot;
     public GameDto(){}
     public GameDto(Game game){

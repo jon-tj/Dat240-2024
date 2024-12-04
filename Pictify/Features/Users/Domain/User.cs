@@ -11,6 +11,9 @@ public class User : BaseEntity<Guid>
     public string PasswordHash { get; private set; }
     public Guid ActiveGameId { get; set; } = Guid.Empty;
     public DateTime RegisterDate { get; private init; }
+
+    public int Score { get; set; }
+    public int NumberGamesPlayed { get; set; }
     
     public static User Create(string username, string password, string email)
     {

@@ -10,6 +10,7 @@ class SignalR{
         this.onSomeImagePartsReceived = null;
         this.onGameEnded = null;
         this.onPlayerListReceived = null;
+        this.onGuessedCorrect = null;
     }
     join(client){
         this.client = client;
@@ -77,6 +78,9 @@ class SignalR{
         this.connection.on("GameEnd", ()=>{
             if(this.onGameEnded) this.onGameEnded();
         });
+        this.connection.on("GuessCorrect", (playerObj)=>{
+            if(this.onGuessedCorrect) this.onGuessedCorrect(playerObj);
+        })
     }
 
     leave(){
@@ -84,7 +88,7 @@ class SignalR{
     }
 
     say(message){
-        return this.connection.invoke("SendMessage", this.client.name, message.trim());
+        return this.connection.invoke("SendMessage", message.trim());
     }
 
     status(message, ignoreCaller=true){

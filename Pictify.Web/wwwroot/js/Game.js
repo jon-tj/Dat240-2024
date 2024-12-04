@@ -76,11 +76,15 @@ class Game{
         return false;
     }
 
+    GetPlayer(playerId){
+        for(var player of this.players)
+            if(player.id == playerId) return player;
+        return null;
+    }
+    
     AddPlayer(playerObj){
         // If the player is already in the registered list, skip
-        for(var player of this.players)
-            if(player.id == playerObj.id) return;
-
+        if(this.GetPlayer(playerObj.id) != null) return;
         this.players.push(playerObj);
     }
 }

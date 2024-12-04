@@ -6,6 +6,7 @@ using System.Security.Claims;
 using Pictify.Features.ImageGuessingGame.Application;
 using Pictify.Features.Users.Application;
 using Pictify.Features.Players.Application;
+using Pictify.Features.Images.Application.Services;
 
 namespace Pictify.Hubs;
 
@@ -54,10 +55,37 @@ public class ChatHub(IMediator mediator) : Hub
             Console.WriteLine("Invalid Guid passed to PlayerJoin method in Hub");
         }
     }
-    
-    public async Task SendMessage(string user, string message)
+
+    public async Task SendMessage(string message)
     {
-        await Clients.All.SendAsync("ReceiveMessage", user, message);
+        // Sending a message is the same as guessing.
+        var pl = await mediator.Send(new GetPlayerByUserId.Request(UserId));
+        if(pl.IsFailed || pl.Value is null){
+            Console.WriteLine($"Player for user {UserId} not found");
+        }else{
+            
+            var game = await mediator.Send(new GetGameById.Request(pl.Value.GameId));
+            if(game.IsFailed){
+                Console.WriteLine($"Could not find game {pl.Value.GameId}");
+            }else{
+                // Cannot guess the label if the image has not been chosen
+                if(game.Value.CurrentImageId != Guid.Empty){
+                    var img = await mediator.Send(new GetImageById.Request(game.Value.CurrentImageId));
+                    if(img.IsFailed){
+                        Console.WriteLine($"Could not find image {game.Value.CurrentImageId}");
+                    }else{
+                        bool guessWasCorrect = img.Value.Label == message;
+                        await mediator.Send(new PlayerMakeGuess.Request(pl.Value.Id, guessWasCorrect));
+                        if(guessWasCorrect){
+                            await Clients.Caller.SendAsync("GuessCorrect", pl);
+                        }
+                    }
+                }
+            }
+        }
+
+        // Send out message in chat
+        await Clients.All.SendAsync("ReceiveMessage", UserName, message);
     }
     public async Task SendStatusMessage(bool ignoreCaller, string message)
     {
