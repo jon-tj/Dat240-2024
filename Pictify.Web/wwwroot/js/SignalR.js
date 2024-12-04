@@ -21,10 +21,6 @@ class SignalR{
         this.connection.start().then(() => {
             console.log("Connected!");
             this.connection.invoke("PlayerJoin", this.game.id);
-            if(this.game.id=="")
-                this.client.isHost=true;
-            else
-                this.connection.invoke("GetPlayerList", this.game.id);
         }).catch(err => console.error("Error connecting to SignalR:", err));
 
         // Map SignalR events to the handlers
@@ -47,7 +43,10 @@ class SignalR{
                 return;
             }
             let playerDto = new Player(name, connectionId);
-            this.game.players.push(playerDto);
+            if(this.game.players.length==0)
+                this.connection.invoke("GetPlayerList", this.game.id);
+            else
+                this.game.players.push(playerDto);
             if(this.onPlayerJoined) this.onPlayerJoined(playerDto);
         });
         this.connection.on("PlayerLeave", (playerId) => {
@@ -87,6 +86,10 @@ class SignalR{
         this.connection.on("GameEnd", ()=>{
             if(this.onGameEnded) this.onGameEnded();
         });
+    }
+
+    leave(){
+        return this.connection.invoke("PlayerLeave", this.game.id);
     }
 
     say(message){

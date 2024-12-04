@@ -4,13 +4,9 @@ using Microsoft.EntityFrameworkCore;
 using Pictify.Features.Users.Domain;
 using Microsoft.AspNetCore.Identity;
 using Pictify.SharedKernel;
-using System.Linq;
-using System.Threading;
-using System.Threading.Tasks;
 
-namespace Pictify.Features.Users.Data
-{
-    public class UserContext : IdentityDbContext<User, IdentityRole<Guid>, Guid>
+namespace Pictify.Features.Users.Data;
+public class UserContext : DbContext
 {
     private readonly IMediator _mediator;
 
@@ -20,12 +16,12 @@ namespace Pictify.Features.Users.Data
         _mediator = mediator;
     }
 
-    public new DbSet<User> Users { get; set; }
+    public DbSet<User> Users { get; set; }
 
     public override async Task<int> SaveChangesAsync(CancellationToken cancellationToken = default)
     {
         var domainEntities = ChangeTracker
-            .Entries<IdentityBaseEntity>()
+            .Entries<BaseEntity<Guid>>()
             .Where(x => x.Entity.DomainEvents.Any())
             .ToArray();
 
@@ -48,9 +44,4 @@ namespace Pictify.Features.Users.Data
         return result;
     }
 
-    protected override void OnModelCreating(ModelBuilder builder)
-    {
-        base.OnModelCreating(builder);
-    }
-}
-}
+};

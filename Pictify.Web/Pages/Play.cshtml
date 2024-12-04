@@ -1,4 +1,4 @@
-@page "/play/{id?}"
+@page "/play"
 @model SinglePlayerModel
 @{
     ViewData["Title"] = "Play";
@@ -12,18 +12,22 @@
     <link rel="stylesheet" href="~/css/style.css" asp-append-version="true"/>
     <link rel="stylesheet" href="~/css/game.css" asp-append-version="true"/>
 
-    <script type="text/javascript" src="/lib/signalr/dist/browser/signalr.js" defer></script>
-    <script type="text/javascript" src="/js/StatusMessage.js" defer></script>
-    <script type="text/javascript" src="/js/ImageUpload.js" defer></script>
-    <script type="text/javascript" src="/js/ImageCutter.js" defer></script>
-    <script type="text/javascript" src="/js/Game.js" defer></script>
-    <script type="text/javascript" src="/js/OracleView.js" defer></script>
-    <script type="text/javascript" src="/js/MessageBoard.js" defer></script>
-    <script type="text/javascript" src="/js/Player.js" defer></script>
-    <script type="text/javascript" src="/js/PlayerTable.js" defer></script>
-    <script type="text/javascript" src="/js/SignalR.js" defer></script>
-    <script type="text/javascript" src="/js/Draw.js" defer></script>
-    <script type="text/javascript" src="/js/main.js" onload="onStart('@Model.userName','@Model.userId')" defer></script>
+    <script type="text/javascript" src="~/lib/signalr/dist/browser/signalr.js"></script>
+    <script type="text/javascript" src="~/js/StatusMessage.js"></script>
+    <script type="text/javascript" src="~/js/ImageUpload.js"></script>
+    <script type="text/javascript" src="~/js/ImageCutter.js" defer></script>
+    <script type="text/javascript" src="~/js/Game.js"></script>
+    <script type="text/javascript" src="~/js/OracleView.js"></script>
+    <script type="text/javascript" src="~/js/MessageBoard.js"></script>
+    <script type="text/javascript" src="~/js/Player.js"></script>
+    <script type="text/javascript" src="~/js/PlayerTable.js"></script>
+    <script type="text/javascript" src="~/js/SignalR.js"></script>
+    
+
+    <script type="text/javascript" src="~/js/Draw.js" defer></script>
+    <script type="text/javascript" src="~/js/Upload.js" defer></script>
+    <script type="text/javascript" src="~/js/main.js"
+            onload="onStart('@Model.UserName','@Model.UserId','@Model.GameId')" defer></script>
 </head>
 <body>
     <div class="game">
@@ -42,61 +46,80 @@
                 <button class="btn-primary">
                     Vote kick
                 </button>
-                <button class="btn-primary">
+                <button class="btn-primary" onclick="leaveGame()">
                     Leave
                 </button>
             </div>
         </aside>
-        <aside class="image">
-            <!-- Image -->
-            <div id="image-container">
-                <canvas id="game-canvas" width="600" height="500">
-                    Your browser cannot display the canvas.
-                </canvas>
-                <canvas id="game-canvas-overlay" width="600" height="500">
-                    Your browser cannot display the canvas.
-                </canvas>
+        <aside class="center">
+            @if(@Model.Game!.State==Pictify.Features.ImageGuessingGame.Domain.Game.GameState.Ready){
+                <form method="post" asp-page-handler="StartGame">
+                    <section>
+                        <label for="MaxPlayerCount">Maximum player count</label>
+                        <input type="number" id="MaxPlayerCount" name="MaxPlayerCount" value="@Model.Game.MaxPlayerCount" min="1" required>
+                    </section>
+                    <section>
+                        <label for="NumberOfBots">Number of bots</label>
+                        <input type="number" id="NumberOfBots" name="NumberOfBots" value="@Model.Game.NumberOfBots" min="0" required>
+                    </section>
+                    <section>
+                        <label for="NumberOfRoundsToPlay">Number of rounds to play</label>
+                        <input type="number" id="NumberOfRoundsToPlay" name="NumberOfRoundsToPlay" value="@Model.Game.NumberOfRoundsToPlay" min="1" required>
+                    </section>
+                    <div>
+                        <label for="Name">Game name</label>
+                        <input type="text" id="Name" name="Name" value="@Model.Game.Name" required>
+                    </div>
+                    <div>
+                        <input type="checkbox" id="OracleRotate" name="OracleRotate" @(Model.Game.OracleRotate ? "checked" : "") value="@Model.Game.OracleRotate">
+                        <label for="OracleRotate" style="display: inline;">Rotate oracle role per round?</label>
+                    </div>
+                    <div>
+                        <button type="submit" class="btn-primary short">Start Game</button>
+                    </div>
+                </form>
+            }else{
+                <div id="image-container">
+                    <canvas id="game-canvas" width="600" height="500">
+                        Your browser cannot display the canvas.
+                    </canvas>
+                    <canvas id="game-canvas-overlay" width="600" height="500">
+                        Your browser cannot display the canvas.
+                    </canvas>
 
-                <div id="game-status-message-container" class="status-container hidden">
-                    <h3 class="message"></h3>
+                    <div id="game-status-message-container" class="status-container hidden">
+                        <h3 class="message"></h3>
+                    </div>
+                    
+                    <div id="oracle-actions-container" class="actions">
+                        <button class="btn-primary short" onclick="onBecomeOracle()">
+                            Oracle Reveal Image
+                        </button>
+                    </div>
+
+                    <div id="upload-user-image" class="hidden">
+                        <input type="file" id="image-upload" name="image-upload" accept="image/*"/>
+                        <input type="text" id="guessword" name="guessword" placeholder="Guessword">
+                        <input type="text" id="shapesJson" name="shapesJson" placeholder="shapesJson" hidden>
+                        <button type="submit" value="Submit" id="upload-user-image-button">Submit</button>
+                    </div>
                 </div>
-                
-                <div id="oracle-actions-container" class="actions">
-                    <button class="btn-primary short" onclick="onBecomeOracle()">
-                        Oracle Reveal Image
-                    </button>
+
+                <!-- Oracle view -->
+                <div id="oracle-view-container" class="hidden">
+                    <h4>You are the oracle!</h4>
+                    <p>Select one of the pictures below to get started!</p>
+                    <div class="gallery">
+                        <canvas width="150px" height="100px"></canvas>
+                        <canvas width="150px" height="100px"></canvas>
+                        <canvas width="150px" height="100px"></canvas>
+                    </div>
+                    <hr>
+
+                    <p>Or upload your own image:</p>
+                    <button class="btn-primary-short" id="select-user-image-button" onclick="">Select</button>
                 </div>
-                
-                <div id="upload-user-image" class="hidden">
-                    <input type="file" id="image-upload" name="image-upload" accept="image/*"/>
-                    <input type="text" id="guessword" name="guessword" placeholder="Guessword">
-                    <input type="text" id="shapesJson" name="shapesJson" placeholder="shapesJson" hidden>
-                    <button type="submit" value="Submit" id="upload-user-image-button">Submit</button>
-                </div>
-                <!--form method="post" enctype="multipart/form-data" asp-page-handler="UploadImage" id="user-upload-image-form" class="hidden"></form-->
-            </div>
-
-            <!-- Oracle view -->
-            <div id="oracle-view-container" class="hidden">
-                <h4>You are the oracle!</h4>
-                <p>Select one of the pictures below to get started!</p>
-                <div class="gallery">
-                    <canvas width="150px" height="100px"></canvas>
-                    <canvas width="150px" height="100px"></canvas>
-                    <canvas width="150px" height="100px"></canvas>
-                </div>
-                <hr>
-
-
-                <p>Or upload your own image:</p>
-
-                <button class="btn-primary-short" id="select-user-image-button" onclick="">Select</button>
-                <!--form method="post" enctype="multipart/form-data" id="oracle-file-upload-form">
-                    <input name="file" type="file">
-                    <button class="btn-primary short">Select</button>
-                </form-->
-
-            </div>
+            }
 
         </aside>
         <aside class="chat">

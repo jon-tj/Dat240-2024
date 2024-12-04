@@ -4,38 +4,39 @@ using Pictify.Features.Images.Application;
 using Microsoft.AspNetCore.Authorization;
 using System.Security.Claims;
 using Pictify.Features.ImageGuessingGame.Application;
-using Pictify.Features.Users.Application.Services;
+using Pictify.Features.Users.Application;
 
 namespace Pictify.Hubs;
 
 public class ChatHub(IMediator mediator) : Hub
 {
+    
+    string UserName => Context.User!.FindFirst(ClaimTypes.Name)?.Value!;
+    Guid UserId => new Guid(Context.User!.FindFirst(ClaimTypes.NameIdentifier)?.Value!);
+    
     [Authorize]
-    public async void PlayerJoin(string gameId=""){
+    public async void PlayerJoin(string gameId){
+        Console.WriteLine($"User {UserName} is connecting to game '{gameId}'!");
+        await Clients.All.SendAsync("PlayerJoin", UserName, UserId, gameId);
+    }
+    
+    [Authorize]
+    public async void PlayerLeave(string gameId){
         string username = Context.User!.FindFirst(ClaimTypes.Name)?.Value!;
-        if(gameId==string.Empty){
-            var createGameResult = await mediator.Send(new CreateGame.Request(name:username+"'s game"));
-            if(createGameResult.IsSuccess){
-                gameId = createGameResult.Value.Id.ToString();
-            }else{
-                Console.WriteLine("Failed to create game! ");
-            }
-        }
+        var userGuid = new Guid(Context.User!.FindFirst(ClaimTypes.NameIdentifier)?.Value!);
         try{
             Guid gameIdGuid = new Guid(gameId);
-            var userGuid = new Guid(Context.User!.FindFirst(ClaimTypes.NameIdentifier)?.Value!);
-            var addPlayerResult = await mediator.Send(new AddPlayerToGame.Request(gameIdGuid, userGuid));
-            if(!addPlayerResult.IsSuccess){
-                Console.WriteLine("Game not found or player already in game!");
+            var remPlayerResult = await mediator.Send(new RemovePlayerFromGame.Request(gameIdGuid, userGuid));
+            if(!remPlayerResult.IsSuccess){
+                Console.WriteLine("Game not found or player not in game!");
                 return;
             }
         }catch(Exception){
             Console.WriteLine("Invalid Guid passed to PlayerJoin method in Hub");
         }
-
-        Console.WriteLine($"User {username} is connecting to game '{gameId}'!");
+        Console.WriteLine($"User {username} left game '{gameId}'!");
         
-        await Clients.All.SendAsync("PlayerJoin", username, Context.ConnectionId, gameId);
+        await Clients.All.SendAsync("PlayerLeave", username, userGuid, gameId);
     }
     
     public async void GetPlayerList(string gameId){
@@ -71,7 +72,7 @@ public class ChatHub(IMediator mediator) : Hub
             audience = Clients.All;
         await audience.SendAsync("ReceiveStatusMessage", message);
     }
-    public async override Task OnDisconnectedAsync(Exception? exception)
+    public override async Task OnDisconnectedAsync(Exception? exception)
     {
         var userGuid = new Guid(Context.User!.FindFirst(ClaimTypes.NameIdentifier)?.Value!);
         await Clients.All.SendAsync("PlayerLeave", userGuid);

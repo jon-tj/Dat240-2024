@@ -1,25 +1,42 @@
-using System;
+using Pictify.Features.Users.Application;
+using Pictify.Features.Users.Application.Events;
 using Pictify.SharedKernel;
-using System.ComponentModel.DataAnnotations;
 
-namespace Pictify.Features.Users.Domain
+namespace Pictify.Features.Users.Domain;
+
+public class User : BaseEntity<Guid>
 {
-    public record UserCreatedEvent(User User) : IDomainEvent;
-
-    public class User : IdentityBaseEntity
-    {    
-        public User() {}
-       
-        public User(string username, string passwordHash, string email)
-        {
-            UserName = username;
-            PasswordHash = passwordHash;
-            Email = email;
-            var userCreated = new UserCreatedEvent(this);
-            AddDomainEvent(userCreated);
-        }
-        
-        public DateTime RegisterDate { get; init; } = DateTime.UtcNow;
+    public string Username { get; private set; }
+    public string Email { get; private set; }
+    public string PasswordHash { get; private set; }
+    public Guid ActiveGameId { get; set; } = Guid.Empty;
+    public DateTime RegisterDate { get; private init; }
+    
+    public static User Create(string username, string password, string email)
+    {
+        return new User(
+            username,
+            BCrypt.Net.BCrypt.HashPassword(password),
+            email
+        );
     }
+    
+    // Constructor for EF core to create the entity. Since we can't hash the password here.
+    // Ef core reasons :|
+    private User(string username, string passwordHash, string email)
+    {
+        Id = Guid.NewGuid();
+        Username = username;
+        Email = email;
+        PasswordHash = passwordHash;
+        RegisterDate = DateTime.Now;
 
+        AddDomainEvent(new UserCreatedEvent(new UserDto(Id, Username, Email, RegisterDate)));
+    }
+    
+    public bool VerifyPassword(string password)
+    {
+        Console.WriteLine("PASSWORD HASH:"+PasswordHash);
+        return BCrypt.Net.BCrypt.Verify(password, PasswordHash);
+    }
 }

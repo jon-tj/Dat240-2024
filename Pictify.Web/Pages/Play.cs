@@ -2,25 +2,28 @@
 using System.Security.Claims;
 using MediatR;
 using Microsoft.AspNetCore.Mvc.RazorPages;
-using Pictify.Features.Users.Application.Services;
 using Pictify.Features.Users.Data;
 using Pictify.Features.Images.Application;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using Pictify.Features.ImageGuessingGame.Application;
+using Pictify.Features.ImageGuessingGame.Domain;
+using Pictify.Features.Users.Application;
 
 namespace Pictify.Web.Pages;
 
 
 [Authorize]
-[Authorize]
 public class SinglePlayerModel : PageModel {
-    
-    [BindProperty(SupportsGet = true)]
-    public string? Id { get; set; }
-
     private readonly ILogger<SinglePlayerModel> _logger;
-    public string userName="No user";
-    public string userId="";
+    
+    // Since the endpoint is authorized, we will technically not get an error here :)
+    public string UserName => User!.FindFirst(ClaimTypes.Name)?.Value!;
+    public string UserId => User!.FindFirst(ClaimTypes.NameIdentifier)?.Value!;
+    public string Errors="";
+    public Guid GameId = Guid.Empty;
+    [BindProperty]
+    public GameDto? Game {get;set;}
 
     private readonly IMediator _mediator;
     private readonly UserContext _db;
@@ -29,57 +32,54 @@ public class SinglePlayerModel : PageModel {
         _db = db ?? throw new ArgumentNullException(nameof(db));
         _logger = logger;
     }
-    public async void LoadUserData(){
-  
-        Guid playerGuid = Guid.NewGuid(); // Debug stuff
-        var getUserResponse = await _mediator.Send(new GetUserById.Request(playerGuid));
-        if(getUserResponse.IsSuccess)
-            userName = getUserResponse.Value.Username;
-        else Console.WriteLine("Error: "+getUserResponse.Reasons.First().Message);
-    }
 
-    public void OnGet()
-    {
-        if (User.Identity?.IsAuthenticated == false)
-                {
-                Response.Redirect("/Login"); 
-                }
-                
-        userName = User!.FindFirst(ClaimTypes.Name)?.Value!;
-        userId = User.FindFirst(ClaimTypes.NameIdentifier)?.Value!;
+    public async Task<IActionResult?> LoadUser(){
+        var getUserResult = await _mediator.Send(new GetUserById.Request(new Guid(UserId)));
+        if(getUserResult.IsFailed){
+            _logger.LogInformation($"User id not found {UserId}");
+            //Errors = "Failed to find user: "+getUserResult.Errors.First().Message;
+            return RedirectToPage("/login");
+        }
+        GameId = getUserResult.Value.ActiveGameId;
+        return null;
     }
-
-    /*public async Task<IActionResult> OnPostUploadImage(IFormFile imageUpload, string guessword, string shapesJson)
+    public async Task<IActionResult?> LoadGame(){
+        var getGameResult = await _mediator.Send(new GetGameById.Request(GameId));
+        if(getGameResult.IsFailed){
+            _logger.LogInformation($"Game id not found {GameId}");
+            return RedirectToPage("/index");
+        }
+        Game = getGameResult.Value;
+        return null;
+    }
+    public async Task<IActionResult> OnGet()
     {
-        shapesJson = string.IsNullOrEmpty(shapesJson) ? "[]" : shapesJson;
-        var result = await _mediator.Send(new ImageUpload.Request(imageUpload, guessword, shapesJson));
+        var redir = await LoadUser();
+        if(redir is not null) return redir;
         
-        if (result.IsSuccess)
-        {
+        redir = await LoadGame();
+        if(redir is not null) return redir;
+
+        return Page();
+    }
+
+    public async Task<IActionResult> OnPostStartGame(){
+        if(Game is null){
+            Errors = "Game not found!";
             return Page();
         }
 
-        // If registration fails, add the error message to ModelState
-        ModelState.AddModelError(string.Empty, result.Errors.First().Message);
-        return Page();
-    }*/
+        var redir = await LoadUser();
+        if(redir is not null) return redir;
 
-    /*
-    public async Task<IActionResult> OnPostUploadImage(IFormFile imageUpload, string guessword, string shapesJson) {
+        Game.State = Features.ImageGuessingGame.Domain.Game.GameState.InProgress;
 
-        shapesJson = string.IsNullOrEmpty(shapesJson) ? "[]" : shapesJson;
-        var result = await _mediator.Send(new ImageUpload.Request(imageUpload, guessword, shapesJson));
-
-        if (result.IsSuccess)
-        {
-            // Return success response in JSON format
-            return new JsonResult(new { success = true });
+        var setGameResult = await _mediator.Send(new SetGameProperties.Request(GameId, Game));
+        if(setGameResult.IsFailed){
+            Errors = "Failed to start game: "+setGameResult.Errors.First().Message;
+            return Page();
         }
-        
 
-        // If registration fails, return the error message in JSON format
-        return new JsonResult(new { success = false, message = result.Errors.First().Message });
+        return Page();
     }
-    */
-    
 }

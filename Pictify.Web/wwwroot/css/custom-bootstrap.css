@@ -1,0 +1,102 @@
+:root {
+    /* Base colors */
+    --text: black;
+    --background: white;
+    --smoke: #dedede;
+    --accent: #b9b9b9;
+    --outline_color: lightgray;
+    --primary-dark: #fc6a08;
+    --primary: #fb8332;
+    --primary-active: #c85000;
+}
+
+/* Button Styling */
+.btn.btn-primary {
+    background-color: var(--primary-dark) !important;
+    border-color: var(--primary-dark) !important;
+    color: white !important;
+    transition: all 250ms !important;
+}
+
+.btn.btn-primary:hover {
+    background-color: var(--primary) !important;
+    border-color: var(--primary) !important;
+    transform: translateY(-2px) !important;
+    box-shadow: rgba(0, 0, 0, 0.1) 0 4px 12px !important;
+}
+
+.btn.btn-primary:active {
+    background-color: var(--primary-active) !important;
+    border-color: var(--primary-active) !important;
+    transform: translateY(0) !important;
+    box-shadow: rgba(0, 0, 0, .06) 0 2px 4px !important;
+}
+
+/* Link Styling */
+a, .btn-link {
+    color: var(--primary-dark) !important;
+    text-decoration: none !important;
+    transition: color 200ms !important;
+}
+
+a:hover, .btn-link:hover {
+    color: var(--primary-active) !important;
+}
+
+/* Card Styling */
+.card {
+    background-color: var(--background) !important;
+    border-color: var(--outline_color) !important;
+}
+
+.card-header {
+    background-color: var(--smoke) !important;
+    border-bottom-color: var(--outline_color) !important;
+}
+
+/* Form Control Styling */
+.form-control {
+    background-color: var(--background) !important;
+    border-color: var(--outline_color) !important;
+    color: var(--text) !important;
+    transition: all 200ms !important;
+}
+
+.form-control:hover {
+    background-color: var(--outline_color) !important;
+}
+
+.form-control:focus {
+    border-color: var(--primary) !important;
+    box-shadow: 0 0 0 0.25rem rgba(251, 131, 50, 0.25) !important;
+    background-color: var(--background) !important;
+}
+
+.form-control::placeholder {
+    color: var(--accent) !important;
+    font-style: italic !important;
+    text-align: center !important;
+}
+
+/* Alert Styling */
+.alert.alert-danger {
+    background-color: var(--smoke) !important;
+    border-color: var(--primary-dark) !important;
+    color: var(--text) !important;
+}
+
+/* Table Styling */
+.table tbody tr:hover {
+    background-color: var(--smoke) !important;
+}
+
+/* Focus States */
+.btn:focus,
+.btn-primary:focus,
+.btn:active:focus,
+.btn-primary:active:focus,
+.btn-link.nav-link:focus,
+.form-control:focus,
+.form-check-input:focus {
+    box-shadow: 0 0 0 0.1rem white, 0 0 0 0.25rem var(--primary) !important;
+}

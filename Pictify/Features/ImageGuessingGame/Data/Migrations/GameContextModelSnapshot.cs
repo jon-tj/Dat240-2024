@@ -33,9 +33,17 @@ namespace Pictify.Features.ImageGuessingGame.Data.Migrations
                         .IsRequired()
                         .HasColumnType("TEXT");
 
-                    b.Property<string>("PlayerIds")
-                        .IsRequired()
-                        .HasColumnType("TEXT");
+                    b.Property<int>("NumberOfBots")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<int>("NumberOfRoundsToPlay")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<bool>("OracleRotate")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<int>("PlayerOracleIndex")
+                        .HasColumnType("INTEGER");
 
                     b.Property<int>("State")
                         .HasColumnType("INTEGER");
@@ -43,6 +51,34 @@ namespace Pictify.Features.ImageGuessingGame.Data.Migrations
                     b.HasKey("Id");
 
                     b.ToTable("Games");
+                });
+
+            modelBuilder.Entity("Pictify.Features.ImageGuessingGame.Domain.Game", b =>
+                {
+                    b.OwnsMany("Pictify.Features.ImageGuessingGame.Domain.PlayerUserIdentity", "Identities", b1 =>
+                        {
+                            b1.Property<Guid>("GameId")
+                                .HasColumnType("TEXT");
+
+                            b1.Property<Guid>("Id")
+                                .ValueGeneratedOnAdd()
+                                .HasColumnType("TEXT");
+
+                            b1.Property<Guid>("PlayerId")
+                                .HasColumnType("TEXT");
+
+                            b1.Property<Guid>("UserId")
+                                .HasColumnType("TEXT");
+
+                            b1.HasKey("GameId", "Id");
+
+                            b1.ToTable("PlayerUserIdentity");
+
+                            b1.WithOwner()
+                                .HasForeignKey("GameId");
+                        });
+
+                    b.Navigation("Identities");
                 });
 #pragma warning restore 612, 618
         }

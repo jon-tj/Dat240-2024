@@ -2,89 +2,84 @@ using System.IdentityModel.Tokens.Jwt;
 using System.Security.Claims;
 using System.Text;
 using FluentResults;
-using Microsoft.AspNetCore.Identity;
-using Microsoft.Extensions.Configuration;
+using MediatR;
+using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
 using Microsoft.IdentityModel.Tokens;
+using Pictify.Features.Users.Application.Configuration;
+using Pictify.Features.Users.Data;
 using Pictify.Features.Users.Domain;
 
 namespace Pictify.Features.Users.Application.Services;
 
+
+public record Register(string Username, string Password, string Email) : IRequest<Result>;
+
+public record UserLogin(string UserName, string Password) : IRequest<Result<string>>;
+
 public class AuthService
 {
-    private readonly IConfiguration _configuration;
-    private readonly UserManager<User> _userManager;
-    private readonly SignInManager<User> _signInManager;
-
+    private readonly UserContext _context;
     private readonly ILogger<AuthService> _logger;
+    private readonly IJwtSettings _jwtSettings;
 
-    public AuthService(IConfiguration configuration, UserManager<User> userManager, SignInManager<User> signInManager, ILogger<AuthService> logger)
+    public AuthService(
+        UserContext context,
+        IJwtSettings jwtSettings,
+        ILogger<AuthService> logger)
     {
-        _configuration = configuration;
-        _userManager = userManager;
-        _signInManager = signInManager;
+        _context = context;
+        _jwtSettings = jwtSettings;
         _logger = logger;
     }
 
-    // Register a user
-    public async Task<Result> RegisterAsync(RegisterUser.Request request)
+    public async Task<Result> RegisterAsync(Register request)
     {
-        var user = new User(request.Username, request.Password, request.Email);
-        var result = await _userManager.CreateAsync(user, request.Password);
-        
-        if (result.Succeeded)
-        {   
-            //display erros 
-            return Result.Ok();
+        if (await _context.Users.AnyAsync(u => u.Username == request.Username))
+        {
+            return Result.Fail("Username already exists");
         }
-        // If user creation failed, return the error
-        return Result.Fail("Registration failed");
+
+        if (await _context.Users.AnyAsync(u => u.Email == request.Email))
+        {
+            return Result.Fail("Email already exists");
+        }
+
+        var user = User.Create(request.Username, request.Password, request.Email);
+        _context.Users.Add(user);
+        
+        await _context.SaveChangesAsync();
+        return Result.Ok();
     }
 
-    // Login a user and return JWT
-    public async Task<string> LoginAsync(UserLogin request)
+    public async Task<Result<string>> LoginAsync(UserLogin request)
     {
-        var user = await _userManager.FindByNameAsync(request.UserName); // Corrected to use UserName
-        if (user == null) return "";
+        var user = await _context.Users
+            .FirstOrDefaultAsync(u => u.Username == request.UserName);
 
-        var result = await _signInManager.PasswordSignInAsync(user, request.Password, false, false);
-        if (!result.Succeeded) return "";
+        if (user == null || !user.VerifyPassword(request.Password))
+        {
+            return Result.Fail<string>("Invalid username or password");
+        }
 
-        return GenerateJwtToken(user);
+        return Result.Ok(GenerateJwtToken(user));
     }
 
-    // Generate JWT token
     private string GenerateJwtToken(User user)
     {
-        if (string.IsNullOrEmpty(user.UserName)) 
-        {
-            throw new ArgumentException("UserName cannot be null or empty.");
-        }
-
-        if (user.Id == Guid.Empty) 
-        {
-            throw new ArgumentException("User ID cannot be null or empty.");
-        }
-
         var claims = new List<Claim>
         {
-            new (ClaimTypes.Name, user.UserName),
-            new (ClaimTypes.NameIdentifier, user.Id.ToString())
+            new(ClaimTypes.Name, user.Username),
+            new(ClaimTypes.NameIdentifier, user.Id.ToString())
         };
 
-        var JWTkey = _configuration["Jwt:Key"];
-        if (string.IsNullOrEmpty(JWTkey))
-        {
-            throw new ArgumentException("Missing JWTkey in config file");
-        }
-        var key = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(JWTkey));
-        var creds = new SigningCredentials(key, SecurityAlgorithms.HmacSha256);
+        var key = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(_jwtSettings.Key));
         var token = new JwtSecurityToken(
-            _configuration["Jwt:Issuer"],
-            _configuration["Jwt:Audience"],
+            _jwtSettings.Issuer,
+            _jwtSettings.Audience,
             claims,
-            expires: DateTime.Now.AddDays(1),
-            signingCredentials: creds
+            expires: DateTime.UtcNow.Add(_jwtSettings.ExpirationTime),
+            signingCredentials: new SigningCredentials(key, SecurityAlgorithms.HmacSha256)
         );
 
         return new JwtSecurityTokenHandler().WriteToken(token);

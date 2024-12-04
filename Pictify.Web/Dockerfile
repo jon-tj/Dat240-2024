@@ -21,8 +21,6 @@ FROM build AS publish
 ARG BUILD_CONFIGURATION=Release
 RUN dotnet publish "Pictify.Web.csproj" -c $BUILD_CONFIGURATION -o /app/publish /p:UseAppHost=false
 
-# Run migrations in publish stage, now that PATH is set correctly
-RUN dotnet ef database update -c ImageContext && dotnet ef database update -c UserContext
 
 FROM base AS final
 USER root

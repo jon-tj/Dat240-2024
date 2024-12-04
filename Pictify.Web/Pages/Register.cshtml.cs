@@ -1,11 +1,6 @@
-using FluentResults;
 using Microsoft.AspNetCore.Mvc.RazorPages;
 using Microsoft.AspNetCore.Mvc;
-using Pictify.Features.Users.Application;
 using Pictify.Features.Users.Application.Services;
-using System;
-using System.Linq;
-using System.Threading.Tasks;
 using System.ComponentModel.DataAnnotations;
 
 namespace Pictify.Web.Pages
@@ -57,8 +52,9 @@ namespace Pictify.Web.Pages
             {
                 return Page();
             }
-
-            var result = await _authService.RegisterAsync(new RegisterUser.Request(Username, Password, Email));
+            
+            var register = new Register(Username, Password, Email);
+            var result = await _authService.RegisterAsync(register);
 
             if (result.IsSuccess)
             {
