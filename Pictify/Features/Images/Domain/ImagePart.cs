@@ -9,4 +9,5 @@ public class ImagePart : BaseEntity<Guid>
         FilePath = filePath;
     }
     public string FilePath { get; set; }
+    public Guid ImageId { get; set; }
 }

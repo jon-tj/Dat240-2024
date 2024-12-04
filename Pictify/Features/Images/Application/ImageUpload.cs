@@ -14,8 +14,8 @@ namespace Pictify.Features.Images.Application;
 
 public class ImageUpload
 {
-    public record Request(IFormFile ImageUpload, string Guessword, string ShapesJson) : IRequest<Result>;
-    public class Handler : IRequestHandler<Request, Result>
+    public record Request(IFormFile ImageUpload, string Guessword, string ShapesJson) : IRequest<Result<Guid>>;
+    public class Handler : IRequestHandler<Request, Result<Guid>>
     {
         private readonly IHostEnvironment _hostEnvironment;
         private readonly ImageUserUpload _imageUserUpload;
@@ -26,7 +26,7 @@ public class ImageUpload
             _imageUserUpload = imageUserUpload ?? throw new ArgumentNullException(nameof(imageUserUpload));
         }
 
-        public async Task<Result> Handle(Request request, CancellationToken cancellationToken)
+        public async Task<Result<Guid>> Handle(Request request, CancellationToken cancellationToken)
         {
             if (request.ImageUpload == null || request.ImageUpload.Length == 0)
             {
@@ -50,9 +50,9 @@ public class ImageUpload
             // Save images in file system, and save image label mapping in db
             var guessWord = request.Guessword;
 
-            await _imageUserUpload.SaveImagePartsAsync(imageParts, guessWord);
+            var imageId = await _imageUserUpload.SaveImagePartsAsync(imageParts, guessWord);
 
-            return Result.Ok();
+            return Result.Ok(imageId);
         }
 
         private static List<Image<Rgba32>> SliceImageAutomatically(Image image)
