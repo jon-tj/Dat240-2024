@@ -56,6 +56,14 @@ public class ChatHub(IMediator mediator) : Hub
         }
     }
 
+    public async Task SendPlayerReady(){
+        var pl = await mediator.Send(new GetPlayerByUserId.Request(UserId));
+        if(pl.IsFailed || pl.Value is null){
+            Console.WriteLine($"Player for user {UserId} not found");
+            return;
+        }
+        await Clients.All.SendAsync("PlayerReady", pl.Value.Id);
+    }
     public async Task SendMessage(string message)
     {
         // Sending a message is the same as guessing.
