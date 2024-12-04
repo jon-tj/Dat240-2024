@@ -8,11 +8,11 @@ using Pictify.Features.Players.Data;
 
 #nullable disable
 
-namespace Pictify.Migrations
+namespace Pictify.Features.Players.Data.Migrations
 {
     [DbContext(typeof(PlayerContext))]
-    [Migration("20241204160937_GuessesLeft")]
-    partial class GuessesLeft
+    [Migration("20241204174147_InitalCreate")]
+    partial class InitalCreate
     {
         /// <inheritdoc />
         protected override void BuildTargetModel(ModelBuilder modelBuilder)

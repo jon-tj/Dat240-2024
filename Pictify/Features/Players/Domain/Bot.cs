@@ -1,9 +1,6 @@
-using Pictify.Features.ImageGuessingGame.Application;
-
 namespace Pictify.Features.Players.Domain;
-class Bot : BasePlayer
-{
-    public Bot(Guid gameId) : base("Bot", gameId) {}
-    public Bot(){}
 
+internal class Bot(string name, Guid gameId) : BasePlayer(name, gameId)
+{
+    public Bot(Guid gameId) : this("Bot", gameId) { }
 }
