@@ -3,7 +3,7 @@ using Microsoft.EntityFrameworkCore;
 using Pictify.Features.Players.Domain;
 using Pictify.SharedKernel;
 
-namespace Pictify.Features.ImageGuessingGame.Data;
+namespace Pictify.Features.Players.Data;
 
 public class PlayerContext(DbContextOptions<PlayerContext> options, IMediator mediator) : DbContext(options)
 {

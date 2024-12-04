@@ -1,0 +1,42 @@
+using FluentResults;
+using Pictify.Features.Players.Domain;
+using Pictify.Features.Users.Application;
+using Pictify.Features.Players.Data;
+
+namespace Pictify.Features.Players.Application.Services;
+
+public class PlayerFactory : IPlayerFactory
+{
+    private readonly PlayerContext _dbContext;
+
+    public PlayerFactory(PlayerContext dbContext)
+    {
+        _dbContext = dbContext ?? throw new ArgumentNullException(nameof(dbContext));
+    }
+
+    public async Task<Result<PlayerDto>> CreateHumanPlayer(UserDto user, Guid gameId)
+    {
+        
+        if (user == null)
+            return Result.Fail<PlayerDto>("User cannot be null");
+
+        if (gameId == Guid.Empty)
+            return Result.Fail<PlayerDto>("Game ID cannot be empty");
+
+        var player = new Human(user, gameId);
+        await _dbContext.Players.AddAsync(player);
+        await _dbContext.SaveChangesAsync();
+        return Result.Ok(new PlayerDto(player));
+    }
+
+    public async Task<Result<PlayerDto>> CreateBotPlayer(Guid gameId)
+    {
+        if (gameId == Guid.Empty)
+            return Result.Fail<PlayerDto>("Game ID cannot be empty");
+
+        var player = new Bot(gameId);
+        await _dbContext.Players.AddAsync(player);
+        await _dbContext.SaveChangesAsync();
+        return Result.Ok(new PlayerDto(player));
+    }
+}

@@ -2,9 +2,10 @@ using Pictify.Features.Players.Domain;
 
 namespace Pictify.Features.Players.Application;
 
-class PlayerDto{
+public class PlayerDto{
     public string Name;
     public Guid? UserId;
+    public Guid Id;
     public bool IsHuman;
     public Guid GameId;
     public int Score;
@@ -18,6 +19,7 @@ class PlayerDto{
         GameId = gameId;
         Score = score;
         State = state;
+        Id = Guid.Empty;
     }
     public PlayerDto(BasePlayer player){
         Name = player.Name;
@@ -26,5 +28,6 @@ class PlayerDto{
         GameId = player.GameId;
         Score = player.Score;
         State = player.State;
+        Id = player.Id;
     }
 }

@@ -10,6 +10,8 @@ using Pictify.Features.Users.Application.Configuration;
 using Pictify.Features.Users.Application.Services;
 using Pictify.Hubs;
 using Pictify.Web.Config;
+using Pictify.Features.Players.Data;
+using Pictify.Features.Players.Application.Services;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -20,6 +22,7 @@ builder.Services.AddSignalR();
 builder.Services.AddSingleton<IJwtSettings, JwtSettings>();
 // Add services to the container.
 builder.Services.AddScoped<AuthService>();
+builder.Services.AddTransient<IPlayerFactory,PlayerFactory>();
 
 // Configure JWT authentication
 builder.Services.AddAuthentication(options =>
@@ -72,7 +75,7 @@ using (var scope = app.Services.CreateScope())
 {
     var services = scope.ServiceProvider;
     var userContext = services.GetRequiredService<UserContext>();
-    var playerContext = services.GetRequiredService<UserContext>();
+    var playerContext = services.GetRequiredService<PlayerContext>();
     var imageContext = services.GetRequiredService<ImageContext>();
     var gameContext = services.GetRequiredService<GameContext>();
     var leaderboardContext = services.GetRequiredService<LeaderboardContext>();

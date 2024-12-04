@@ -36,6 +36,7 @@ public class singlePlayerModel : PageModel {
     public async Task<IActionResult?> LoadUser(){
         var getUserResult = await _mediator.Send(new GetUserById.Request(new Guid(UserId)));
         if(getUserResult.IsFailed){
+            _logger.LogInformation($"User id not found {UserId}");
             //Errors = "Failed to find user: "+getUserResult.Errors.First().Message;
             return RedirectToPage("/login");
         }
@@ -45,6 +46,7 @@ public class singlePlayerModel : PageModel {
     public async Task<IActionResult?> LoadGame(){
         var getGameResult = await _mediator.Send(new GetGameById.Request(GameId));
         if(getGameResult.IsFailed){
+            _logger.LogInformation($"Game id not found {GameId}");
             return RedirectToPage("/index");
         }
         Game = getGameResult.Value;
@@ -52,7 +54,6 @@ public class singlePlayerModel : PageModel {
     }
     public async Task<IActionResult> OnGet()
     {
-
         var redir = await LoadUser();
         if(redir is not null) return redir;
         

@@ -13,7 +13,7 @@ public class GetGameByPlayerId {
         public async Task<Result<GameDto>> Handle(Request request, CancellationToken cancellationToken)
         {
             Game? game = await _db.Games
-                .Where(o => o.PlayerIds.Contains(request.playerId))
+                .Where(g => g.ContainsPlayer(request.playerId))
                 .SingleOrDefaultAsync(cancellationToken);
 
             if(game is null){

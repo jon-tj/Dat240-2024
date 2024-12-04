@@ -18,17 +18,17 @@ public class OnPlayerJoinedGame : INotificationHandler<PlayerJoinedGameEvent>
 
     public async Task Handle(PlayerJoinedGameEvent notification, CancellationToken cancellationToken)
     {
-        var user = await _userContext.Users.FindAsync([notification.PlayerId], cancellationToken);
+        var user = await _userContext.Users.FindAsync([notification.Player.UserId], cancellationToken);
         
         if (user is null)
         {
-            _logger.LogWarning("User {UserId} not found when handling PlayerJoinedGameEvent", notification.PlayerId);
+            _logger.LogWarning("User {UserId} not found when handling PlayerJoinedGameEvent", notification.Player.UserId);
             return;
         }
 
         user.ActiveGameId = notification.GameId;
         await _userContext.SaveChangesAsync(cancellationToken);
         
-        _logger.LogInformation("User {UserId} joined game {GameId}", notification.PlayerId, notification.GameId);
+        _logger.LogInformation("User {UserId} joined game {GameId}", notification.Player.UserId, notification.GameId);
     }
 }

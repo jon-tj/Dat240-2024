@@ -8,7 +8,6 @@ public class UserDto
     public string Email;
     public DateTime RegisterDate;
     public Guid ActiveGameId;
-    public Guid UserId;
 
     public UserDto(Guid id, string username, string email, DateTime registerDate)
     {

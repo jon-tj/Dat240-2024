@@ -1,8 +1,8 @@
 using FluentResults;
 using MediatR;
-using Microsoft.EntityFrameworkCore;
 using Pictify.Features.ImageGuessingGame.Data;
 using Pictify.Features.ImageGuessingGame.Domain;
+using Pictify.Features.Players.Application;
 
 namespace Pictify.Features.ImageGuessingGame.Application;
 
@@ -20,18 +20,17 @@ public class RemovePlayerFromGame
                 .FindAsync([request.GameId], cancellationToken);
 
             if (game is null)
-            {
                 return Result.Fail($"Could not find game {request.GameId}");
-            }
 
             var result = game.RemovePlayer(request.PlayerId);
             if (result.IsFailed)
                 return result;
 
+            // Game enters zombie state if no players are in the game.
+            // For now we can just remove the game from the database, in the future
+            // it may be interesting to look at how such games behave.
             if (game.State == Game.GameState.Zombie)
-            {
                 _db.Games.Remove(game);
-            }
 
             await _db.SaveChangesAsync(cancellationToken);
             return Result.Ok();
