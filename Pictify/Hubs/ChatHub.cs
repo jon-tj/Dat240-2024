@@ -87,8 +87,39 @@ public class ChatHub(IMediator mediator) : Hub
             Console.WriteLine($"Could not find image with ID {imageId}");
             return;
         }
-        await Clients.All.SendAsync("ReceiveParts", imageId, result.Value);
+        await Clients.All.SendAsync("ReceiveAllParts", imageId, result.Value);
     }
+
+    public async Task ImagePartClicked(string imageId, List<string> partIds)
+    {
+        Console.WriteLine($"ImagePartClicked called with partIds: {imageId}, {string.Join(", ", partIds)}");
+
+        // Parse partIds to a list of Guids
+        var parsedPartIds = partIds
+            .Select(id => Guid.TryParse(id, out var guid) ? guid : (Guid?)null)
+            .Where(guid => guid.HasValue)
+            .Select(guid => guid!.Value)
+            .ToList();
+
+        if (parsedPartIds.Count == 0)
+        {
+            Console.WriteLine("No valid partIds were provided.");
+            return;
+        }
+
+        // Send the request to the mediator
+        var result = await mediator.Send(new GetFragmentIds.Request(Guid.Parse(imageId), parsedPartIds));
+
+        if (!result.IsSuccess)
+        {
+            Console.WriteLine($"Could not find image or parts with provided IDs. ImageId: {imageId}");
+            return;
+        }
+
+        // Notify clients with the result
+        await Clients.All.SendAsync("ReceiveSomeParts", imageId, result.Value);
+    }
+    
     
     public async Task ImageClicked(string imageId)
     {
@@ -100,8 +131,8 @@ public class ChatHub(IMediator mediator) : Hub
             Console.WriteLine($"Could not find image with ID {imageId}");
             return;
         }
-        await Clients.All.SendAsync("ReceiveParts", imageId, result.Value);
+        
+        await Clients.Caller.SendAsync("ReceiveAllParts", imageId, result.Value);
     }
-    
 }
 

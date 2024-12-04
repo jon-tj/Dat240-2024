@@ -14,8 +14,8 @@ namespace Pictify.Web.Pages;
 
 
 [Authorize]
-public class singlePlayerModel : PageModel {
-    private readonly ILogger<singlePlayerModel> _logger;
+public class SinglePlayerModel : PageModel {
+    private readonly ILogger<SinglePlayerModel> _logger;
     
     // Since the endpoint is authorized, we will technically not get an error here :)
     public string UserName => User!.FindFirst(ClaimTypes.Name)?.Value!;
@@ -27,7 +27,7 @@ public class singlePlayerModel : PageModel {
 
     private readonly IMediator _mediator;
     private readonly UserContext _db;
-    public singlePlayerModel(ILogger<singlePlayerModel> logger, IMediator mediator, UserContext db) {
+    public SinglePlayerModel(ILogger<SinglePlayerModel> logger, IMediator mediator, UserContext db) {
         _mediator = mediator ?? throw new ArgumentNullException(nameof( mediator));
         _db = db ?? throw new ArgumentNullException(nameof(db));
         _logger = logger;
@@ -82,20 +82,4 @@ public class singlePlayerModel : PageModel {
 
         return Page();
     }
-
-    public async Task<IActionResult> OnPostUploadImage(IFormFile imageUpload, string guessword, string shapesJson)
-    {
-        shapesJson = string.IsNullOrEmpty(shapesJson) ? "[]" : shapesJson;
-        var result = await _mediator.Send(new ImageUpload.Request(imageUpload, guessword, shapesJson));
-        
-        if (result.IsSuccess)
-        {
-            return Page();
-        }
-
-        // If registration fails, add the error message to ModelState
-        ModelState.AddModelError(string.Empty, result.Errors.First().Message);
-        return Page();
-    }
-
 }

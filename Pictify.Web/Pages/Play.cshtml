@@ -1,5 +1,5 @@
 @page "/play"
-@model singlePlayerModel
+@model SinglePlayerModel
 @{
     ViewData["Title"] = "Play";
 }
@@ -14,7 +14,8 @@
 
     <script type="text/javascript" src="~/lib/signalr/dist/browser/signalr.js"></script>
     <script type="text/javascript" src="~/js/StatusMessage.js"></script>
-    <script type="text/javascript" src="~/js/ImageUploader.js"></script>
+    <script type="text/javascript" src="~/js/ImageUpload.js"></script>
+    <script type="text/javascript" src="~/js/ImageCutter.js" defer></script>
     <script type="text/javascript" src="~/js/Game.js"></script>
     <script type="text/javascript" src="~/js/OracleView.js"></script>
     <script type="text/javascript" src="~/js/MessageBoard.js"></script>
@@ -96,14 +97,12 @@
                         </button>
                     </div>
 
-                    <form method="post" enctype="multipart/form-data" asp-page-handler="UploadImage" id="userUploadImageForm" class="hidden">
-                        <div id="uploadUserImage">
-                            <input type="file" id="imageUpload" name="imageUpload" accept="image/*" required /><br>
-                            <input type="text" id="guessword" name="guessword" placeholder="Guessword" required>
-                            <input type="text" id="shapesJson" name="shapesJson" placeholder="shapesJson" hidden>
-                            <button type="submit" value="Submit">Submit</button>
-                        </div>
-                    </form>
+                    <div id="upload-user-image" class="hidden">
+                        <input type="file" id="image-upload" name="image-upload" accept="image/*"/>
+                        <input type="text" id="guessword" name="guessword" placeholder="Guessword">
+                        <input type="text" id="shapesJson" name="shapesJson" placeholder="shapesJson" hidden>
+                        <button type="submit" value="Submit" id="upload-user-image-button">Submit</button>
+                    </div>
                 </div>
 
                 <!-- Oracle view -->
@@ -118,13 +117,7 @@
                     <hr>
 
                     <p>Or upload your own image:</p>
-
-                    <button class="btn-primary-short" id="selectUserImage" onclick="">Select</button>
-                    <!--form method="post" enctype="multipart/form-data" id="oracle-file-upload-form">
-                        <input name="file" type="file">
-                        <button class="btn-primary short">Select</button>
-                    </form-->
-
+                    <button class="btn-primary-short" id="select-user-image-button" onclick="">Select</button>
                 </div>
             }
 

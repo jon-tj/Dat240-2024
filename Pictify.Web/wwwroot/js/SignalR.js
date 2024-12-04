@@ -6,7 +6,8 @@ class SignalR{
         this.onOracleRevealed = null;
         this.onPlayerJoined = null;
         this.onPlayerLeft = null;
-        this.onImagePartsReceived = null;
+        this.onAllImagePartsReceived = null;
+        this.onSomeImagePartsReceived = null;
         this.onGameEnded = null;
         this.onPlayerListReceived = null;
     }
@@ -74,9 +75,13 @@ class SignalR{
                 })
             }
         });
-        this.connection.on("ReceiveParts", (imageId, partIds) => {
+        this.connection.on("ReceiveAllParts", (imageId, partIds) => {
             let sources = partIds.map((id) => `api/image/${imageId}/parts/${id}`);
-            if(this.onImagePartsReceived) this.onImagePartsReceived(sources);
+            if(this.onAllImagePartsReceived) this.onAllImagePartsReceived(sources);
+        });
+        this.connection.on("ReceiveSomeParts", (imageId, partIds) => {
+            let sources = partIds.map((id) => `api/image/${imageId}/parts/${id}`);
+            if(this.onAllImagePartsReceived) this.onSomeImagePartsReceived(sources);
         });
         this.connection.on("GameEnd", ()=>{
             if(this.onGameEnded) this.onGameEnded();
@@ -102,6 +107,12 @@ class SignalR{
 
     notifyImageClicked(imageId){
         this.connection.invoke("ImageClicked", imageId)
+            .catch(err => console.error("Error notifying players of image clicked:", err));
+    }
+
+    notifyImagePartClicked(imageId, partId){
+        console.log(imageId, "\n---\n", partId);
+        this.connection.invoke("ImagePartClicked", imageId, partId)
             .catch(err => console.error("Error notifying players of image clicked:", err));
     }
 }

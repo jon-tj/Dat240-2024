@@ -4,10 +4,10 @@ const game = new Game("game-canvas", "game-canvas-overlay");
 const oracleView = new OracleView("oracle-view-container");
 // const oracleImageUploader = new ImageUploader("oracle-file-upload-form");
 const statusMessage = new StatusMessage("game-status-message-container");
+const imageUploadForm = new ImageUpload();
 
-
-const selectUserImageButton = document.getElementById("selectUserImageButton");
-const canvasDrawOverlay = document.getElementById("canvasDrawOverlay");
+const selectUserImageButton = document.getElementById("select-user-image-button");
+const gameCanvasOverlay = document.getElementById("game-canvas-overlay");
 
 const connection = new SignalR(game);
 
@@ -32,8 +32,17 @@ function onStart(username, playerId, gameId){
         messageBoard.push(fromPlayer,msg);
     }
 
-    connection.onImagePartsReceived = (sources) => {
-        Draw.images(sources, game);
+    connection.onAllImagePartsReceived = (sources) => {
+        game.imagePartIds = sources;
+        Draw.images(sources, game, scaleCanvas = true, opacity = 0.3);
+
+        if (game.IAmOracle) {
+            game.preloadImages(game.imagePartIds);
+        }
+    }
+
+    connection.onSomeImagePartsReceived = (sources) => {
+        Draw.images(sources, game, scaleCanvas = false, opacity = 1);
     }
 
     connection.onStatusReceived = (message)=>{
@@ -42,15 +51,37 @@ function onStart(username, playerId, gameId){
     }
 
     oracleView.imageClicked = (imageId) => {
+        game.imageId = imageId;
         console.log("Clicked on image ",imageId);
         connection.notifyImageClicked(imageId);
         oracleView.hide();
     }
 
-    selectUserImage.onclick = function() {
-        oracleView.hide();
-        document.getElementById("userUploadImageForm").classList.remove("hidden");
+    selectUserImageButton.onclick = function() {
+        document.getElementById("user-upload-image").classList.remove("hidden");
         statusMessage.popup("Upload an image (choose file), then use your mouse to cut the image!", 5);
+        oracleView.hide();
+        // connection.notifyImageClicked(imageId);
+    }
+
+    gameCanvasOverlay.onclick = async function(event) {
+        const url = await game.getImagePartClicked(event);
+        if (!url) {
+            return;
+        }
+
+        const urlParts = url.split("/");
+        const imagePartId = urlParts[urlParts.length - 1];
+        connection.notifyImagePartClicked(game.imageId, [imagePartId]);
+    }
+
+    imageUploadForm.uploadUserImageButton.onclick = async function() {
+        const imageId = await imageUploadForm.setupImageUpload();
+        if (imageId) {
+            game.imageId = imageId;
+            game.IAmOracle = true;
+            connection.getAllImageParts(imageId);
+        }
     }
 }
 
@@ -64,26 +95,57 @@ function combineImageParts(imageId, partIds, ctx){
     });
 }
 
-function onBecomeOracle(){
-    // Tell everyone the oracle is selecting an image
-    connection.status("Oracle is selecting image...", ignoreCaller=true);
+async function onBecomeOracle() {
+    try {
+        // Notify everyone that the oracle is selecting an image
+        connection.status("Oracle is selecting an image...", true);
 
-    // Get some random image ids we can choose from
-    fetch("/api/image/get-choice-ids")
-    .then(r=>r.json())
-    .then(r=>{
-        let imageIds = r["value"];
-        for(let i in imageIds){
-            let imageId = imageIds[i];
-            fetch(`/api/image/${imageId}/parts`)
-            .then(r=>r.json())
-            .then(r=>{
-                combineImageParts(imageId, r["value"], oracleView.ctx[i]);
-                oracleView.canvases[i].setAttribute("imageId",imageId);
-            });
+        // Fetch random image IDs to choose from
+        const choiceResponse = await fetch("/api/image/get-choice-ids");
+        const choiceData = await choiceResponse.json();
+        const imageIds = choiceData.value;
+
+        // Process each image ID
+        for (const [index, imageId] of imageIds.entries()) {
+            const partsResponse = await fetch(`/api/image/${imageId}/parts`);
+            const partsData = await partsResponse.json();
+
+            combineImageParts(imageId, partsData.value, oracleView.ctx[index]);
+            oracleView.canvases[index].setAttribute("imageId", imageId);
         }
+
+        // Show the popup
         oracleView.popup();
-    });
+
+        game.IAmOracle = true;
+    } catch (error) {
+        console.error("Error during onBecomeOracle:", error);
+    }
+}
+
+async function fetchImagePart(url) {
+    const endpoint = url; // `/api/image/${imageId}/parts/${partId}`;
+
+    try {
+        const response = await fetch(endpoint, {
+            method: "GET",
+            headers: {
+                "Accept": "image/png"
+            }
+        });
+
+        if (!response.ok) {
+            console.error(`Error: ${response.status} - ${response.statusText}`);
+            return null; // Return null if the request fails
+        }
+
+        // return response;
+        const blob = await response.blob();
+        return URL.createObjectURL(blob); // Return the image URL
+    } catch (error) {
+        console.error("Fetch failed:", error);
+        return null; // Return null on failure
+    }
 }
 
 // Automatically send message (without clicking send) with Enter key
