@@ -1,6 +1,6 @@
 using MediatR;
 using Microsoft.EntityFrameworkCore;
-using Pictify.Features.ImageGuessingGame.Domain.Players;
+using Pictify.Features.Players.Domain;
 using Pictify.SharedKernel;
 
 namespace Pictify.Features.ImageGuessingGame.Data;

@@ -84,7 +84,7 @@ namespace Pictify.Web.Pages
         public async Task<IActionResult> OnPostJoinGame(Guid gameId){
             LoadUserData();
             Console.WriteLine("Joined game");
-            var addPlayerResult = await _mediator.Send(new AddPlayerToGame.Request(gameId,UserId));
+            var addPlayerResult = await _mediator.Send(new AddUserToGame.Request(gameId,UserId));
             if(addPlayerResult.IsFailed){
                 Errors = "Failed to join game: "+addPlayerResult.Errors.First().Message;
                 logger.LogError(Errors);

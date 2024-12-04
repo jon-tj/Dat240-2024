@@ -1,3 +1,4 @@
+using Pictify.Features.Players.Application.Events;
 using Pictify.Features.Players.Application.Services;
 using Pictify.SharedKernel;
 
@@ -26,14 +27,18 @@ public abstract class BasePlayer : BaseEntity<Guid>
     public int Score {
         get=>_score;
         set{
+            var oldScore = _score;
             _score = value;
+            AddDomainEvent(new PlayerScoreChangedEvent(Id, oldScore, value));
         }
     }
     private PlayerState _state;
     public PlayerState State {
         get=>_state;
         set{
+            var oldState = _state;
             _state = value;
+            AddDomainEvent(new PlayerStateChangedEvent(Id, oldState, value));
         }
     }
 

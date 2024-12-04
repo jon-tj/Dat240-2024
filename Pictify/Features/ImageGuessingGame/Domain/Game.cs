@@ -16,7 +16,6 @@ public class Game : BaseEntity<Guid> {
     public int CurrentRoundNumber { get; set; } = 1;
     public int NumberOfRoundsToPlay { get; set; } = 1;
     public List<Guid> PlayerIds { get; protected set; } = new ();
-    public Dictionary<Guid, int> PlayerScores { get; protected set; } = new();
     public int PlayerOracleIndex { get; protected set; } = 0;
     public int NumberOfBots { get; set; }
     public bool OracleRotate {get; set; } = false;
@@ -72,13 +71,11 @@ public class Game : BaseEntity<Guid> {
         if (!PlayerIds.Contains(playerId))
             return Result.Fail("Player not in game");
 
+        if (PlayerIds.Count == 0 && State != GameState.Ended)
+            State = GameState.Zombie;
+            
         PlayerIds.Remove(playerId);
         AddDomainEvent(new PlayerLeftGameEvent(Id, playerId));
-
-        if (PlayerIds.Count == 0 && State != GameState.Ended)
-        {
-            State = GameState.Zombie;
-        }
 
         return Result.Ok();
     }

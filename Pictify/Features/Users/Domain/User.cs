@@ -36,6 +36,7 @@ public class User : BaseEntity<Guid>
     
     public bool VerifyPassword(string password)
     {
+        Console.WriteLine("PASSWORD HASH:"+PasswordHash);
         return BCrypt.Net.BCrypt.Verify(password, PasswordHash);
     }
 }

@@ -4,7 +4,7 @@ using Pictify.Features.ImageGuessingGame.Data;
 
 namespace Pictify.Features.ImageGuessingGame.Application;
 
-public class AddPlayerToGame {
+public class AddUserToGame {
     public record Request(Guid GameId, Guid PlayerId) : IRequest<Result>;
     public class Handler(GameContext db) : IRequestHandler<Request, Result> {
         private readonly GameContext _db = db ?? throw new ArgumentNullException(nameof(db));
