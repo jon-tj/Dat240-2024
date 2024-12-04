@@ -46,6 +46,9 @@ builder.Services.AddDbContext<GameContext>(options =>
 builder.Services.AddDbContext<UserContext>(options =>
     options.UseSqlite(builder.Configuration.GetConnectionString("AppDatabase")));
 
+builder.Services.AddDbContext<PlayerContext>(options =>
+    options.UseSqlite(builder.Configuration.GetConnectionString("AppDatabase")));
+
 builder.Services.AddDbContext<ImageContext>(options =>
     options.UseSqlite(builder.Configuration.GetConnectionString("AppDatabase")));
 
@@ -55,6 +58,7 @@ builder.Services.AddDbContext<LeaderboardContext>(options =>
 builder.Services.AddMediatR(cfg =>
 {
     cfg.RegisterServicesFromAssemblyContaining<UserContext>();
+    cfg.RegisterServicesFromAssemblyContaining<PlayerContext>();
     cfg.RegisterServicesFromAssemblyContaining<ImageContext>();
 });
 
@@ -68,11 +72,13 @@ using (var scope = app.Services.CreateScope())
 {
     var services = scope.ServiceProvider;
     var userContext = services.GetRequiredService<UserContext>();
+    var playerContext = services.GetRequiredService<UserContext>();
     var imageContext = services.GetRequiredService<ImageContext>();
     var gameContext = services.GetRequiredService<GameContext>();
     var leaderboardContext = services.GetRequiredService<LeaderboardContext>();
 
     await userContext.Database.MigrateAsync();
+    await playerContext.Database.MigrateAsync();
     await imageContext.Database.MigrateAsync();
     await gameContext.Database.MigrateAsync();
     await leaderboardContext.Database.MigrateAsync();

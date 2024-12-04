@@ -25,7 +25,6 @@ public class ImageCsvProcessor(ImageContext context, IConfiguration configuratio
             .ToDictionary(parts => parts[0], parts => int.Parse(parts[1]));
     }
     
-    
     public async Task ProcessCsvAsync(string labelMappingPath, string imageMappingPath)
     {
         if (!Directory.Exists(_imageBasePath))

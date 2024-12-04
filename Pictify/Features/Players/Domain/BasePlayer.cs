@@ -42,12 +42,12 @@ public abstract class BasePlayer : BaseEntity<Guid>
         }
     }
 
-    protected BasePlayer(string name, Guid gameId, Guid? userId=null, PlayerState state=PlayerState.NotReady)
+    public BasePlayer(string name, Guid gameId, Guid? userId=null, PlayerState state=PlayerState.NotReady)
     {
         Name = name;
         GameId = gameId;
         UserId = userId;
         _state = state; // Avoid initial state event
     }
-    protected BasePlayer(){}
+    public BasePlayer(){}
 }
