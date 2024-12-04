@@ -20,10 +20,10 @@ class ImageCutter {
     }
 
     static imageUploadListener() {
+        // Display image when uploaded
         document.addEventListener("DOMContentLoaded", () => {
-            const imageUpload = document.getElementById("imageUpload");
+            const imageUpload = document.getElementById("image-upload");
             imageUpload.addEventListener("change", (event) => {
-                console.log("ok");
                 const file = event.target.files[0];
                 Draw.image(ctxBG, file, canvasBG, canvas);
             });
@@ -31,6 +31,7 @@ class ImageCutter {
     }
 
     static getMousePos(event) {
+        // Get mouse position on canvas
         let canvasWidthRatio = canvas.width / canvasOriginalWidth;
         let canvasHeightRatio = canvas.height / canvasOriginalHeight;
         var rect = canvas.getBoundingClientRect();
@@ -44,6 +45,7 @@ class ImageCutter {
     }
 
     static getPointsBetween(p1, p2) {
+        // Canvas mouse movement isnt ran enough to remember all pixels moved over, so we have to find those between.
         let x1 = p1.x, y1 = p1.y;
         let x2 = p2.x, y2 = p2.y;
         let points = [];

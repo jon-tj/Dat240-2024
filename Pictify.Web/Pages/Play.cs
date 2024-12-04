@@ -49,7 +49,7 @@ public class SinglePlayerModel : PageModel {
         userId = User.FindFirst(ClaimTypes.NameIdentifier)?.Value!;
     }
 
-    public async Task<IActionResult> OnPostUploadImage(IFormFile imageUpload, string guessword, string shapesJson)
+    /*public async Task<IActionResult> OnPostUploadImage(IFormFile imageUpload, string guessword, string shapesJson)
     {
         shapesJson = string.IsNullOrEmpty(shapesJson) ? "[]" : shapesJson;
         var result = await _mediator.Send(new ImageUpload.Request(imageUpload, guessword, shapesJson));
@@ -62,6 +62,24 @@ public class SinglePlayerModel : PageModel {
         // If registration fails, add the error message to ModelState
         ModelState.AddModelError(string.Empty, result.Errors.First().Message);
         return Page();
-    }
+    }*/
 
+    /*
+    public async Task<IActionResult> OnPostUploadImage(IFormFile imageUpload, string guessword, string shapesJson) {
+
+        shapesJson = string.IsNullOrEmpty(shapesJson) ? "[]" : shapesJson;
+        var result = await _mediator.Send(new ImageUpload.Request(imageUpload, guessword, shapesJson));
+
+        if (result.IsSuccess)
+        {
+            // Return success response in JSON format
+            return new JsonResult(new { success = true });
+        }
+        
+
+        // If registration fails, return the error message in JSON format
+        return new JsonResult(new { success = false, message = result.Errors.First().Message });
+    }
+    */
+    
 }

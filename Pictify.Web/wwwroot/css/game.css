@@ -58,17 +58,17 @@ canvas {
     grid-row-start: 1;
 }
 
-#uploadUserImage {
+#upload-user-image {
     display: flex;
     flex-direction: row;
 }
-#uploadUserImage input {
+#upload-user-image input {
     width: 300px;
     height: 50px;
     margin-left: 3px;
     margin-right: 3px;
 }
-#uploadUserImage #imageUpload {
+#upload-user-image #image-upload {
     width: 140px;
 }
 

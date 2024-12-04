@@ -4,10 +4,10 @@ const game = new Game("game-canvas", "game-canvas-overlay");
 const oracleView = new OracleView("oracle-view-container");
 // const oracleImageUploader = new ImageUploader("oracle-file-upload-form");
 const statusMessage = new StatusMessage("game-status-message-container");
+const imageUploadForm = new ImageUpload();
 
-
-const selectUserImageButton = document.getElementById("selectUserImageButton");
-const canvasDrawOverlay = document.getElementById("canvasDrawOverlay");
+const selectUserImageButton = document.getElementById("select-user-image-button");
+const gameCanvasOverlay = document.getElementById("game-canvas-overlay");
 
 game.id = window.location.href+"?";
 game.id = game.id.substring(game.id.indexOf("play")+5,game.id.indexOf("?")).replace("?","");
@@ -34,9 +34,17 @@ function onStart(name, id){
         messageBoard.push(fromPlayer,msg);
     }
 
-    connection.onImagePartsReceived = (sources) => {
+    connection.onAllImagePartsReceived = (sources) => {
         game.imagePartIds = sources;
-        Draw.images(sources, game);
+        Draw.images(sources, game, scaleCanvas = true, opacity = 0.3);
+
+        if (game.IAmOracle) {
+            game.preloadImages(game.imagePartIds);
+        }
+    }
+
+    connection.onSomeImagePartsReceived = (sources) => {
+        Draw.images(sources, game, scaleCanvas = false, opacity = 1);
     }
 
     connection.onStatusReceived = (message)=>{
@@ -51,11 +59,31 @@ function onStart(name, id){
         oracleView.hide();
     }
 
-    selectUserImage.onclick = function() {
-        oracleView.hide();
-        document.getElementById("userUploadImageForm").classList.remove("hidden");
+    selectUserImageButton.onclick = function() {
+        document.getElementById("user-upload-image").classList.remove("hidden");
         statusMessage.popup("Upload an image (choose file), then use your mouse to cut the image!", 5);
+        oracleView.hide();
         // connection.notifyImageClicked(imageId);
+    }
+
+    gameCanvasOverlay.onclick = async function(event) {
+        const url = await game.getImagePartClicked(event);
+        if (!url) {
+            return;
+        }
+
+        const urlParts = url.split("/");
+        const imagePartId = urlParts[urlParts.length - 1];
+        connection.notifyImagePartClicked(game.imageId, [imagePartId]);
+    }
+
+    imageUploadForm.uploadUserImageButton.onclick = async function() {
+        const imageId = await imageUploadForm.setupImageUpload();
+        if (imageId) {
+            game.imageId = imageId;
+            game.IAmOracle = true;
+            connection.getAllImageParts(imageId);
+        }
     }
 }
 
@@ -90,19 +118,21 @@ async function onBecomeOracle() {
 
         // Show the popup
         oracleView.popup();
+
+        game.IAmOracle = true;
     } catch (error) {
         console.error("Error during onBecomeOracle:", error);
     }
 }
 
-async function fetchImagePart(imageId, partId) {
-    const endpoint = `/api/image/${imageId}/parts/${partId}`;
+async function fetchImagePart(url) {
+    const endpoint = url; // `/api/image/${imageId}/parts/${partId}`;
 
     try {
         const response = await fetch(endpoint, {
             method: "GET",
             headers: {
-                "Accept": "image/png" // Specify the expected response format
+                "Accept": "image/png"
             }
         });
 
