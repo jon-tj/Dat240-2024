@@ -16,6 +16,7 @@ public class Game : BaseEntity<Guid> {
     public int CurrentRoundNumber { get; set; } = 1;
     public int NumberOfRoundsToPlay { get; set; } = 1;
     public List<Guid> PlayerIds { get; protected set; } = new ();
+    public Dictionary<Guid, int> PlayerScores { get; protected set; } = new();
     public int PlayerOracleIndex { get; protected set; } = 0;
     public int NumberOfBots { get; set; }
     public bool OracleRotate {get; set; } = false;

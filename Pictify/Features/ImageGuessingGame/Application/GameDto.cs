@@ -1,6 +1,6 @@
-using static Pictify.Features.ImageGuessingGame.Domain.Game;
+using Pictify.Features.ImageGuessingGame.Domain;
 
-namespace Pictify.Features.ImageGuessingGame.Domain;
+namespace Pictify.Features.ImageGuessingGame.Application;
 
 public class GameDto {
     
@@ -13,7 +13,7 @@ public class GameDto {
     public Guid OracleId { get; init; } = Guid.Empty;
     public string Name {get; init;} = "";
     public int MaxPlayerCount { get; init; }
-    public GameState State { get; set; }
+    public Game.GameState State { get; set; }
     public Guid? CurrentImageId;
     public bool HasVacantSpot(){
         // PlayerIds only contains the Ids of real players.

@@ -3,8 +3,6 @@ using MediatR;
 using Microsoft.EntityFrameworkCore;
 using Pictify.Features.ImageGuessingGame.Data;
 using Pictify.Features.ImageGuessingGame.Domain;
-using Pictify.Features.Users.Data;
-using Pictify.Features.Users.Domain;
 
 namespace Pictify.Features.ImageGuessingGame.Application;
 

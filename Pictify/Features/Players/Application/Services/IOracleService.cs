@@ -1,6 +1,6 @@
 using FluentResults;
 
-namespace Pictify.Features.ImageGuessingGame.Application.Services;
+namespace Pictify.Features.Players.Application.Services;
 
 public interface IOracleService{
     
