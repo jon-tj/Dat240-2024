@@ -24,6 +24,15 @@
                      @if (User.Identity?.IsAuthenticated == true)
                     {
                         <li class="nav-item">
+                            <a class="nav-link text-dark" asp-area="" asp-page="/GameHistory">Home</a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link text-dark" asp-area="" asp-page="/leaderboard">Leaderboard</a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link text-dark" asp-area="" asp-page="/GameHistory">Game History</a>
+                        </li>
+                        <li class="nav-item">
                             <a class="nav-link text-dark" asp-area="" asp-page="/logout">Logout</a>
                         </li>
                     }
