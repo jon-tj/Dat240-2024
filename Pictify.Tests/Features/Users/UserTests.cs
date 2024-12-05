@@ -31,7 +31,6 @@ public class UserTests
             _passwordValidatorMock.Object 
         };
         
-        // Mock the username validator to always return always return a successful result
         _usernameValidatorMock
             .Setup(v => v.Validate(It.IsAny<UnvalidatedUsername>()))
             .Returns(Result.Ok());
@@ -41,7 +40,6 @@ public class UserTests
             _usernameValidatorMock.Object
         };
         
-        // Mock the email validator to always return always return a successful result
         _emailValidatorMock
             .Setup(v => v.Validate(It.IsAny<UnvalidatedEmail>()))
             .Returns(Result.Ok());
@@ -72,7 +70,8 @@ public class UserTests
         var usernameResult = Username.Create(username, _usernameValidators);
         var passwordResult = RawPassword.Create(password, _passwordValidators);
         var emailResult = Email.Create(email, _emailValidators);
-        return User.Create(usernameResult.Value, passwordResult.Value, emailResult.Value);
+        var hash = HashedPassword.Create(passwordResult.Value);
+        return new User(usernameResult.Value, emailResult.Value, hash);
     }
 
     [Fact]
@@ -90,7 +89,7 @@ public class UserTests
         var savedUser = await context.Users.FindAsync(user.Id);
         Assert.NotNull(savedUser);
         Assert.Equal(user.Username, savedUser.Username);
-        Assert.Equal(user.PasswordHash, savedUser.PasswordHash);
+        Assert.Equal(user.HashedPassword, savedUser.HashedPassword);
         Assert.Equal(user.Email, savedUser.Email);
     }
 
@@ -132,15 +131,14 @@ public class UserTests
     public void User_WhenCreated_ShouldHaveCorrectInitialState()
     {
         // Arrange & Act
-        var username = "testuser";
-        var email = "test@example.com";
-        var password = "password123";
-        var user = CreateUser(username, email, password);
+        var username = Username.CreateUnsafe("testuser");
+        var email = Email.CreateUnsafe("test@test.com");
+        var password = RawPassword.Create("password123", _passwordValidators).Value;
+        var user = new User(username, email, HashedPassword.Create(password));
 
         // Assert
         Assert.Equal(username, user.Username);
         Assert.Equal(email, user.Email);
-        Assert.NotEmpty(user.PasswordHash);
         Assert.Equal(Guid.Empty, user.ActiveGameId);
         Assert.NotEqual(default, user.Id);
         Assert.Single(user.DomainEvents);
@@ -151,17 +149,16 @@ public class UserTests
     public void User_WhenCreated_ShouldHashPassword()
     {
         // Arrange
-        var usernameResult = Username.Create("testuser", _usernameValidators);
-        var emailResult = Email.Create("test@example.com", _emailValidators);
-        var passwordResult = RawPassword.Create("password123", _passwordValidators);
-        var wrongPasswordResult = RawPassword.Create("wrongpassword", _passwordValidators);
+        var password = RawPassword.Create("password123", _passwordValidators).Value;
+        var wrongPassword = RawPassword.Create("wrongpassword", _passwordValidators).Value;
+        var hashedPassword = HashedPassword.Create(password);
+
+        // Act
+        var user = new User(Username.CreateUnsafe("testuser"), Email.CreateUnsafe("test@example.com"), hashedPassword);
         
-        Assert.True(Result.Merge(usernameResult, emailResult, passwordResult, wrongPasswordResult).IsSuccess);
-
-        var user = User.Create(usernameResult.Value, passwordResult.Value, emailResult.Value);
-
-        // Act & Assert
-        Assert.True(user.VerifyPassword(passwordResult.Value));
-        Assert.False(user.VerifyPassword(wrongPasswordResult.Value));
+        // Assert
+        Assert.Equal(hashedPassword, user.HashedPassword);
+        Assert.False(user.HashedPassword.Verify(wrongPassword));
+        Assert.True(user.HashedPassword.Verify(password));
     }
 }

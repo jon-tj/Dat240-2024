@@ -18,7 +18,23 @@ public class UserContext : DbContext
 
     public DbSet<User> Users { get; set; }
     
-
+    protected override void OnModelCreating(ModelBuilder modelBuilder)
+    {
+        base.OnModelCreating(modelBuilder);
+        modelBuilder.Entity<User>().Property(u => u.Username).HasConversion(
+            v => v.Value,
+            v => Username.CreateUnsafe(v)
+        );
+        modelBuilder.Entity<User>().Property(u => u.Email).HasConversion(
+            v => v.Value,
+            v => Email.CreateUnsafe(v)
+        );
+        modelBuilder.Entity<User>().Property(u => u.HashedPassword).HasConversion(
+            v => v.Value,
+            v => HashedPassword.CreateUnsafe(v)
+        );
+    }
+    
     public override async Task<int> SaveChangesAsync(CancellationToken cancellationToken = default)
     {
         var domainEntities = ChangeTracker

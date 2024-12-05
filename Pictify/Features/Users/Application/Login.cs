@@ -42,7 +42,6 @@ public class Login
             _logger = logger ?? throw new ArgumentNullException(nameof(logger));
         }
         
-        
         public async Task<Result<string>> Handle(Request request, CancellationToken cancellationToken)
         {
             var usernameResult = Username.Create(request.Username, _usernameValidators);
@@ -53,12 +52,10 @@ public class Login
             
             try
             {
-                // We always
                 var sw = Stopwatch.StartNew();
                 var username = usernameResult.Value;
-                var usernameStr = username.Value;
                 var user = await _db.Users
-                    .Where(o => o.Username == usernameStr)
+                    .Where(o => o.Username == username)
                     .SingleOrDefaultAsync(cancellationToken);
                 
                 var elapsed = sw.ElapsedMilliseconds;
@@ -79,15 +76,17 @@ public class Login
                     // We do this to prevent timing attacks.
                     // BCrypt Verify should be constant time. So if the user is not found we stil do the verification
                     // To prvent the attacker from knowing if the user exists or not
+                    // It is mentioned in the BCrypt.Net documentation on their github page
                     _logger.LogInformation("User was not found simulating password verification");
                     BCrypt.Net.BCrypt.Verify("a", "b");
                     return await DelayAndReturnLoginFailure(cancellationToken);
-                } 
-                
-                if (!user.VerifyPassword(passwordResult.Value))
-                    return await DelayAndReturnLoginFailure(cancellationToken);
-                
-                return Result.Ok(GenerateJwtToken(user));
+                }
+
+                return user.HashedPassword.Verify(passwordResult.Value) switch
+                {
+                    true => Result.Ok(GenerateJwtToken(user)),
+                    false => await DelayAndReturnLoginFailure(cancellationToken)
+                };
             }
             catch (Exception e)
             {
@@ -97,7 +96,6 @@ public class Login
             }
         }
         
-        
         private async Task<Result<string>> DelayAndReturnLoginFailure(CancellationToken cancellationToken)
         {
             _logger.LogInformation("Login failed. Delaying response");
@@ -105,12 +103,11 @@ public class Login
             return Result.Fail(InvalidLoginMessage);
         }
         
-        
         private string GenerateJwtToken(User user)
         {
             var claims = new List<Claim>
             {
-                new(ClaimTypes.Name, user.Username.ToString()),
+                new(ClaimTypes.Name, user.Username.Value),
                 new(ClaimTypes.NameIdentifier, user.Id.ToString())
             };
 
@@ -125,7 +122,5 @@ public class Login
 
             return new JwtSecurityTokenHandler().WriteToken(token);
         }
-        
     }
-
 }

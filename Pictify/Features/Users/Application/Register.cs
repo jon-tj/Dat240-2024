@@ -1,5 +1,6 @@
 using FluentResults;
 using MediatR;
+using Microsoft.Extensions.Logging;
 using Pictify.Features.Users.Data;
 using Pictify.Features.Users.Domain;
 using Pictify.SharedKernel;
@@ -13,6 +14,7 @@ public class Register
     public class Handler : IRequestHandler<Request, Result>
     {
         private readonly UserContext _db;
+        private readonly ILogger<Register> _logger;
         private readonly IEnumerable<IValidator<UnvalidatedUsername>> _usernameValidators;
         private readonly IEnumerable<IValidator<UnvalidatedPassword>> _passwordValidators;
         private readonly IEnumerable<IValidator<UnvalidatedEmail>> _emailValidators;
@@ -21,12 +23,14 @@ public class Register
             UserContext db, 
             IEnumerable<IValidator<UnvalidatedUsername>> usernameValidators, 
             IEnumerable<IValidator<UnvalidatedPassword>> passwordValidators,
-            IEnumerable<IValidator<UnvalidatedEmail>> emailValidators)
+            IEnumerable<IValidator<UnvalidatedEmail>> emailValidators,
+            ILogger<Register> logger)
         {
             _db = db ?? throw new ArgumentNullException(nameof(db));
             _usernameValidators = usernameValidators ?? throw new ArgumentNullException(nameof(usernameValidators));
             _passwordValidators = passwordValidators ?? throw new ArgumentNullException(nameof(passwordValidators));
             _emailValidators = emailValidators ?? throw new ArgumentNullException(nameof(emailValidators));
+            _logger = logger ?? throw new ArgumentNullException(nameof(logger));
         }
         
         
@@ -39,8 +43,19 @@ public class Register
             var result = Result.Merge(usernameResult, passwordResult, emailResult);
             if (result.IsFailed) return result;
             
-            var user = User.Create(usernameResult.Value, passwordResult.Value, emailResult.Value);
-        
+            HashedPassword hashedPassword;
+            try
+            {
+                hashedPassword = HashedPassword.Create(passwordResult.Value);
+            }
+            catch
+            {
+                _logger.LogCritical("Could not hash password");
+                return Result.Fail("Could not register user at this time, please try again later.");
+            }
+            
+            var user = new User(usernameResult.Value, emailResult.Value, hashedPassword);
+            
             _db.Users.Add(user);
             await _db.SaveChangesAsync(cancellationToken);
         
