@@ -105,7 +105,11 @@ class SignalR{
         this.connection.on("GuessCorrect", (playerObj)=>{
             console.log(`${playerObj.name} guessed correct!`);
             if(this.onGuessedCorrect) this.onGuessedCorrect(playerObj);
-        })
+        });
+        this.connection.on("PlayerStateChanged",(playerId, newState)=>{
+            console.log(playerId,newState);
+            if(this.onPlayerStateChanged) this.onPlayerStateChanged(playerId, newState);
+        });
     }
 
     say(message){
@@ -134,9 +138,9 @@ class SignalR{
     startNextRound(){
         this.connection.invoke("StartNextRound", this.game.id);
     }
-    notifyChangePlayerState(playerId, state) {
-        return this.connection.invoke("ChangePlayerState", playerId, state)
-            .catch(err => console.error(`Error notifying state change for player ${playerId}:`, err));
+    notifyChangePlayerState(state) {
+        return this.connection.invoke("RequestChangePlayerState", state)
+            .catch(err => console.error(`Error notifying state change for player:`, err));
     }
     notifyPlayerLeave(gameId, playerId){
         return this.connection.invoke("PlayerLeave", gameId, playerId)

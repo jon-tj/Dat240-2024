@@ -57,30 +57,37 @@ public class ChatHub(IMediator mediator, ILogger<ChatHub> logger) : Hub
         }
     }
 
-    public async Task ChangePlayerState(string playerId, string state)
+    public async Task RequestChangePlayerState(int state)
     {
-        try
+        Console.WriteLine($"{state}----------");
+        var pl = await mediator.Send(new GetPlayerByUserId.Request(UserId));
+        if(pl.IsFailed)
+            return;
+
+        Guid playerId = pl.Value.Id;
+        
+        var result = await mediator.Send(new ChangePlayerState.Request(playerId, (PlayerState)state));
+
+        if (result.IsFailed)
         {
-            if (!Guid.TryParse(playerId, out var playerGuid))
-            {
-                logger.LogWarning($"Invalid playerId: {playerId}");
-                return;
-            }
-
-            var result = await mediator.Send(new PlayerStateChanged.Request(playerGuid, state));
-
-            if (result.IsFailed)
-            {
-                logger.LogWarning($"Failed to update player state: {result.Errors[0].Message}");
-                return;
-            }
-
-            await Clients.All.SendAsync("ReceivePlayerStateChanged", playerId, state);
+            logger.LogWarning($"Failed to update player state: {result.Errors[0].Message}");
+            return;
         }
-        catch (Exception ex)
-        {
-            logger.LogWarning($"Error in ChangePlayerState: {ex.Message}");
-            await Clients.Caller.SendAsync("Error", "An unexpected error occurred.");
+
+        await Clients.All.SendAsync("PlayerStateChanged", playerId, state);
+
+        var pls = await mediator.Send(new GetPlayersByGameId.Request(pl.Value.GameId));
+        if(pls.IsFailed)
+            return;
+            
+        var game = await mediator.Send(new GetGameById.Request(pl.Value.GameId));
+        if(game.IsFailed)
+            return;
+
+        if(pls.Value.All(p=>p.State == PlayerState.Ready)){
+            // Select player to be oracle
+            await Clients.All.SendAsync("PlayerStateChanged", game.Value.OracleId, PlayerState.Oracle);
+
         }
     }
 

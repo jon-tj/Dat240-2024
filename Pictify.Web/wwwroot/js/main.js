@@ -42,6 +42,14 @@ function onStart(playerId, gameId){
         game.GetPlayer(playerObj.id).score++;
     }
 
+    connection.onPlayerStateChanged = (playerId, newState) =>{
+        game.GetPlayer(playerId).state = GetPlayerState(newState);
+        playerTable.render();
+        if(game.GetClient().id == playerId && newState == PlayerStates.Oracle){
+            onBecomeOracle();
+        }
+    }
+
     oracleView.imageClicked = (imageDto) => {
         game.oracleImage = imageDto;
         oracleTrueLabelSpan.innerText = imageDto.label;
@@ -97,9 +105,9 @@ async function onPlayerReady1() {
 
     
     playerTable.render();
-    connection.notifyChangePlayerState(game.GetClient().id, game.GetClient().state)
+    connection.notifysetPlayerState(game.clientId, game.GetClient().state)
         .then(() => {
-            console.log(`Server notified of readiness for player: ${game.GetClient().id}`);
+            console.log(`Server notified of readiness for player: ${game.clientId}`);
             statusMessage.popup(`${game.GetClient().name} is now ${game.GetClient().state}!`);
         })
         .catch((error) => {
@@ -107,30 +115,16 @@ async function onPlayerReady1() {
         });
 }
 
-async function onChangePlayerState(playerId, stateInt) {
-    // const clientPlayer = game.GetClient();
-    
-    playerId = clientPlayer.id;
-    
-    const newState = GetPlayerState(stateInt);
-    
-    game.GetClient().state = newState;
-
-    playerTable.render();
-    
-    connection.notifyChangePlayerState(playerId, newState)
+function setPlayerState(state) {
+    //game.GetClient().state = state;
+    connection.setPlayerState(state)
         .then(() => {
-            console.log(`Server notified of state change for player: ${playerId}`);
+            console.log(`Server notified of state change for player: ${game.clientId}`);
             statusMessage.popup(`${game.GetClient().name} is now ${game.GetClient().state}!`);
         })
         .catch((error) => {
             console.error("Failed to notify server of state change:", error);
         });
-}
-
-async function onPlayerStateReady() {
-    const clientPlayer = game.GetClient();
-    await onChangePlayerState(game.GetClient().id, 1);
 }
 
 
@@ -196,4 +190,8 @@ async function leaveGame(gameId){
         .then(() => {
             window.location.href = "/";
         });
+}
+
+function ReadyPlayer(){
+    connection.notifyChangePlayerState(PlayerStates.Ready);
 }
