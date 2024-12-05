@@ -4,7 +4,6 @@ using Pictify.Features.Images.Application;
 using Microsoft.AspNetCore.Authorization;
 using System.Security.Claims;
 using Pictify.Features.ImageGuessingGame.Application;
-using Pictify.Features.Users.Application;
 using Pictify.Features.Players.Application;
 using Pictify.Features.Images.Application.Services;
 using Microsoft.Extensions.Logging;

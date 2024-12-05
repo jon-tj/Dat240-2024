@@ -1,10 +1,9 @@
 using FluentResults;
 using MediatR;
 using Microsoft.EntityFrameworkCore;
-using Pictify.Features.Players.Application;
 using Pictify.Features.Players.Data;
 
-namespace Pictify.Features.ImageGuessingGame.Application;
+namespace Pictify.Features.Players.Application;
 
 public class GetPlayerByUserId {
     public record Request(Guid userId) : IRequest<Result<PlayerDto>>;
