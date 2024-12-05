@@ -9,7 +9,8 @@ class Game{
         this.players = [];
 
         this.id = "";
-        this.imageId = "";
+        this.oracleImage = null;
+        
         this.imagePartIds = [];
         this.IAmOracle = false;
 

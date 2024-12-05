@@ -1,7 +1,7 @@
 const messageBoard = new MessageBoard("messages-container");
 const game = new Game("game-canvas", "game-canvas-overlay");
 const playerTable = new PlayerTable("players-container");
-playerTable.players = game.players;
+playerTable.players = game.players; // Sync table view with game players list
 const oracleView = new OracleView("oracle-view-container");
 const statusMessage = new StatusMessage("game-status-message-container");
 const imageUploadForm = new ImageUpload();
@@ -9,23 +9,14 @@ const imageUploadForm = new ImageUpload();
 const selectUserImageButton = document.getElementById("select-user-image-button");
 const gameCanvasOverlay = document.getElementById("game-canvas-overlay");
 
+const oracleTrueLabelSpan = document.getElementById("oracle-true-image-label");
+
 const connection = new SignalR(game);
 
 function onStart(playerId, gameId){
     game.id = gameId;
     game.clientId = playerId;
-
-    connection.onPlayerListReceived = (players)=>{
-        playerTable.render();
-    }
-    connection.onPlayerJoined = (p)=>{
-        playerTable.render();
-    }
-    connection.join(game.id);
-
-    connection.onPlayerLeft = (p)=>{
-        playerTable.render();
-    }
+    connection.join();
 
     connection.onMessageReceived = (fromPlayer, msg)=>{
         messageBoard.push(fromPlayer,msg);
@@ -51,13 +42,12 @@ function onStart(playerId, gameId){
 
     connection.onGuessedCorrect = (playerObj) => {
         game.GetPlayer(playerObj.id).score++;
-        playerTable.render();
     }
 
-    oracleView.imageClicked = (imageId) => {
-        game.imageId = imageId;
-        console.log("Clicked on image ",imageId);
-        connection.notifyImageClicked(imageId);
+    oracleView.imageClicked = (imageDto) => {
+        game.oracleImage = imageDto;
+        oracleTrueLabelSpan.innerText = imageDto.label;
+        connection.notifyImageClicked(imageDto.id);
         oracleView.hide();
         connection.startNextRound();
     }
@@ -107,17 +97,24 @@ async function onBecomeOracle() {
         connection.status("Oracle is selecting an image...", true);
 
         // Fetch random image IDs to choose from
-        const choiceResponse = await fetch("/api/image/get-choice-ids");
-        const choiceData = await choiceResponse.json();
-        const imageIds = choiceData.value;
+        const optionsResponse = await fetch("/api/image/get-image-options");
+        const data = await optionsResponse.json();
+        if(data.isFailed){
+            console.error("Failed to get oracle image options!", data.reasons);
+            return;
+        }
+        const imageDtos = data.value;
+        oracleView.currentImageOptions = imageDtos;
+        console.log(imageDtos);
 
         // Process each image ID
-        for (const [index, imageId] of imageIds.entries()) {
-            const partsResponse = await fetch(`/api/image/${imageId}/parts`);
+        for (const [index, imageDto] of imageDtos.entries()) {
+            const partsResponse = await fetch(`/api/image/${imageDto.id}/parts`);
             const partsData = await partsResponse.json();
 
-            combineImageParts(imageId, partsData.value, oracleView.ctx[index]);
-            oracleView.canvases[index].setAttribute("imageId", imageId);
+            combineImageParts(imageDto.id, partsData.value, oracleView.ctx[index]);
+            oracleView.canvases[index].setAttribute("imageId", imageDto.id);
+            oracleView.canvases[index].setAttribute("imageLabel", imageDto.label);
         }
 
         // Show the popup
