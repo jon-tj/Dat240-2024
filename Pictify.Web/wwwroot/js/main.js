@@ -91,23 +91,6 @@ function combineImageParts(imageId, partIds, ctx){
     });
 }
 
-async function onPlayerReady1() {
-    clientPlayer = game.GetClient()
-    
-    clientPlayer.state = GetPlayerState(PlayerStates.Ready);
-
-    
-    playerTable.render();
-    connection.notifyChangePlayerState(clientPlayer.id, clientPlayer.state)
-        .then(() => {
-            console.log(`Server notified of readiness for player: ${clientPlayer.id}`);
-            statusMessage.popup(`${clientPlayer.name} is now ${clientPlayer.state}!`);
-        })
-        .catch((error) => {
-            console.error("Failed to notify server of readiness:", error);
-        });
-}
-
 async function onChangePlayerState(playerId, stateInt) {
     const clientPlayer = game.GetClient();
     
@@ -213,6 +196,12 @@ function sendMessage() {
     })
 }
 
-function leaveGame(){
-    connection.leave().then(()=>{ window.location = "/"; });
+async function leaveGame(gameId){
+    game.id = gameId;
+    const clientPlayer = game.GetClient();
+    const clientPlayerId = clientPlayer.id;
+    connection.notifyPlayerLeave(gameId, clientPlayerId)
+        .then(() => {
+            window.location.href = "/";
+        });
 }

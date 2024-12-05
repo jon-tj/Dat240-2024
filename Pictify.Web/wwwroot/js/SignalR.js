@@ -12,8 +12,8 @@ class SignalR{
         this.onPlayerListReceived = null;
         this.onGuessedCorrect = null;
     }
+
     join(){
-        // Connect to SignalR hub
         this.connection = new signalR.HubConnectionBuilder()
         .withUrl("/chat")
         .build();
@@ -67,7 +67,7 @@ class SignalR{
             this.game.AddPlayer(pl);
             if(this.onPlayerJoined) this.onPlayerJoined(pl);
         });
-        this.connection.on("PlayerLeave", (playerId) => {
+        this.connection.on("PlayerLeave", (username, userGuid, gameId) => {
             let playerDto = null;
             for(var player of this.game.players){
                 if(player.id == playerId){
@@ -77,7 +77,7 @@ class SignalR{
                 }
             }
             if(playerDto==null){
-                console.log(`Player has already left. (id: ${playerId})`);
+                console.log(`Player has already left. (id: ${gameId})`);
                 return;
             }
             if(this.onPlayerLeft) this.onPlayerLeft(playerDto);
@@ -139,5 +139,9 @@ class SignalR{
     notifyChangePlayerState(playerId, state) {
         return this.connection.invoke("ChangePlayerState", playerId, state)
             .catch(err => console.error(`Error notifying state change for player ${playerId}:`, err));
+    }
+    notifyPlayerLeave(gameId, playerId){
+        return this.connection.invoke("PlayerLeave", gameId, playerId)
+            .catch(err => console.error(`Error notifying player leave for player ${playerId}:`, err));
     }
 }

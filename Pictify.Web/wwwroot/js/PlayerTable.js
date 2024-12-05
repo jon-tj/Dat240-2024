@@ -15,6 +15,11 @@ class PlayerTable {
     clear() {
         this.container.innerHTML="";
     }
+    
+    playerLeave(player) {
+        this.players.splice(this.players.indexOf(player), 1);
+        this.render();
+    }
 
     render() {
         this.clear();
