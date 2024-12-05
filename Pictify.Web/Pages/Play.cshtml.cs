@@ -44,7 +44,7 @@ public class SinglePlayerModel : PageModel {
         }
 
         // Double check that the player is in the correct game
-        if(GameId != getPlayerResult.Value.GameId){
+        if(getPlayerResult.Value == null || GameId != getPlayerResult.Value.GameId){
             _logger.LogInformation($"User {UserName} was not part of game! Redirected to index to join game properly.");
             return RedirectToPage("/index");
         }
