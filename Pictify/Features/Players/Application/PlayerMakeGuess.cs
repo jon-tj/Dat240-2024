@@ -28,7 +28,7 @@ public class PlayerMakeGuess {
 
             await _db.SaveChangesAsync();
 
-            return Result.Ok(pl.Score);
+            return Result.Ok(pl.GuessesLeft);
         }
     }
 }

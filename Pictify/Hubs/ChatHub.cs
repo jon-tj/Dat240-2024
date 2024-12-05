@@ -8,6 +8,8 @@ using Pictify.Features.Players.Application;
 using Pictify.Features.Images.Application.Services;
 using Microsoft.Extensions.Logging;
 using Pictify.Features.Players.Domain;
+using Pictify.Features.Players.Application.Services;
+using FluentResults;
 
 namespace Pictify.Hubs;
 
@@ -82,10 +84,22 @@ public class ChatHub(IMediator mediator, ILogger<ChatHub> logger) : Hub
         if(game.IsFailed)
             return;
 
-        if(pls.Value.All(p=>p.State == PlayerState.Ready)){
-            // Select player to be oracle
-            await Clients.All.SendAsync("PlayerStateChanged", game.Value.OracleId, PlayerState.Oracle);
+        // TODO: oracle election mode should not be hard coded as MustBeBot.
+        var oracle = await mediator.Send(new ElectNewOracle.Request(game.Value.Id, OracleElectionMode.MustBeBot));
+        if(oracle.IsFailed)
+            return;
 
+        if(pls.Value.All(p=>p.State == PlayerState.Ready)){
+            await Clients.All.SendAsync("PlayerStateChanged", oracle.Value, PlayerState.Oracle);
+        }
+        Console.WriteLine("NEW ORACLE"+oracle.Value);
+        if(oracle.Value == Guid.Empty){
+            // If the new oracle is a bot, just fast forward the process. Automatically select an image
+            var oracleService = new BotOracleService(mediator);
+            var imageId = await oracleService.SelectGameImage();
+            var setRes = await mediator.Send(new SelectGameImage.Request(game.Value.Id,imageId));
+            await ImagePartClicked(imageId.ToString(), [(await oracleService.SelectImagePart(imageId)).ToString()]);
+            await SendStatusMessage(false, "Oracle revealed an image part! Guess away!");
         }
     }
 
@@ -104,13 +118,29 @@ public class ChatHub(IMediator mediator, ILogger<ChatHub> logger) : Hub
                 // Cannot guess the label if the image has not been chosen
                 if(game.Value.CurrentImageId != Guid.Empty){
                     var img = await mediator.Send(new GetImageById.Request(game.Value.CurrentImageId));
+                    int guessesLeft = 0;
                     if(img.IsFailed){
                         Console.WriteLine($"Could not find image {game.Value.CurrentImageId}");
                     }else{
                         bool guessWasCorrect = img.Value.Label == message;
-                        await mediator.Send(new PlayerMakeGuess.Request(pl.Value.Id, guessWasCorrect));
+                        var guessRes = await mediator.Send(new PlayerMakeGuess.Request(pl.Value.Id, guessWasCorrect));
+                        if(guessRes.IsSuccess)
+                            guessesLeft = guessRes.Value;
                         if(guessWasCorrect){
-                            await Clients.Caller.SendAsync("GuessCorrect", pl);
+                            await Clients.All.SendAsync("GuessCorrect", pl);
+                            // Reveal the image for all players
+                            await GetAllImageParts(game.Value.CurrentImageId.ToString());
+                        }
+                    }
+                    // If a bot is the current oracle, reveal a new part when message is sent
+                    if(game.Value.OracleId == Guid.Empty){
+                        var oracleService = new BotOracleService(mediator);
+                        var imageId = game.Value.CurrentImageId;
+                        await ImagePartClicked(imageId.ToString(), [(await oracleService.SelectImagePart(imageId)).ToString()]);
+                        Console.WriteLine("GUESSES "+guessesLeft);
+                        if(guessesLeft<=0){
+                            // Reveal the image for all players
+                            await GetAllImageParts(game.Value.CurrentImageId.ToString(), false);
                         }
                     }
                 }
@@ -135,7 +165,7 @@ public class ChatHub(IMediator mediator, ILogger<ChatHub> logger) : Hub
         await Clients.All.SendAsync("PlayerLeave-------", userGuid); // Not in use :))
     }
 
-    public async Task GetAllImageParts(string imageId)
+    public async Task GetAllImageParts(string imageId, bool callerOnly=true)
     {
         Console.WriteLine($"GetAllImageParts called with imageFolder: {imageId}");
         var result = await mediator.Send(new GetFragmentIds.Request(Guid.Parse(imageId)));
@@ -144,7 +174,8 @@ public class ChatHub(IMediator mediator, ILogger<ChatHub> logger) : Hub
             Console.WriteLine($"Could not find image with ID {imageId}");
             return;
         }
-        await Clients.All.SendAsync("ReceiveAllParts", imageId, result.Value);
+        var audience = callerOnly? Clients.Caller : Clients.All;
+        await audience.SendAsync("ReceiveAllParts", imageId, result.Value);
     }
 
     public async Task ImagePartClicked(string imageId, List<string> partIds)
@@ -176,7 +207,6 @@ public class ChatHub(IMediator mediator, ILogger<ChatHub> logger) : Hub
         // Notify clients with the result
         await Clients.All.SendAsync("ReceiveSomeParts", imageId, result.Value);
     }
-    
     
     public async Task ImageClicked(string imageId)
     {

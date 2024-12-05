@@ -46,7 +46,7 @@ public class CreateGame {
                     return addResult;
             }
 
-            game.ElectNewOracle(game.NumberOfBots>0? Game.OracleElectionMode.MustBeBot:Game.OracleElectionMode.AnyPlayer);
+            game.ElectNewOracle(game.NumberOfBots>0? OracleElectionMode.MustBeBot:OracleElectionMode.AnyPlayer);
 
             // Save the game
             _db.Games.Add(game);
