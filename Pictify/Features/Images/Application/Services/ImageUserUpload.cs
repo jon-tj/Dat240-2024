@@ -1,5 +1,4 @@
 using Microsoft.Extensions.Configuration;
-using Microsoft.Extensions.Hosting;
 using Pictify.Features.Images.Data;
 using SixLabors.ImageSharp;
 using SixLabors.ImageSharp.PixelFormats;
@@ -22,7 +21,15 @@ public class ImageUserUpload(ImageContext context, IConfiguration configuration)
         Directory.CreateDirectory(uploadsFolder);
 
         // Create a new image entry in the database
-        var image = new Pictify.Features.Images.Domain.Image(guessWord, "_user"+folderName.ToString());
+        var image = new Domain.Image(guessWord, "_user"+folderName.ToString());
+        if (_context == null)
+        {
+            throw new InvalidOperationException("ImageContext is not initialized.");
+        }
+        if (_context.Images == null)
+        {
+            throw new InvalidOperationException("ImageContext.Images is not initialized.");
+        }
         _context.Images.Add(image);
 
         // Save each segment to the uploads folder and create ImagePart records

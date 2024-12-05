@@ -13,8 +13,11 @@ public class AddUserToGame {
         private readonly IPlayerFactory _playerFactory = playerFactory ?? throw new ArgumentNullException(nameof(playerFactory));
         public async Task<Result> Handle(Request request, CancellationToken cancellationToken)
         {
+            if (_db.Games == null)
+                return Result.Fail("Games collection is null");
+
             var game = await _db.Games
-                .FindAsync([request.GameId], cancellationToken);
+                .FindAsync(new object[] { request.GameId }, cancellationToken);
 
             if (game is null)
                 return Result.Fail($"Could not find game {request.GameId}");

@@ -47,7 +47,7 @@ public class ImageCsvProcessor(ImageContext context, IConfiguration configuratio
         
         foreach (var image in images)
         {
-            context.Images.Add(image);
+            context?.Images?.Add(image);
             var imageParts = Directory.EnumerateFiles(Path.Combine(_imageBasePath, image.ImageFolder))
                 .Select(Path.GetFileName)
                 .ToList();
@@ -58,6 +58,9 @@ public class ImageCsvProcessor(ImageContext context, IConfiguration configuratio
             }
         }
         
-        await context.SaveChangesAsync();
+        if (context != null)
+        {
+            await context.SaveChangesAsync();
+        }
     }
 }

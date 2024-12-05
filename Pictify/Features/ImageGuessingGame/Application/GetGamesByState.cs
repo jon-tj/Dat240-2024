@@ -13,6 +13,10 @@ public class GetGamesByState {
         private readonly GameContext _db = db ?? throw new ArgumentNullException(nameof(db));
         public async Task<Result<GameDto[]>> Handle(Request request, CancellationToken cancellationToken)
         {
+            if (_db.Games == null)
+            {
+                return Result.Fail("Games collection is null");
+            }
             Game[] games = await _db.Games.Where(o => request.state.Contains(o.State)).ToArrayAsync();
             GameDto[] dtos = new GameDto[games.Length];
             for(int i=0; i<games.Length; i++)

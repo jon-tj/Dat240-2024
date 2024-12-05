@@ -15,6 +15,10 @@ public class CreateGame {
             var uniqueName = await GenerateUniqueName(request.Name, cancellationToken);
             var game = new Game(uniqueName, request.MaxPlayerCount);
 
+            if (_db.Games == null)
+            {
+                throw new InvalidOperationException("Games DbSet is null.");
+            }
             _db.Games.Add(game);
             await _db.SaveChangesAsync(cancellationToken);
             return Result.Ok(new GameDto(game));

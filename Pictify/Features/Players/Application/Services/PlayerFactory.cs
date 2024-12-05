@@ -24,6 +24,9 @@ public class PlayerFactory : IPlayerFactory
             return Result.Fail<PlayerDto>("Game ID cannot be empty");
         
         var player = new Human(user, gameId);
+        if (_dbContext.Players == null)
+            return Result.Fail<PlayerDto>("Players DbSet cannot be null");
+
         await _dbContext.Players.AddAsync(player);
         await _dbContext.SaveChangesAsync();
         return Result.Ok(new PlayerDto(player));
@@ -35,6 +38,8 @@ public class PlayerFactory : IPlayerFactory
             return Result.Fail<PlayerDto>("Game ID cannot be empty");
 
         var player = new Bot(gameId);
+        if (_dbContext.Players == null)
+            return Result.Fail<PlayerDto>("Players DbSet cannot be null");
         await _dbContext.Players.AddAsync(player);
         await _dbContext.SaveChangesAsync();
         return Result.Ok(new PlayerDto(player));

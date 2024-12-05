@@ -14,6 +14,10 @@ public class GetImagePath
         private readonly ImageContext _db = db ?? throw new ArgumentNullException(nameof(db));
         public async Task<Result<(string,string)>> Handle(Request request, CancellationToken cancellationToken)
         {
+            if (db.Images == null)
+            {
+                return Result.Fail<(string, string)>("Images collection is null");
+            }
             var result = await db.Images
                 .Where(i => i.Id == request.ImageId)
                 .Include(i => i.ImageParts)

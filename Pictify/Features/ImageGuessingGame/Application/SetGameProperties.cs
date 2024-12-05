@@ -12,6 +12,11 @@ public class SetGameProperties {
         private readonly GameContext _db = db ?? throw new ArgumentNullException(nameof(db));
         public async Task<Result> Handle(Request request, CancellationToken cancellationToken)
         {
+            if (_db.Games == null)
+            {
+                return Result.Fail("Games collection is null");
+            }
+
             Game? game = await _db.Games
                 .Where(o => o.Id == request.gameId)
                 .SingleOrDefaultAsync(cancellationToken);
