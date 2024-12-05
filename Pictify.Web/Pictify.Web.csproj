@@ -11,6 +11,7 @@
         <Content Include="..\.dockerignore">
             <Link>.dockerignore</Link>
         </Content>
+        <Content Remove="db\**" />
     </ItemGroup>
 
     <ItemGroup>
@@ -30,14 +31,22 @@
     </ItemGroup>
 
     <ItemGroup>
-        <Folder Include="db\images\" />
-    </ItemGroup>
-
-    <ItemGroup>
         <PackageReference Include="Microsoft.EntityFrameworkCore.Design" Version="8.0.10">
             <PrivateAssets>all</PrivateAssets>
             <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
         </PackageReference>
+    </ItemGroup>
+
+    <ItemGroup>
+      <Compile Remove="db\**" />
+    </ItemGroup>
+
+    <ItemGroup>
+      <EmbeddedResource Remove="db\**" />
+    </ItemGroup>
+
+    <ItemGroup>
+      <None Remove="db\**" />
     </ItemGroup>
 
 </Project>
