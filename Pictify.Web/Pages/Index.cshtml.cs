@@ -74,7 +74,7 @@ public class IndexModel(ILogger<IndexModel> logger, IMediator mediator) : PageMo
 
     public async Task<IActionResult> OnPostCreateGame(string gameName)
     {
-        var createGameResult = await _mediator.Send(new CreateGame.Request(name: gameName));
+        var createGameResult = await _mediator.Send(new CreateGame.Request(Name: gameName));
         if (createGameResult.IsFailed)
         {
             Errors = "Failed to create game: " + createGameResult.Errors.First().Message;

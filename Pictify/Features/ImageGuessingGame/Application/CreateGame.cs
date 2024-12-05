@@ -7,28 +7,38 @@ using Pictify.Features.ImageGuessingGame.Domain;
 namespace Pictify.Features.ImageGuessingGame.Application;
 
 public class CreateGame {
-    public record Request(int maxPlayerCount=8, string name="") : IRequest<Result<GameDto>>;
+    public record Request(int MaxPlayerCount=8, string Name="") : IRequest<Result<GameDto>>;
     public class Handler(GameContext db) : IRequestHandler<Request, Result<GameDto>> {
         private readonly GameContext _db = db ?? throw new ArgumentNullException(nameof(db));
         public async Task<Result<GameDto>> Handle(Request request, CancellationToken cancellationToken)
         {
-            Game game = new(request.name, request.maxPlayerCount);
-
-            Game? existingGameWithName = game;
-            for (int i = 1; i < 100; i++)
-            {
-                existingGameWithName = await _db.Games
-                    .Where(o => o.Name == game.Name)
-                    .SingleOrDefaultAsync(cancellationToken);
-                if(existingGameWithName is not null)
-                    game.Name=request.name + i;
-                else
-                    break;
-            }
+            var uniqueName = await GenerateUniqueName(request.Name, cancellationToken);
+            var game = new Game(uniqueName, request.MaxPlayerCount);
 
             _db.Games.Add(game);
             await _db.SaveChangesAsync(cancellationToken);
             return Result.Ok(new GameDto(game));
+        }
+
+        private async Task<string> GenerateUniqueName(string baseName, CancellationToken cancellationToken)
+        {
+            if (!await _db.Games.AnyAsync(g => g.Name == baseName, cancellationToken))
+            {
+                return baseName;
+            }
+
+            var existingNames = await _db.Games
+                .Where(g => g.Name.StartsWith(baseName))
+                .Select(g => g.Name)
+                .ToListAsync(cancellationToken);
+
+            var suffixes = existingNames
+                .Select(name => name[baseName.Length..])
+                .Select(suffix => int.TryParse(suffix, out var num) ? num : 0)
+                .DefaultIfEmpty(0)
+                .Max();
+
+            return $"{baseName}{suffixes + 1}";
         }
     }
 }
