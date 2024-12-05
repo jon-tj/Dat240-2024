@@ -1,0 +1,120 @@
+@page
+@using Pictify.Features.ImageGuessingGame.Domain
+@model Pictify.Web.Pages.GameHistory
+
+@{
+    ViewData["Title"] = "Game History";
+}
+
+<div class="container py-4">
+    <div class="text-center mb-5">
+        <h1 class="display-4 mb-4">📊 Recent Games at Pictify! 🎮</h1>
+        <p class="lead">
+            Check out what everyone has been playing, <span class="fw-bold">@Model.Username</span>! 
+            <em>See all the exciting matches! </em> 🌟
+        </p>
+    </div>
+
+    <div class="card shadow-sm">
+        <div class="card-header d-flex justify-content-between align-items-center">
+            <h3 class="mb-0">🎲 Recent Games Overview 🎮</h3>
+            <small class="text-muted">The latest gaming action! ⚡</small>
+        </div>
+        <div class="card-body p-0">
+            <div class="table-responsive recent-games">
+                <table class="table table-hover mb-0">
+                    <thead class="bg-light">
+                        <tr>
+                            <th class="ps-4">🎲 Game Name</th>
+                            <th>🎯 Progress</th>
+                            <th>👥 Players</th>
+                            <th>👁️Oracle Mode</th>
+                            <th>🤖 Bots</th>
+                            <th>🎮 Status</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                    @if (Model.RecentGames.Length == 0)
+                    {
+                        <tr>
+                            <td colspan="7" class="text-center py-5">
+                                <p class="mb-0 text-muted">
+                                    <i class="bi bi-hourglass fs-1 d-block mb-3"></i>
+                                    No games have been played yet! Start the first one! 🎮✨
+                                </p>
+                            </td>
+                        </tr>
+                    }
+                    else
+                    {
+                        @foreach (var game in Model.RecentGames)
+                        {
+                            <tr>
+                                <td class="ps-4">📍 @game.Name</td>
+                                <td>
+                                    <span class="badge bg-info">
+                                        🎯 Round @game.CurrentRoundNumber / @game.NumberOfRoundsToPlay
+                                    </span>
+                                </td>
+                                <td>
+                                    <span class="badge bg-primary">
+                                        👥 @game.PlayerIds.Length / @game.MaxPlayerCount
+                                    </span>
+                                </td>
+                                <td>
+                                    @if (game.OracleRotate)
+                                    {
+                                        <span class="badge bg-success">🔄 Rotating</span>
+                                    }
+                                    else
+                                    {
+                                        <span class="badge bg-warning">📍 Fixed</span>
+                                    }
+                                </td>
+                                <td>
+                                    @if (game.NumberOfBots > 0)
+                                    {
+                                        <span class="badge bg-secondary">
+                                            🤖 @game.NumberOfBots
+                                        </span>
+                                    }
+                                    else
+                                    {
+                                        <span class="badge bg-light text-dark">
+                                            👤 Humans Only
+                                        </span>
+                                    }
+                                </td>
+                                <td>
+                                    @switch (game.State)
+                                    {
+                                        case Game.GameState.Ready:
+                                            <span class="badge bg-secondary">⏳ Not Started</span>
+                                            break;
+                                        case Game.GameState.InProgress:
+                                            <span class="badge bg-info">🎮 In Progress</span>
+                                            break;
+                                        case Game.GameState.Ended:
+                                            <span class="badge bg-success">🏁 Completed</span>
+                                            break;
+                                        case Game.GameState.Zombie:
+                                            <span class="badge bg-danger">💀 Abandoned</span>
+                                            break;
+                                        default:
+                                            <span class="badge bg-danger">❌ Unknown</span>
+                                            break;
+                                    }
+                                </td>
+                            </tr>
+                        }
+                    }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="position-fixed end-0 p-3 spinning-dice" style="bottom: 80px; z-index: 5">
+    <img src="~/img/cute-dice.png" alt="Join a game!" class="img-fluid blink" style="height: 100px;">
+</div>

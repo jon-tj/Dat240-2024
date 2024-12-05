@@ -23,6 +23,9 @@ namespace Pictify.Features.ImageGuessingGame.Data.Migrations
                         .ValueGeneratedOnAdd()
                         .HasColumnType("TEXT");
 
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("TEXT");
+
                     b.Property<int>("CurrentRoundNumber")
                         .HasColumnType("INTEGER");
 

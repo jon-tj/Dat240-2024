@@ -14,13 +14,15 @@ public class Game : BaseEntity<Guid> {
         Ended,
         Zombie
     }
+    
+    public DateTimeOffset CreatedAt { get; init; }
     public int NumberOfBots { get; set; }
     public bool OracleRotate {get; set; } = false;
     public string Name { get; set; } = "";
     public int MaxPlayerCount { get; set; }
     public int NumberOfRoundsToPlay { get; set; } = 1;
     public int CurrentRoundNumber { get; set; } = 1;
-    public List<PlayerUserIdentity> Identities { get; protected set; } = new ();
+    public List<PlayerUserIdentity> Identities { get; protected set; } = [];
     public Guid OraclePlayerId { get; set; } = Guid.Empty;
     
     // The number of bots should not change the player count we're allowed to have :)
@@ -48,6 +50,7 @@ public class Game : BaseEntity<Guid> {
 
     public Game(string name, int maxPlayerCount=8, bool oracleRotate=false, int numberOfRoundsToPlay=1, int numberOfBots=0)
     {
+        CreatedAt = DateTimeOffset.Now;
         MaxPlayerCount = maxPlayerCount;
         OracleRotate = oracleRotate;
         Name = name;
