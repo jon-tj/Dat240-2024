@@ -1,0 +1,93 @@
+@page
+@model Pictify.Web.Pages.GameSetup
+
+@{
+    ViewData["Title"] = "Game Setup";
+}
+
+
+<div class="container py-5">
+    <div class="row mb-4">
+        <div class="col-12">
+            <h1 class="text-center mb-4">🎮 New Game Setup</h1>
+        </div>
+    </div>
+
+    <div class="row">
+        <div class="col-12 col-lg-8 mx-auto">
+            <div class="card shadow-sm">
+                <div class="card-header bg-light">
+                    <h3 class="card-title mb-0">Game Settings</h3>
+                </div>
+                <div class="card-body">
+                    <form method="post" asp-page-handler="StartGame">
+                        <div class="row g-4">
+                            <div class="col-12">
+                                <div class="form-floating">
+                                    <input type="text" class="form-control" id="Name" name="Name" required>
+                                    <label for="Name">Game Name</label>
+                                </div>
+                            </div>
+
+                            <div class="col-md-4">
+                                <div class="form-floating">
+                                    <input type="number" class="form-control" id="MaxPlayerCount" name="MaxPlayerCount" 
+                                           min="1" required>
+                                    <label for="MaxPlayerCount">Maximum Players</label>
+                                </div>
+                            </div>
+
+                            <div class="col-md-4">
+                                <div class="form-floating">
+                                    <input type="number" class="form-control" id="NumberOfBots" name="NumberOfBots" 
+                                           min="0" required>
+                                    <label for="NumberOfBots">Number of Bots</label>
+                                </div>
+                            </div>
+
+                            <div class="col-md-4">
+                                <div class="form-floating">
+                                    <input type="number" class="form-control" id="NumberOfRoundsToPlay" name="NumberOfRoundsToPlay" 
+                                           min="1" required>
+                                    <label for="NumberOfRoundsToPlay">Number of Rounds</label>
+                                </div>
+                            </div>
+
+                            <div class="col-12">
+                                <div class="form-check">
+                                    <input type="checkbox" class="form-check-input" id="OracleRotate" name="OracleRotate">
+                                    <label class="form-check-label" for="OracleRotate">
+                                        Rotate oracle role each round
+                                    </label>
+                                </div>
+                            </div>
+
+                            <div class="col-12">
+                                <div class="d-flex gap-2">
+                                    <button type="submit" class="btn btn-primary">
+                                        <i class="bi bi-play-fill"></i> Start Game
+                                    </button>
+                                    <a href="/games" class="btn btn-outline-secondary">
+                                        Cancel
+                                    </a>
+                                </div>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+            </div>
+
+            <div class="text-center mt-4 text-muted">
+                <small>
+                    <i class="bi bi-info-circle"></i>
+                    Game settings cannot be changed once the game has started
+                </small>
+            </div>
+        </div>
+    </div>
+</div>
+
+
+<div class="position-fixed end-0 p-3 spinning-star" style="bottom: 80px; z-index: 5">
+    <img src="~/img/cute-star.png" alt="Have a great day" class="img-fluid blink" style="height: 100px;">
+</div>

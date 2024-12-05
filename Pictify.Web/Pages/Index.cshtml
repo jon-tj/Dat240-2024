@@ -22,21 +22,18 @@
 
         @if (Model.UserActiveGame is null)
         {
-            <form method="post" asp-page-handler="CreateGame" class="mt-4">
-                <button class="btn btn-primary btn-lg">
-                    ✨ Start New Game 🎲
-                </button>
-                <input type="hidden" name="gameName" value="@Model.Username's game">
-            </form>
+            <a href="/GameSetup" class="btn btn-primary btn-lg mt-4">
+                ✨ Start New Game 🎲
+            </a>
         }
         else
         {
-            <form method="post" asp-page-handler="JoinGame" class="mt-4">
-                <button class="btn btn-primary btn-lg">
-                    🎮 Return to @Model.UserActiveGame.Name 🔄
-                </button>
-                <input type="hidden" name="gameId" value="@Model.UserActiveGame.Id">
-            </form>
+        <form method="post" asp-page-handler="JoinGame" class="mt-4">
+            <button class="btn btn-primary btn-lg">
+                🎮 Return to @Model.UserActiveGame.Name 🔄
+            </button>
+            <input type="hidden" name="gameId" value="@Model.UserActiveGame.Id">
+        </form>
         }
     </div>
 
