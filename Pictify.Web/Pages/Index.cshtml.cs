@@ -71,20 +71,7 @@ public class IndexModel(ILogger<IndexModel> logger, IMediator mediator) : PageMo
 
         return Page();
     }
-
-    public async Task<IActionResult> OnPostCreateGame(string gameName)
-    {
-        var createGameResult = await _mediator.Send(new CreateGame.Request(Name: gameName));
-        if (createGameResult.IsFailed)
-        {
-            Errors = "Failed to create game: " + createGameResult.Errors.First().Message;
-            return Page();
-        }
-
-        logger.LogInformation($"Created game {createGameResult.Value.Id}");
-        return await OnPostJoinGame(createGameResult.Value.Id);
-    }
-
+    
     public async Task<IActionResult> OnPostJoinGame(Guid gameId)
     {
         LoadUserData();
