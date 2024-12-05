@@ -75,10 +75,11 @@ function onStart(playerId, gameId){
     }
 
     imageUploadForm.uploadUserImageButton.onclick = async function() {
+        game.clearScreen();
         const imageDto = await imageUploadForm.setupImageUpload();
         game.oracleImage = imageDto;
         if (imageDto.id) {
-            game.imageId = imageDto.id;
+            imagePartOracleReveal.imageId = imageDto.id;
 
             game.GetClient().state = PlayerStates.Oracle;
             connection.notifyImageClicked(imageDto.id);

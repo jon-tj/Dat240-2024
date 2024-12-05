@@ -40,19 +40,16 @@ class ImageUpload {
                 method: "POST",
                 body: formData,
             });
-
-            if (!response.ok) {
-                throw new Error("Failed to upload image.");
+            const json = await response.json();
+            console.log(json);
+            if (json.isFailed) {
+                throw new Error(json.reasons);
             }
-            
-            const data = await response.json();
         
-            if (data.success) {
+            if (json.value) {
                 statusMessage.popup("Image uploaded successfully!");
-                console.log(data);
-                return data.message.value;
-            } else {
-                alert("Error: " + data.message);
+                console.log(json.value);
+                return json.value;
             }
         }
         catch (error) {

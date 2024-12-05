@@ -55,20 +55,13 @@ public class Image(IMediator mediator, IConfiguration configuration, IWebHostEnv
     {
         if (imageUpload == null || imageUpload.Length == 0)
         {
-            return BadRequest("No image uploaded.");
+            return  Result.Fail("No image uploaded.");
         }
 
         shapesJson = string.IsNullOrEmpty(shapesJson) ? "[]" : shapesJson;
 
         // Call the service to handle the image upload logic
         return await mediator.Send(new ImageUpload.Request(imageUpload, guessword, shapesJson));
-        
-        if (result.IsSuccess)
-        {
-            return Ok(new { success = true, message = result });
-        }
-        
-        return BadRequest(new { success = false, message = result.Errors.FirstOrDefault()?.Message ?? "Unknown error" });
     }
 
 }

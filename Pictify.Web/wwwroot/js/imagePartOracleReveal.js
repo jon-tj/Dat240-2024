@@ -60,7 +60,6 @@ class ImagePartOracleReveal {
             const imageUrl = this.imagePartIds[i];
             const colored = await this.isPixelTransparent(imageUrl, m.x, m.y);
 
-            console.log(colored);
             if (colored) {
                 return imageUrl;
             }
