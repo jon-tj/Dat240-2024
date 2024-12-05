@@ -18,8 +18,11 @@ public class GetRandomImages
             
             if(request.Count>5) return Result.Fail("Cannot get more than 5 images at once");
 
-            var numImagesInDB = db.Images.Count();
+            var numImagesInDB = _db.Images?.Count() ?? 0;
             if (numImagesInDB == 0)
+                return Result.Fail("No images available");
+
+            if (_db.Images == null)
                 return Result.Fail("No images available");
 
             var result = await _db.Images

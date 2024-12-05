@@ -1,7 +1,6 @@
 using FluentResults;
 using MediatR;
 using Microsoft.EntityFrameworkCore;
-using Pictify.Features.Players.Application;
 using Pictify.Features.Players.Domain;
 using Pictify.Features.Players.Data;
 
@@ -13,6 +12,9 @@ class PlayerStateChanged {
         private readonly PlayerContext _db = db ?? throw new ArgumentNullException(nameof(db));
         public async Task<Result> Handle(Request request, CancellationToken cancellationToken)
         {
+            if (_db.Players == null)
+                return Result.Fail("Players collection is null");
+
             var pl = await _db.Players.Where(p => p.Id == request.playerId).FirstOrDefaultAsync();
 
             if (pl is null)

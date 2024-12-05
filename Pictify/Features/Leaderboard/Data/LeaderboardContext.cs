@@ -8,7 +8,7 @@ namespace Pictify.Features.Leaderboard.Data;
 public class LeaderboardContext(DbContextOptions<LeaderboardContext> options, IMediator mediator) : DbContext(options)
 {
     
-    public DbSet<LeaderboardEntry> LeaderboardEntries { get; set; }
+    public DbSet<LeaderboardEntry>? LeaderboardEntries { get; set; }
     
     
     public override async Task<int> SaveChangesAsync(CancellationToken cancellationToken = default)
