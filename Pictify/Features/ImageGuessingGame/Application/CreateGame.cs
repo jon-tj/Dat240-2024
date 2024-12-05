@@ -7,13 +7,25 @@ using Pictify.Features.ImageGuessingGame.Domain;
 namespace Pictify.Features.ImageGuessingGame.Application;
 
 public class CreateGame {
-    public record Request(int MaxPlayerCount=8, string Name="") : IRequest<Result<GameDto>>;
+    public record Request(
+        string Name,
+        int MaxPlayerCount=8,
+        bool OracleRotate=false,
+        int NumberOfRoundsToPlay=1,
+        int NumberOfBots=0
+    ) : IRequest<Result<GameDto>>;
     public class Handler(GameContext db) : IRequestHandler<Request, Result<GameDto>> {
         private readonly GameContext _db = db ?? throw new ArgumentNullException(nameof(db));
         public async Task<Result<GameDto>> Handle(Request request, CancellationToken cancellationToken)
         {
             var uniqueName = await GenerateUniqueName(request.Name, cancellationToken);
-            var game = new Game(uniqueName, request.MaxPlayerCount);
+            var game = new Game(
+                uniqueName,
+                request.MaxPlayerCount,
+                request.OracleRotate,
+                request.NumberOfRoundsToPlay,
+                request.NumberOfBots
+            );
 
             if (_db.Games == null)
             {

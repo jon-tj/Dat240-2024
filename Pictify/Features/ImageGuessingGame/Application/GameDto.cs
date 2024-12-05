@@ -2,6 +2,9 @@ using Pictify.Features.ImageGuessingGame.Domain;
 
 namespace Pictify.Features.ImageGuessingGame.Application;
 
+/// <summary>
+/// Represents a Game in database.
+/// </summary>
 public class GameDto {
     
     public int CurrentRoundNumber { get; init; }
@@ -35,5 +38,6 @@ public class GameDto {
 
         CurrentImageId = game.CurrentImageId;
     }
+
     public static implicit operator GameDto(Game g) => new(g);
 }

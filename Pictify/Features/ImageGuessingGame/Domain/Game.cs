@@ -14,14 +14,14 @@ public class Game : BaseEntity<Guid> {
         Ended,
         Zombie
     }
-    public int CurrentRoundNumber { get; set; } = 1;
-    public int NumberOfRoundsToPlay { get; set; } = 1;
-    public List<PlayerUserIdentity> Identities { get; protected set; } = new ();
-    public int PlayerOracleIndex { get; protected set; } = 0;
     public int NumberOfBots { get; set; }
     public bool OracleRotate {get; set; } = false;
     public string Name { get; set; } = "";
     public int MaxPlayerCount { get; set; }
+    public int NumberOfRoundsToPlay { get; set; } = 1;
+    public int CurrentRoundNumber { get; set; } = 1;
+    public List<PlayerUserIdentity> Identities { get; protected set; } = new ();
+    public int PlayerOracleIndex { get; protected set; } = 0;
     
     // The number of bots should not change the player count we're allowed to have :)
     public bool HasVacantSpot => Identities.Count - NumberOfBots < MaxPlayerCount;
@@ -41,12 +41,13 @@ public class Game : BaseEntity<Guid> {
 
     private List<Guid> _guessedImagePartIds = [];
 
-    public Game(string name, int maxPlayerCount=8, bool oracleRotate=false, int numberOfRoundsToPlay=1)
+    public Game(string name, int maxPlayerCount=8, bool oracleRotate=false, int numberOfRoundsToPlay=1, int numberOfBots=0)
     {
         MaxPlayerCount = maxPlayerCount;
         OracleRotate = oracleRotate;
         Name = name;
         NumberOfRoundsToPlay = numberOfRoundsToPlay;
+        NumberOfBots = numberOfBots;
     }
     public Game() {}
 

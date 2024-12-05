@@ -7,6 +7,9 @@ using static Pictify.Features.ImageGuessingGame.Domain.Game;
 
 namespace Pictify.Features.ImageGuessingGame.Application;
 
+/// <summary>
+/// Find all games in a subset of states.
+/// </summary>
 public class GetGamesByState {
     public record Request(GameState[] state) : IRequest<Result<GameDto[]>>;
     public class Handler(GameContext db) : IRequestHandler<Request, Result<GameDto[]>> {
