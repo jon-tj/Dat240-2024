@@ -7,6 +7,7 @@ using Pictify.Features.ImageGuessingGame.Application;
 using Pictify.Features.Players.Application;
 using Pictify.Features.Images.Application.Services;
 using Microsoft.Extensions.Logging;
+using Pictify.Features.Players.Domain;
 
 namespace Pictify.Hubs;
 
@@ -28,12 +29,13 @@ public class ChatHub(IMediator mediator, ILogger<ChatHub> logger) : Hub
     }
     
     [Authorize]
-    public async void PlayerLeave(string gameId){
+    public async void PlayerLeave(string gameId, string playerId){
+        Guid playerGuid = new Guid(playerId);
         string username = Context.User!.FindFirst(ClaimTypes.Name)?.Value!;
         var userGuid = new Guid(Context.User!.FindFirst(ClaimTypes.NameIdentifier)?.Value!);
         try{
             Guid gameIdGuid = new Guid(gameId);
-            var remPlayerResult = await mediator.Send(new RemovePlayerFromGame.Request(gameIdGuid, userGuid));
+            var remPlayerResult = await mediator.Send(new RemovePlayerFromGame.Request(gameIdGuid, playerGuid));
             if(!remPlayerResult.IsSuccess){
                 Console.WriteLine("Game not found or player not in game!");
                 return;
@@ -43,7 +45,7 @@ public class ChatHub(IMediator mediator, ILogger<ChatHub> logger) : Hub
         }
         Console.WriteLine($"User {username} left game '{gameId}'!");
         
-        await Clients.All.SendAsync("PlayerLeave", username, userGuid, gameId);
+        await Clients.All.SendAsync("PlayerLeave", username, playerId, gameId);
     }
     
     public async void GetPlayerList(string gameId){
