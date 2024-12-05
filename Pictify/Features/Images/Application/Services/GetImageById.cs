@@ -12,6 +12,11 @@ public class GetImageById {
         private readonly ImageContext _db = db ?? throw new ArgumentNullException(nameof(db));
         public async Task<Result<Image>> Handle(Request request, CancellationToken cancellationToken)
         {
+            if (_db.Images == null)
+            {
+                return Result.Fail("Image database is not available.");
+            }
+
             Image? image = await _db.Images
                 .Where(o => o.Id == request.ImageId)
                 .SingleOrDefaultAsync(cancellationToken);

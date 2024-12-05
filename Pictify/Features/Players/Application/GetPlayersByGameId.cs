@@ -11,8 +11,14 @@ public class GetPlayersByGameId {
         private readonly PlayerContext _db = db ?? throw new ArgumentNullException(nameof(db));
         public async Task<Result<PlayerDto[]>> Handle(Request request, CancellationToken cancellationToken)
         {
-            return Result.Ok(await _db.Players
-                .Where(p => p.GameId == request.GameId).Select(p=>new PlayerDto(p)).ToArrayAsync());
+            var players = _db.Players;
+            if (players == null)
+            {
+                return Result.Fail("Players not found");
+            }
+
+            return Result.Ok(await players
+                .Where(p => p.GameId == request.GameId).Select(p => new PlayerDto(p)).ToArrayAsync());
         }
     }
 }

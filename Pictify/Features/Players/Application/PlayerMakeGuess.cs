@@ -11,6 +11,9 @@ public class PlayerMakeGuess {
         private readonly PlayerContext _db = db ?? throw new ArgumentNullException(nameof(db));
         public async Task<Result<int>> Handle(Request request, CancellationToken cancellationToken)
         {
+            if (_db.Players == null)
+                return Result.Fail("Players collection is null");
+
             var pl = await _db.Players.Where(p => p.Id == request.PlayerId).FirstOrDefaultAsync();
 
             if(pl is null)

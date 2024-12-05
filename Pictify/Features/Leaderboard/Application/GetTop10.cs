@@ -25,6 +25,11 @@ public class GetTop10
         {
             try
             {
+                if (_db.LeaderboardEntries == null)
+                {
+                    return Result.Fail(new Error("Leaderboard entries not found"));
+                }
+
                 var top10 = await _db.LeaderboardEntries
                     .OrderByDescending(x => x.Score)
                     .Where(x => x.Score > 0)

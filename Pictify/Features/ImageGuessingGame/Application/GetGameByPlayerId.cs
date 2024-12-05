@@ -12,6 +12,11 @@ public class GetGameByPlayerId {
         private readonly GameContext _db = db ?? throw new ArgumentNullException(nameof(db));
         public async Task<Result<GameDto>> Handle(Request request, CancellationToken cancellationToken)
         {
+            if (_db.Games == null)
+            {
+                return Result.Fail("Games collection is null");
+            }
+
             Game? game = await _db.Games
                 .Where(g => g.ContainsPlayer(request.playerId))
                 .SingleOrDefaultAsync(cancellationToken);
