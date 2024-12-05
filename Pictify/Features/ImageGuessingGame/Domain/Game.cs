@@ -72,18 +72,6 @@ public class Game : BaseEntity<Guid> {
         
         return Result.Ok();
     }
-
-    public bool ContainsUser(Guid userId){
-        foreach(var identity in Identities)
-            if(identity.UserId == userId) return true;
-        return false;
-    }
-
-    public bool ContainsPlayer(Guid playerId){
-        foreach(var identity in Identities)
-            if(identity.PlayerId == playerId) return true;
-        return false;
-    }
     
     public Result RemovePlayer(Guid playerId)
     {
@@ -118,5 +106,4 @@ public class Game : BaseEntity<Guid> {
             AddDomainEvent(new NextRoundStartedEvent(Id, CurrentRoundNumber));
         }
     }
-    
 }

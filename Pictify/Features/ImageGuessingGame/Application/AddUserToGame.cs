@@ -1,6 +1,8 @@
 using FluentResults;
 using MediatR;
+using Microsoft.EntityFrameworkCore;
 using Pictify.Features.ImageGuessingGame.Data;
+using Pictify.Features.ImageGuessingGame.Domain;
 using Pictify.Features.Players.Application.Services;
 using Pictify.Features.Users.Application;
 
@@ -13,27 +15,33 @@ public class AddUserToGame {
         private readonly IPlayerFactory _playerFactory = playerFactory ?? throw new ArgumentNullException(nameof(playerFactory));
         public async Task<Result> Handle(Request request, CancellationToken cancellationToken)
         {
-            if (_db.Games == null)
-                return Result.Fail("Games collection is null");
-
             var game = await _db.Games
-                .FindAsync(new object[] { request.GameId }, cancellationToken);
+                .Include(g => g.Identities)
+                .SingleOrDefaultAsync(g => g.Id == request.GameId, cancellationToken);
 
             if (game is null)
                 return Result.Fail($"Could not find game {request.GameId}");
 
-            if(game.ContainsUser(request.User.Id)) return Result.Ok();
-                
-            var playerResult = await _playerFactory.CreateHumanPlayer(request.User, game.Id);
+            if (game.Identities.Any(i => i.UserId == request.User.Id))
+                return Result.Ok();
+            
+            return await AddPlayerToGame(game, request.User, cancellationToken);
+        }
+        
+        private async Task<Result> AddPlayerToGame(Game game, UserDto user, CancellationToken cancellationToken)
+        {
+            var playerResult = await _playerFactory.CreateHumanPlayer(user, game.Id);
             if (playerResult.IsFailed)
                 return Result.Fail(playerResult.Errors);
 
-            var result = game.AddPlayer(playerResult.Value);
-            if (result.IsFailed) 
-                return result;
+            var addResult = game.AddPlayer(playerResult.Value);
+            if (addResult.IsFailed)
+                return addResult;
 
             await _db.SaveChangesAsync(cancellationToken);
             return Result.Ok();
         }
     }
+    
+    
 }
