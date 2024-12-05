@@ -1,4 +1,5 @@
 using FluentResults;
+using Pictify.Features.ImageGuessingGame.Application;
 using Pictify.Features.ImageGuessingGame.Application.Events;
 using Pictify.Features.Players.Application;
 using Pictify.SharedKernel;
@@ -39,7 +40,7 @@ public class Game : BaseEntity<Guid> {
             AddDomainEvent(new GameStateChangedEvent(Id, oldState, value));
         }
     }
-    private readonly List<Guid> _imageIds = [];
+    public List<Guid> _imageIds {get;set;} = [];
     public Guid CurrentImageId => _imageIds.LastOrDefault();
     public void SelectGameImage(Guid imageId){
         _imageIds.Add(imageId);
@@ -106,10 +107,6 @@ public class Game : BaseEntity<Guid> {
         return Result.Ok();
     }
 
-    public enum OracleElectionMode{
-        MustBeBot,
-        AnyPlayer
-    }
     public void ElectNewOracle(OracleElectionMode electionMode){
         IEnumerable<Guid> candidateOracles;
         switch(electionMode){

@@ -17,6 +17,7 @@ public class SelectGameImage {
                 return Result.Fail("No game found!");
             }
             game.SelectGameImage(request.ImageId);
+            await _db.SaveChangesAsync();
             return Result.Ok();
         }
     }
