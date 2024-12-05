@@ -31,6 +31,7 @@ class ImageCutter {
     }
 
     static getMousePos(event) {
+        console.log(event.clientX, event.clientY);
         // Get mouse position on canvas
         let canvasWidthRatio = canvas.width / canvasOriginalWidth;
         let canvasHeightRatio = canvas.height / canvasOriginalHeight;

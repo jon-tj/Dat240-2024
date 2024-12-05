@@ -10,6 +10,7 @@ class ImageUpload {
     popup() {
         this.container.hidden = false;
     }
+
     hide() {
         this.container.hidden = true;
     }
