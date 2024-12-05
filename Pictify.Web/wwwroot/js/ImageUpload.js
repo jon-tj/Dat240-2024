@@ -1,9 +1,18 @@
 class ImageUpload {
-    constructor() {
+    constructor(containerId) {
+        this.container = document.getElementById(containerId);
         this.uploadUserImageButton = document.getElementById("upload-user-image-button");
         this.file = document.getElementById("image-upload");
         this.guessword = document.getElementById("guessword");
         this.shapesJson = document.getElementById("shapesJson");
+    }
+
+    popup() {
+        this.container.hidden = false;
+    }
+
+    hide() {
+        this.container.hidden = true;
     }
     
     async setupImageUpload() {

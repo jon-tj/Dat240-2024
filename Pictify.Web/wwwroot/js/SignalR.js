@@ -122,11 +122,13 @@ class SignalR{
     }
 
     notifyImageClicked(imageId){
+        console.log(imageId);
         this.connection.invoke("ImageClicked", imageId)
             .catch(err => console.error("Error notifying players of image clicked:", err));
     }
 
     notifyImagePartClicked(imageId, partId){
+        console.log(imageId,partId);
         this.connection.invoke("ImagePartClicked", imageId, partId)
             .catch(err => console.error("Error notifying players of image clicked:", err));
     }

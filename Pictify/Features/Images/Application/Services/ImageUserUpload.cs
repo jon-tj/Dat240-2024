@@ -12,7 +12,7 @@ public class ImageUserUpload(ImageContext context, IConfiguration configuration)
     private readonly string _imageBasePath = configuration["ImageBasePath"] 
                                              ?? throw new ArgumentNullException("ImageBasePath is not set in the configuration");
 
-    public async Task<Guid> SaveImagePartsAsync(IEnumerable<Image<Rgba32>> imageParts, string guessWord)
+    public async Task<ImageDto> SaveImagePartsAsync(IEnumerable<Image<Rgba32>> imageParts, string guessWord)
     {
 
         // Unique upload folder path
@@ -47,6 +47,6 @@ public class ImageUserUpload(ImageContext context, IConfiguration configuration)
         // Save changes to the database
         await _context.SaveChangesAsync();
 
-        return image.Id;
+        return new(image);
     }
 }

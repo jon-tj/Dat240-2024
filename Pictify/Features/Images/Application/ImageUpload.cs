@@ -9,13 +9,12 @@ using SixLabors.ImageSharp.Processing;
 using System.Text.Json;
 using Pictify.Features.Images.Application.Services;
 
-
 namespace Pictify.Features.Images.Application;
 
 public class ImageUpload
 {
-    public record Request(IFormFile ImageUpload, string Guessword, string ShapesJson) : IRequest<Result<Guid>>;
-    public class Handler : IRequestHandler<Request, Result<Guid>>
+    public record Request(IFormFile ImageUpload, string Guessword, string ShapesJson) : IRequest<Result<ImageDto>>;
+    public class Handler : IRequestHandler<Request, Result<ImageDto>>
     {
         private readonly IHostEnvironment _hostEnvironment;
         private readonly ImageUserUpload _imageUserUpload;
@@ -26,7 +25,7 @@ public class ImageUpload
             _imageUserUpload = imageUserUpload ?? throw new ArgumentNullException(nameof(imageUserUpload));
         }
 
-        public async Task<Result<Guid>> Handle(Request request, CancellationToken cancellationToken)
+        public async Task<Result<ImageDto>> Handle(Request request, CancellationToken cancellationToken)
         {
             if (request.ImageUpload == null || request.ImageUpload.Length == 0)
             {
@@ -50,9 +49,9 @@ public class ImageUpload
             // Save images in file system, and save image label mapping in db
             var guessWord = request.Guessword;
 
-            var imageId = await _imageUserUpload.SaveImagePartsAsync(imageParts, guessWord);
+            var imageDto = await _imageUserUpload.SaveImagePartsAsync(imageParts, guessWord);
 
-            return Result.Ok(imageId);
+            return Result.Ok(imageDto);
         }
 
         private static List<Image<Rgba32>> SliceImageAutomatically(Image image)
