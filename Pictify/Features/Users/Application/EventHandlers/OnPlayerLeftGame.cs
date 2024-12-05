@@ -25,7 +25,7 @@ public class OnPlayerLeftGame : INotificationHandler<PlayerLeftGameEvent>
             return;
         }
 
-        user.ActiveGameId = notification.GameId;
+        user.ActiveGameId = Guid.Empty; //notification.GameId;
         await _context.SaveChangesAsync(cancellationToken);
         
         _logger.LogInformation("User {UserId} joined game {GameId}", notification.UserId, notification.GameId);

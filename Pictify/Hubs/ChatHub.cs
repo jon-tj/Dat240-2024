@@ -13,7 +13,6 @@ namespace Pictify.Hubs;
 
 public class ChatHub(IMediator mediator, ILogger<ChatHub> logger) : Hub 
 {
-    
     string UserName => Context.User!.FindFirst(ClaimTypes.Name)?.Value!;
     Guid UserId => new Guid(Context.User!.FindFirst(ClaimTypes.NameIdentifier)?.Value!);
     
@@ -59,7 +58,6 @@ public class ChatHub(IMediator mediator, ILogger<ChatHub> logger) : Hub
 
     public async Task RequestChangePlayerState(int state)
     {
-        Console.WriteLine($"{state}----------");
         var pl = await mediator.Send(new GetPlayerByUserId.Request(UserId));
         if(pl.IsFailed)
             return;
@@ -134,7 +132,7 @@ public class ChatHub(IMediator mediator, ILogger<ChatHub> logger) : Hub
     public override async Task OnDisconnectedAsync(Exception? exception)
     {
         var userGuid = new Guid(Context.User!.FindFirst(ClaimTypes.NameIdentifier)?.Value!);
-        await Clients.All.SendAsync("PlayerLeave", userGuid);
+        await Clients.All.SendAsync("PlayerLeave-------", userGuid); // Not in use :))
     }
 
     public async Task GetAllImageParts(string imageId)
