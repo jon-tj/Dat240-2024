@@ -12,8 +12,8 @@ namespace Pictify.Web.Pages;
 
 
 [Authorize]
-public class SinglePlayerModel : PageModel {
-    private readonly ILogger<SinglePlayerModel> _logger;
+public class PlayModel : PageModel {
+    private readonly ILogger<PlayModel> _logger;
     
     // Since the endpoint is authorized, we will technically not get an error here :)
     public string UserName => User!.FindFirst(ClaimTypes.Name)?.Value!;
@@ -24,7 +24,7 @@ public class SinglePlayerModel : PageModel {
     [BindProperty]
     public GameDto? Game {get;set;}
     private readonly IMediator _mediator;
-    public SinglePlayerModel(ILogger<SinglePlayerModel> logger, IMediator mediator) {
+    public PlayModel(ILogger<PlayModel> logger, IMediator mediator) {
         _mediator = mediator ?? throw new ArgumentNullException(nameof( mediator));
         _logger = logger;
     }

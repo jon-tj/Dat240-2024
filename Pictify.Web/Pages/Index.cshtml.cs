@@ -81,9 +81,10 @@ public class IndexModel(ILogger<IndexModel> logger, IMediator mediator) : PageMo
         if(userResult.IsFailed){
             Response.Cookies.Delete("JwtToken");
             return RedirectToPage("/login");
-        }else{
-            userDto = userResult.Value;
-        }Console.WriteLine("Joined game");
+        }
+        userDto = userResult.Value;
+        Console.WriteLine("Joined game");
+        
         var addPlayerResult = await _mediator.Send(new AddUserToGame.Request(gameId, userDto));
         if (addPlayerResult.IsFailed)
         {
@@ -93,6 +94,6 @@ public class IndexModel(ILogger<IndexModel> logger, IMediator mediator) : PageMo
         }
 
         logger.LogInformation($"{Username} joined game {gameId}");
-        return RedirectToPage("/play");
+        return RedirectToPage("/Play");
     }
 }
