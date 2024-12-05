@@ -3,8 +3,9 @@ const PlayerStates = Object.freeze({
     Ready:1,
     Guessing:2,
     Oracle:3,
-    Spectating:4,
-    Left:5
+    OracleDrawing:4,
+    Spectating:5,
+    Left:6
 });
 function GetPlayerState(stateInt) {
     for (let s in PlayerStates) {

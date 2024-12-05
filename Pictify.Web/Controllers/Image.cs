@@ -51,24 +51,17 @@ public class Image(IMediator mediator, IConfiguration configuration, IWebHostEnv
         => await mediator.Send(new GetRandomImages.Request(n));
 
     [HttpPost("upload")]
-    public async Task<IActionResult> UploadImage([FromForm] IFormFile imageUpload, [FromForm] string guessword, [FromForm] string shapesJson)
+    public async Task<Result<ImageDto>> UploadImage([FromForm] IFormFile imageUpload, [FromForm] string guessword, [FromForm] string shapesJson)
     {
         if (imageUpload == null || imageUpload.Length == 0)
         {
-            return BadRequest("No image uploaded.");
+            return  Result.Fail("No image uploaded.");
         }
 
         shapesJson = string.IsNullOrEmpty(shapesJson) ? "[]" : shapesJson;
 
         // Call the service to handle the image upload logic
-        var result = await mediator.Send(new ImageUpload.Request(imageUpload, guessword, shapesJson));
-        
-        if (result.IsSuccess)
-        {
-            return Ok(new { success = true, message = result });
-        }
-        
-        return BadRequest(new { success = false, message = result.Errors.FirstOrDefault()?.Message ?? "Unknown error" });
+        return await mediator.Send(new ImageUpload.Request(imageUpload, guessword, shapesJson));
     }
 
 }

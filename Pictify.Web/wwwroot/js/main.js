@@ -4,14 +4,14 @@ const playerTable = new PlayerTable("players-container");
 playerTable.players = game.players; // Sync table view with game players list
 const oracleView = new OracleView("oracle-view-container");
 const statusMessage = new StatusMessage("game-status-message-container");
-const imageUploadForm = new ImageUpload();
+const imageUploadForm = new ImageUpload("upload-user-image");
+const imagePartOracleReveal = new ImagePartOracleReveal();
+const connection = new SignalR(game);
 
 const selectUserImageButton = document.getElementById("select-user-image-button");
 const gameCanvasOverlay = document.getElementById("game-canvas-overlay");
-
 const oracleTrueLabelSpan = document.getElementById("oracle-true-image-label");
 
-const connection = new SignalR(game);
 
 function onStart(playerId, gameId){
     game.id = gameId;
@@ -23,11 +23,9 @@ function onStart(playerId, gameId){
     }
 
     connection.onAllImagePartsReceived = (sources) => {
-        game.imagePartIds = sources;
-        Draw.images(sources, game, scaleCanvas = true, opacity = 0.3);
-
-        if (game.IAmOracle) {
-            game.preloadImages(game.imagePartIds);
+        if (game.GetClient().state == PlayerStates.Oracle) {
+            Draw.images(sources, game, scaleCanvas = true, opacity = 0.3);
+            imagePartOracleReveal.preloadImages(sources);
         }
     }
 
@@ -48,64 +46,82 @@ function onStart(playerId, gameId){
         game.oracleImage = imageDto;
         oracleTrueLabelSpan.innerText = imageDto.label;
         connection.notifyImageClicked(imageDto.id);
+        imagePartOracleReveal.imageId = imageDto.id;
         oracleView.hide();
         connection.startNextRound();
     }
 
     selectUserImageButton.onclick = function() {
-        document.getElementById("user-upload-image").classList.remove("hidden");
         statusMessage.popup("Upload an image (choose file), then use your mouse to cut the image!", 5);
+        imageUploadForm.popup();
         oracleView.hide();
-        // connection.notifyImageClicked(imageId);
+        game.clearScreen();
+        game.GetClient().state = PlayerStates.OracleDrawing;
     }
 
     gameCanvasOverlay.onclick = async function(event) {
-        const url = await game.getImagePartClicked(event);
+        if (game.GetClient().state != PlayerStates.Oracle) {
+            return;
+        }
+        const url = await imagePartOracleReveal.getImagePartClicked(event);
         if (!url) {
+            console.log("error getting url", url);
             return;
         }
 
         const urlParts = url.split("/");
         const imagePartId = urlParts[urlParts.length - 1];
-        connection.notifyImagePartClicked(game.imageId, [imagePartId]);
+        connection.notifyImagePartClicked(game.oracleImage.id, [imagePartId]);
     }
 
     imageUploadForm.uploadUserImageButton.onclick = async function() {
-        const imageId = await imageUploadForm.setupImageUpload();
-        if (imageId) {
-            game.imageId = imageId;
-            game.IAmOracle = true;
-            connection.getAllImageParts(imageId);
+        game.clearScreen();
+        const imageDto = await imageUploadForm.setupImageUpload();
+        game.oracleImage = imageDto;
+        if (imageDto.id) {
+            imagePartOracleReveal.imageId = imageDto.id;
+
+            game.GetClient().state = PlayerStates.Oracle;
+            connection.notifyImageClicked(imageDto.id);
             connection.startNextRound();
+            imageUploadForm.hide();
         }
     }
 }
 
-function combineImageParts(imageId, partIds, ctx){
-    partIds.forEach((id) => {
-        const img = new Image();
-        img.onload = function () {
-            ctx.drawImage(img, 0,0,img.width,img.height,0,0,150,100); // Draw image centered
-        };
-        img.src = `../api/image/${imageId}/parts/${id}`;
-    });
+
+async function onPlayerReady1() {
+    game.GetClient() = game.GetClient()
+    
+    game.GetClient().state = GetPlayerState(PlayerStates.Ready);
+
+    
+    playerTable.render();
+    connection.notifyChangePlayerState(game.GetClient().id, game.GetClient().state)
+        .then(() => {
+            console.log(`Server notified of readiness for player: ${game.GetClient().id}`);
+            statusMessage.popup(`${game.GetClient().name} is now ${game.GetClient().state}!`);
+        })
+        .catch((error) => {
+            console.error("Failed to notify server of readiness:", error);
+        });
 }
 
 async function onChangePlayerState(playerId, stateInt) {
-    const clientPlayer = game.GetClient();
+    // const clientPlayer = game.GetClient();
     
     playerId = clientPlayer.id;
     
     const newState = GetPlayerState(stateInt);
     
-    clientPlayer.state = newState;
+    game.GetClient().state = newState;
 
     playerTable.render();
     
     connection.notifyChangePlayerState(playerId, newState)
         .then(() => {
             console.log(`Server notified of state change for player: ${playerId}`);
-            statusMessage.popup(`${clientPlayer.name} is now ${clientPlayer.state}!`);
+            statusMessage.popup(`${game.GetClient().name} is now ${game.GetClient().state}!`);
         })
         .catch((error) => {
             console.error("Failed to notify server of state change:", error);
@@ -114,8 +130,9 @@ async function onChangePlayerState(playerId, stateInt) {
 
 async function onPlayerStateReady() {
     const clientPlayer = game.GetClient();
-    await onChangePlayerState(clientPlayer.id, 1);
+    await onChangePlayerState(game.GetClient().id, 1);
 }
+
 
 async function onBecomeOracle() {
     try {
@@ -131,14 +148,13 @@ async function onBecomeOracle() {
         }
         const imageDtos = data.value;
         oracleView.currentImageOptions = imageDtos;
-        console.log(imageDtos);
 
         // Process each image ID
         for (const [index, imageDto] of imageDtos.entries()) {
             const partsResponse = await fetch(`/api/image/${imageDto.id}/parts`);
             const partsData = await partsResponse.json();
 
-            combineImageParts(imageDto.id, partsData.value, oracleView.ctx[index]);
+            Draw.combineImageParts(imageDto.id, partsData.value, oracleView.ctx[index]); // imageDto.id / imageId
             oracleView.canvases[index].setAttribute("imageId", imageDto.id);
             oracleView.canvases[index].setAttribute("imageLabel", imageDto.label);
         }
@@ -146,34 +162,10 @@ async function onBecomeOracle() {
         // Show the popup
         oracleView.popup();
 
-        game.IAmOracle = true;
+        game.GetClient().state = PlayerStates.Oracle;
+
     } catch (error) {
         console.error("Error during onBecomeOracle:", error);
-    }
-}
-
-async function fetchImagePart(url) {
-    const endpoint = url; // `/api/image/${imageId}/parts/${partId}`;
-
-    try {
-        const response = await fetch(endpoint, {
-            method: "GET",
-            headers: {
-                "Accept": "image/png"
-            }
-        });
-
-        if (!response.ok) {
-            console.error(`Error: ${response.status} - ${response.statusText}`);
-            return null; // Return null if the request fails
-        }
-
-        // return response;
-        const blob = await response.blob();
-        return URL.createObjectURL(blob); // Return the image URL
-    } catch (error) {
-        console.error("Fetch failed:", error);
-        return null; // Return null on failure
     }
 }
 

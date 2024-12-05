@@ -3,18 +3,20 @@ class OracleView{
         this.container = document.getElementById(containerId);
         this.canvases = this.container.querySelectorAll("canvas");
         this.ctx = [];
+        this.imageClicked = null;
+        this.currentImageOptions = [];
+
+        const _this = this; 
         for(let i=0; i<this.canvases.length; i++){
+            this.ctx.push(this.canvases[i].getContext("2d"));
             // Remember the index i since we pass it by value here ;)
             ((i)=>{
-                this.ctx.push(canvas.getContext("2d"));
-                canvas.addEventListener("click",()=>{
-                    if(this.imageClicked) this.imageClicked(currentImageOptions[i]);
+                _this.canvases[i].addEventListener("click",()=>{
+                    if(_this.imageClicked) _this.imageClicked(_this.currentImageOptions[i]);
                 });
             })(i);
         }
-        this.imageClicked = null;
-
-        this.currentImageOptions = [];
+        
     }
     popup(){
         this.container.classList.remove("hidden");

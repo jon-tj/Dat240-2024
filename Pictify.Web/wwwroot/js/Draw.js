@@ -8,6 +8,7 @@ class Draw {
     }
 
     static image(ctx, file, canvasBackground, canvasForeGround) {
+        // Draw one image
         if (file && file.type.startsWith("image/")) {
             const img = new Image();
             img.onload = () => {
@@ -34,14 +35,14 @@ class Draw {
     }
     
     static images(sources, game, scaleCanvas = true, opacity = 0.9) {
-        
-        // Ensure the canvas dimensions match the first image
+        // Draw several images
         const img = new Image();
         img.onload = function () {
             const { width, height } = img;
-    
+            
             // Resize canvas and overlay once
-            if (scaleCanvas) {
+            if (width != game.canvas.width || height != game.canvas.height) {
+                // if (scaleCanvas) {
                 game.canvas.width = width;
                 game.canvas.height = height;
                 game.canvasOverlay.width = width;
@@ -65,8 +66,9 @@ class Draw {
     }
     
     static async imagePart(url) {
+        // Draw only imagepart on the guessing players screen
         try {
-            const imageUrl = await fetchImagePart(url);
+            const imageUrl = await imagePartOracleReveal.fetchImagePart(url);
             if (imageUrl) {
                 // Fetch the image file as a blob
                 const file = await fetch(imageUrl).then(res => res.blob());
@@ -89,6 +91,17 @@ class Draw {
         } catch (error) {
             console.error("Error updating canvas:", error);
         }
+    }
+    
+    static combineImageParts(imageId, partIds, ctx){
+        // Draw many image parts on the 3 image options the oracle can choose between. 
+        partIds.forEach((id) => {
+            const img = new Image();
+            img.onload = function () {
+                ctx.drawImage(img, 0,0,img.width,img.height,0,0,150,100); // Draw image centered
+            };
+            img.src = `../api/image/${imageId}/parts/${id}`;
+        });
     }
 
     static polygon(ctx, corners, color, clear = false) {
