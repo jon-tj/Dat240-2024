@@ -32,7 +32,6 @@ public class ChatHub(IMediator mediator, ILogger<ChatHub> logger) : Hub
     public async void PlayerLeave(string gameId, string playerId){
         Guid playerGuid = new Guid(playerId);
         string username = Context.User!.FindFirst(ClaimTypes.Name)?.Value!;
-        var userGuid = new Guid(Context.User!.FindFirst(ClaimTypes.NameIdentifier)?.Value!);
         try{
             Guid gameIdGuid = new Guid(gameId);
             var remPlayerResult = await mediator.Send(new RemovePlayerFromGame.Request(gameIdGuid, playerGuid));
