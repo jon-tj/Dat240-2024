@@ -97,24 +97,6 @@ function onStart(playerId, gameId){
     }
 }
 
-
-async function onPlayerReady1() {
-    game.GetClient() = game.GetClient()
-    
-    game.GetClient().state = GetPlayerState(PlayerStates.Ready);
-
-    
-    playerTable.render();
-    connection.notifysetPlayerState(game.clientId, game.GetClient().state)
-        .then(() => {
-            console.log(`Server notified of readiness for player: ${game.clientId}`);
-            statusMessage.popup(`${game.GetClient().name} is now ${game.GetClient().state}!`);
-        })
-        .catch((error) => {
-            console.error("Failed to notify server of readiness:", error);
-        });
-}
-
 function setPlayerState(state) {
     //game.GetClient().state = state;
     connection.setPlayerState(state)
