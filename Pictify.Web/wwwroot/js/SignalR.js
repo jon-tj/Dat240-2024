@@ -24,7 +24,21 @@ class SignalR{
             this.connection.invoke("GetPlayerList", this.game.id);
         }).catch(err => console.error("Error connecting to SignalR:", err));
 
-        // Map SignalR events to the handlers
+        this.connection.on("ReceivePlayerStateChange", (playerId, state) => {
+            console.log(`Player ${playerId} state changed to ${state}`);
+            
+            const player = this.game.GetPlayer(playerId);
+            if (!player) {
+                console.warn(`Player with ID ${playerId} not found.`);
+                return;
+            }
+        
+            player.state = state;
+        
+            playerTable.render()
+            statusMessage.popup(`${player.name} is now ${state}!`);
+        });
+
         this.connection.on("ReceiveMessage", (playerName, message) => {
             let playerDto = new Player(playerName, "--");
             if(this.onMessageReceived) this.onMessageReceived(playerDto, message);
@@ -112,5 +126,9 @@ class SignalR{
 
     startNextRound(){
         this.connection.invoke("StartNextRound", this.game.id);
+    }
+    notifyPlayerStateChange(playerId, state) {
+        return this.connection.invoke("PlayerStateChange", playerId, state)
+            .catch(err => console.error(`Error notifying state change for player ${playerId}:`, err));
     }
 }

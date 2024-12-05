@@ -91,6 +91,25 @@ function combineImageParts(imageId, partIds, ctx){
     });
 }
 
+async function onPlayerReady() {
+    clientPlayer = game.GetClient()
+    console.log("Player not ready:", clientPlayer);
+    
+    clientPlayer.state = GetPlayerState(PlayerStates.Ready);
+
+    console.log("Player ready:", clientPlayer);
+    
+    playerTable.render();
+    connection.notifyPlayerStateChange(clientPlayer.id, clientPlayer.state)
+        .then(() => {
+            console.log(`Server notified of readiness for player: ${clientPlayer.id}`);
+            statusMessage.popup(`${clientPlayer.name} is now ready!`);
+        })
+        .catch((error) => {
+            console.error("Failed to notify server of readiness:", error);
+        });
+}
+
 async function onBecomeOracle() {
     try {
         // Notify everyone that the oracle is selecting an image
