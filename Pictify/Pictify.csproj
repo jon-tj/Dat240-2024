@@ -37,6 +37,7 @@
       <Folder Include="Features\Images\Data\Migrations\" />
       <Folder Include="Features\Leaderboard\Data\Migrations\" />
       <Folder Include="Features\Players\Data\Migrations\" />
+      <Folder Include="Features\Players\Domain\Validators\" />
     </ItemGroup>
 
 </Project>

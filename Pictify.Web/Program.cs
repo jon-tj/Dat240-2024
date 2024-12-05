@@ -7,7 +7,6 @@ using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Pictify.Features.ImageGuessingGame.Data;
 using Pictify.Features.Leaderboard.Data;
 using Pictify.Features.Users.Application.Configuration;
-using Pictify.Features.Users.Application.Services;
 using Pictify.Hubs;
 using Pictify.Web.Config;
 using Pictify.Features.Players.Data;
@@ -21,7 +20,6 @@ builder.Services.AddControllersWithViews();
 builder.Services.AddSignalR();
 builder.Services.AddSingleton<IJwtSettings, JwtSettings>();
 // Add services to the container.
-builder.Services.AddScoped<AuthService>();
 builder.Services.AddTransient<IPlayerFactory,PlayerFactory>();
 
 // Configure JWT authentication

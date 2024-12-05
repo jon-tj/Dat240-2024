@@ -1,29 +1,18 @@
+using MediatR;
 using Microsoft.AspNetCore.Mvc;
-using Pictify.Features.Users.Application.Services;
 using Microsoft.AspNetCore.Mvc.RazorPages;
 using Pictify.Features.Users.Application;
 using Pictify.Features.Users.Application.Configuration;
-using Pictify.Web.Config;
 
 namespace Pictify.Web.Pages;
-public class LoginModel : PageModel
+public class LoginModel(ILogger<LoginModel> logger, IJwtSettings jwtSettings, IMediator mediator)
+    : PageModel
 {
-    private readonly AuthService _authService;
-    private readonly ILogger<LoginModel> _logger;
-    private readonly IJwtSettings _jwtSettings;
-
     [BindProperty]
     public required string Username { get; set; }
 
     [BindProperty]
     public required string Password { get; set; }
-
-    public LoginModel(AuthService authService, ILogger<LoginModel> logger, IJwtSettings jwtSettings)
-    {
-        _authService = authService ?? throw new ArgumentNullException(nameof(authService));
-        _logger = logger;
-        _jwtSettings = jwtSettings;
-    }
 
     public void OnGet()
     {
@@ -42,8 +31,8 @@ public class LoginModel : PageModel
                 return Page();
             }
 
-            var request = new UserLogin(Username, Password);
-            var loginResult = await _authService.LoginAsync(request);
+            var request = new Login.Request(Username, Password);
+            var loginResult = await mediator.Send(request);
 
             if (loginResult.IsFailed)
             {
@@ -56,14 +45,14 @@ public class LoginModel : PageModel
                 HttpOnly = true,
                 // TODO - Set the secure flag. But we currently don't have HTTPS setup
                 SameSite = SameSiteMode.Strict,
-                MaxAge = _jwtSettings.ExpirationTime
+                MaxAge = jwtSettings.ExpirationTime
             });
 
             return RedirectToPage("/Index");
         }
         catch (Exception ex)
         {
-            _logger.LogError(ex, "Unexpected error during login attempt");
+            logger.LogError(ex, "Unexpected error during login attempt");
             ModelState.AddModelError(string.Empty, "An unexpected error occurred. Please try again later.");
             return Page();
         }

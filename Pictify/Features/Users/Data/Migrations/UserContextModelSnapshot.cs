@@ -30,12 +30,12 @@ namespace Pictify.Features.Users.Data.Migrations
                         .IsRequired()
                         .HasColumnType("TEXT");
 
-                    b.Property<int>("NumberGamesPlayed")
-                        .HasColumnType("INTEGER");
-
-                    b.Property<string>("PasswordHash")
+                    b.Property<string>("HashedPassword")
                         .IsRequired()
                         .HasColumnType("TEXT");
+
+                    b.Property<int>("NumberGamesPlayed")
+                        .HasColumnType("INTEGER");
 
                     b.Property<DateTime>("RegisterDate")
                         .HasColumnType("TEXT");
