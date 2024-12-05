@@ -200,7 +200,7 @@ async function leaveGame(gameId){
     game.id = gameId;
     const clientPlayer = game.GetClient();
     const clientPlayerId = clientPlayer.id;
-    connection.notifyPlayerLeave(gameId, clientPlayerId)
+    await   connection.notifyPlayerLeave(gameId, clientPlayerId)
         .then(() => {
             window.location.href = "/";
         });

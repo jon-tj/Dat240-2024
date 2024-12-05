@@ -45,7 +45,7 @@ public class ChatHub(IMediator mediator, ILogger<ChatHub> logger) : Hub
         }
         Console.WriteLine($"User {username} left game '{gameId}'!");
         
-        await Clients.All.SendAsync("PlayerLeave", username, userGuid, gameId);
+        await Clients.All.SendAsync("PlayerLeave", username, playerId, gameId);
     }
     
     public async void GetPlayerList(string gameId){

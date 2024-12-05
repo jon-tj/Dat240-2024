@@ -67,7 +67,9 @@ class SignalR{
             this.game.AddPlayer(pl);
             if(this.onPlayerJoined) this.onPlayerJoined(pl);
         });
-        this.connection.on("PlayerLeave", (username, userGuid, gameId) => {
+
+        this.connection.on("PlayerLeave", (username, playerId, gameId) => {
+            console.log(`Player ${username} ${playerId} left the game (id: ${gameId})`);
             let playerDto = null;
             for(var player of this.game.players){
                 if(player.id == playerId){
@@ -104,10 +106,6 @@ class SignalR{
             console.log(`${playerObj.name} guessed correct!`);
             if(this.onGuessedCorrect) this.onGuessedCorrect(playerObj);
         })
-    }
-
-    leave(){
-        return this.connection.invoke("PlayerLeave", this.game.id);
     }
 
     say(message){
