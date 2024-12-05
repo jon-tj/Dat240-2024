@@ -12,8 +12,7 @@ class SignalR{
         this.onPlayerListReceived = null;
         this.onGuessedCorrect = null;
     }
-    join(client){
-        this.client = client;
+    join(){
         // Connect to SignalR hub
         this.connection = new signalR.HubConnectionBuilder()
         .withUrl("/chat")
@@ -79,6 +78,7 @@ class SignalR{
             if(this.onGameEnded) this.onGameEnded();
         });
         this.connection.on("GuessCorrect", (playerObj)=>{
+            console.log(`${playerObj.name} guessed correct!`);
             if(this.onGuessedCorrect) this.onGuessedCorrect(playerObj);
         })
     }
@@ -106,8 +106,11 @@ class SignalR{
     }
 
     notifyImagePartClicked(imageId, partId){
-        console.log(imageId, "\n---\n", partId);
         this.connection.invoke("ImagePartClicked", imageId, partId)
             .catch(err => console.error("Error notifying players of image clicked:", err));
+    }
+
+    startNextRound(){
+        this.connection.invoke("StartNextRound", this.game.id);
     }
 }

@@ -11,9 +11,9 @@ const gameCanvasOverlay = document.getElementById("game-canvas-overlay");
 
 const connection = new SignalR(game);
 
-function onStart(username, playerId, gameId){
-    const clientPlayer = new Player(username, playerId, isClient=true);
+function onStart(playerId, gameId){
     game.id = gameId;
+    game.clientId = playerId;
 
     connection.onPlayerListReceived = (players)=>{
         playerTable.render();
@@ -21,7 +21,7 @@ function onStart(username, playerId, gameId){
     connection.onPlayerJoined = (p)=>{
         playerTable.render();
     }
-    connection.join(clientPlayer, game.id);
+    connection.join(game.id);
 
     connection.onPlayerLeft = (p)=>{
         playerTable.render();
@@ -59,6 +59,7 @@ function onStart(username, playerId, gameId){
         console.log("Clicked on image ",imageId);
         connection.notifyImageClicked(imageId);
         oracleView.hide();
+        connection.startNextRound();
     }
 
     selectUserImageButton.onclick = function() {
@@ -85,6 +86,7 @@ function onStart(username, playerId, gameId){
             game.imageId = imageId;
             game.IAmOracle = true;
             connection.getAllImageParts(imageId);
+            connection.startNextRound();
         }
     }
 }

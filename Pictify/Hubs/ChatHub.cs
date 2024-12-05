@@ -166,5 +166,15 @@ public class ChatHub(IMediator mediator) : Hub
         
         await Clients.Caller.SendAsync("ReceiveAllParts", imageId, result.Value);
     }
+
+    public async Task StartNextRound(string gameId){
+        var res = await mediator.Send(new StartNextRound.Request(new Guid(gameId)));
+        if(res.IsFailed){
+            Console.WriteLine($"Could not start round for game not found: {gameId}");
+        }
+
+        await Clients.All.SendAsync("NextRoundStarted", res.Value.CurrentRoundNumber);
+        await Clients.All.SendAsync("ReceiveStatusMessage", "New round started!");
+    }
 }
 
