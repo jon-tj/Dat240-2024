@@ -12,8 +12,7 @@ class SignalR{
         this.onPlayerListReceived = null;
         this.onGuessedCorrect = null;
     }
-    join(client){
-        this.client = client;
+    join(){
         // Connect to SignalR hub
         this.connection = new signalR.HubConnectionBuilder()
         .withUrl("/chat")
@@ -25,7 +24,30 @@ class SignalR{
             this.connection.invoke("GetPlayerList", this.game.id);
         }).catch(err => console.error("Error connecting to SignalR:", err));
 
-        // Map SignalR events to the handlers
+        this.connection.on("ReceivePlayerStateChanged", (playerId, state) => {
+            console.log(`Player ${playerId} state changed to ${state}`);
+            
+            const player = this.game.GetPlayer(playerId);
+            if (!player) {
+                console.warn(`Player with ID ${playerId} not found.`);
+                return;
+            }
+        
+            player.state = state;
+        
+            playerTable.render()
+            switch(state){
+                case "Guessing":
+                    break;
+                case "Left":
+                    statusMessage.popup(`${player.name} has ${state}`);
+                    break;
+                default:
+                    statusMessage.popup(`${player.name} is now ${state}!`);
+                    break;
+            }
+        });
+
         this.connection.on("ReceiveMessage", (playerName, message) => {
             let playerDto = new Player(playerName, "--");
             if(this.onMessageReceived) this.onMessageReceived(playerDto, message);
@@ -79,6 +101,7 @@ class SignalR{
             if(this.onGameEnded) this.onGameEnded();
         });
         this.connection.on("GuessCorrect", (playerObj)=>{
+            console.log(`${playerObj.name} guessed correct!`);
             if(this.onGuessedCorrect) this.onGuessedCorrect(playerObj);
         })
     }
@@ -106,8 +129,15 @@ class SignalR{
     }
 
     notifyImagePartClicked(imageId, partId){
-        console.log(imageId, "\n---\n", partId);
         this.connection.invoke("ImagePartClicked", imageId, partId)
             .catch(err => console.error("Error notifying players of image clicked:", err));
+    }
+
+    startNextRound(){
+        this.connection.invoke("StartNextRound", this.game.id);
+    }
+    notifyChangePlayerState(playerId, state) {
+        return this.connection.invoke("ChangePlayerState", playerId, state)
+            .catch(err => console.error(`Error notifying state change for player ${playerId}:`, err));
     }
 }

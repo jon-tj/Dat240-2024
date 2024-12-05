@@ -4,6 +4,7 @@ using Microsoft.AspNetCore.Mvc;
 using Pictify.Features.Images.Application;
 using Pictify.Features.Images.Application.Services;
 using Pictify.Features.Images.Data;
+using Pictify.Features.Images.Domain;
 
 namespace Pictify.Web.Controllers;
 
@@ -47,27 +48,10 @@ public class Image(IMediator mediator, IConfiguration configuration, IWebHostEnv
         return Result.Ok(result.Value);
     }
     
-    [HttpGet("get-choice-ids/{n?}")]
-    public Result<string[]> GetImages(int n=3)
-    {
-        if(n>10) return Result.Fail("Greedy n");
-
-        var images = db.Images.ToList();
-        if (images.Count == 0)
-            return Result.Fail("No images available");
-
-        if (n > images.Count)
-            n = images.Count;
-
-        //TODO: dont shuffle the entire database bruh
-        var randomIds = images
-            .OrderBy(_ => Guid.NewGuid()) // Shuffle the list randomly
-            .Take(n) // Take `n` random images
-            .Select(image => image.Id.ToString())
-            .ToArray();
-
-        return Result.Ok(randomIds);
-    }
+    [HttpGet("get-image-options/{n?}")]
+    // Exposes GetRandomImages request
+    public async Task<Result<ImageDto[]>> GetImages(int n=3)
+        => await mediator.Send(new GetRandomImages.Request(n));
 
     [HttpPost("upload")]
     public async Task<IActionResult> UploadImage([FromForm] IFormFile imageUpload, [FromForm] string guessword, [FromForm] string shapesJson)

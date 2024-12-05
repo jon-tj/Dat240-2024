@@ -19,6 +19,7 @@ public class SinglePlayerModel : PageModel {
     // Since the endpoint is authorized, we will technically not get an error here :)
     public string UserName => User!.FindFirst(ClaimTypes.Name)?.Value!;
     public string UserId => User!.FindFirst(ClaimTypes.NameIdentifier)?.Value!;
+    public Guid PlayerId=Guid.Empty;
     public string Errors="";
     public Guid GameId = Guid.Empty;
     [BindProperty]
@@ -37,6 +38,20 @@ public class SinglePlayerModel : PageModel {
             return RedirectToPage("/login");
         }
         GameId = getUserResult.Value.ActiveGameId;
+        var getPlayerResult = await _mediator.Send(new GetPlayerByUserId.Request(getUserResult.Value.Id));
+        if(getPlayerResult.IsFailed){
+            _logger.LogInformation($"User {UserName} was not part of game! Redirected to index to join game properly.");
+            return RedirectToPage("/index");
+        }
+
+        // Double check that the player is in the correct game
+        if(GameId != getPlayerResult.Value.GameId){
+            _logger.LogInformation($"User {UserName} was not part of game! Redirected to index to join game properly.");
+            return RedirectToPage("/index");
+        }
+        
+        PlayerId = getPlayerResult.Value.Id;
+
         return null;
     }
     public async Task<IActionResult?> LoadGame(){

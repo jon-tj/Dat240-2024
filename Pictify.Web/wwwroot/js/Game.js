@@ -4,10 +4,13 @@ class Game{
         this.canvasOverlay = document.getElementById(canvasOverlayId);
         this.ctx = this.canvas.getContext("2d");
         this.overlayCtx = this.canvasOverlay.getContext("2d");
+
+        this.clientId = "";
         this.players = [];
 
         this.id = "";
-        this.imageId = "";
+        this.oracleImage = null;
+        
         this.imagePartIds = [];
         this.IAmOracle = false;
 
@@ -17,7 +20,6 @@ class Game{
 
     preloadImages(imageUrls) {
         const _this = this;
-        console.log(imageUrls);
         return Promise.all(
             imageUrls.map((url) => 
                 new Promise((resolve, reject) => {
@@ -79,6 +81,12 @@ class Game{
     GetPlayer(playerId){
         for(var player of this.players)
             if(player.id == playerId) return player;
+        return null;
+    }
+
+    GetClient(){
+        for(var player of this.players)
+            if(player.id == this.clientId) return player;
         return null;
     }
     

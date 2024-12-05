@@ -19,14 +19,15 @@
     <script type="text/javascript" src="~/js/Game.js"></script>
     <script type="text/javascript" src="~/js/OracleView.js"></script>
     <script type="text/javascript" src="~/js/MessageBoard.js"></script>
-    <script type="text/javascript" src="~/js/Player.js"></script>
+    <script type="text/javascript" src="~/js/Dto/Player.js"></script>
+    <script type="text/javascript" src="~/js/Dto/Image.js"></script>
     <script type="text/javascript" src="~/js/PlayerTable.js"></script>
     <script type="text/javascript" src="~/js/SignalR.js"></script>
     
 
     <script type="text/javascript" src="~/js/Draw.js" defer></script>
     <script type="text/javascript" src="~/js/main.js"
-            onload="onStart('@Model.UserName','@Model.UserId','@Model.GameId')" defer></script>
+            onload="onStart('@Model.PlayerId','@Model.GameId')" defer></script>
 </head>
 <body>
     <div class="game">
@@ -94,6 +95,10 @@
                         <button class="btn-primary short" onclick="onBecomeOracle()">
                             Oracle Reveal Image
                         </button>
+                        <button class="btn-primary short" onclick="onPlayerStateReady()">
+                            Ready
+                        </button>
+                        <p>True image label: <span id="oracle-true-image-label"></span></p>
                     </div>
 
                     <div id="upload-user-image" class="hidden">

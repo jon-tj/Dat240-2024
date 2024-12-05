@@ -1,7 +1,15 @@
 class PlayerTable {
     constructor(containerElementId) {
         this.container = document.getElementById(containerElementId);
-        this.players = null;
+        this.players = []; // Set by property instead of argument since Js passes args by value instead of reference
+
+        // Set up listening on this.players so we can automatically render
+        this.checkPlayerCount = 0
+        setInterval(()=>{
+            if(this.players.length == this.checkPlayerCount) return;
+            this.checkPlayerCount = this.players.length;
+            this.render();
+        }, 250); // 4 times every second
     }
 
     clear() {
