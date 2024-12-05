@@ -2,7 +2,6 @@ using FluentResults;
 using MediatR;
 using Microsoft.EntityFrameworkCore;
 using Pictify.Features.ImageGuessingGame.Data;
-using Pictify.Features.ImageGuessingGame.Domain;
 
 namespace Pictify.Features.ImageGuessingGame.Application;
 
@@ -12,20 +11,14 @@ public class GetGameById {
         private readonly GameContext _db = db ?? throw new ArgumentNullException(nameof(db));
         public async Task<Result<GameDto>> Handle(Request request, CancellationToken cancellationToken)
         {
-            if (_db.Games == null)
-            {
-                return Result.Fail("Games collection is null");
-            }
-
-            Game? game = await _db.Games
-                .Where(o => o.Id == request.GameId)
-                .SingleOrDefaultAsync(cancellationToken);
-
-            if(game is null){
-                return Result.Fail($"Could not find game {request.GameId}");
-            }
+            var game = await _db.Games
+                .SingleOrDefaultAsync(g => g.Id == request.GameId, cancellationToken);
             
-            return Result.Ok(new GameDto(game));
+            return game switch
+            {
+                null => Result.Fail<GameDto>($"Game with id {request.GameId} not found."),
+                _ => Result.Ok(new GameDto(game))
+            };
         }
     }
 }
