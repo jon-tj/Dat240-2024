@@ -21,10 +21,11 @@ public class Game : BaseEntity<Guid> {
     public int NumberOfRoundsToPlay { get; set; } = 1;
     public int CurrentRoundNumber { get; set; } = 1;
     public List<PlayerUserIdentity> Identities { get; protected set; } = new ();
-    public int PlayerOracleIndex { get; protected set; } = 0;
+    public Guid OraclePlayerId { get; set; } = Guid.Empty;
     
     // The number of bots should not change the player count we're allowed to have :)
-    public bool HasVacantSpot => Identities.Count - NumberOfBots < MaxPlayerCount;
+    public bool HasVacantSpot => NumberOfPlayers < MaxPlayerCount;
+    public int NumberOfPlayers => Identities.Count - NumberOfBots;
     
     private GameState _state = GameState.Ready;
     public GameState State {
@@ -38,6 +39,10 @@ public class Game : BaseEntity<Guid> {
     }
     private readonly List<Guid> _imageIds = [];
     public Guid CurrentImageId => _imageIds.LastOrDefault();
+    public void SelectGameImage(Guid imageId){
+        _imageIds.Add(imageId);
+        AddDomainEvent(new GameImageSelectedEvent(Id, CurrentImageId));
+    }
 
     private List<Guid> _guessedImagePartIds = [];
 
@@ -90,12 +95,32 @@ public class Game : BaseEntity<Guid> {
         if(!playerFound)
             return Result.Fail("Player not in game");
         
-        if (Identities.Count == 0 && State != GameState.Ended)
+        if (NumberOfPlayers == 0 && State != GameState.Ended)
             State = GameState.Zombie;
 
         AddDomainEvent(new PlayerLeftGameEvent(Id, playerId, userId));
 
         return Result.Ok();
+    }
+
+    public enum OracleElectionMode{
+        MustBeBot,
+        AnyPlayer
+    }
+    public void ElectNewOracle(OracleElectionMode electionMode){
+        IEnumerable<Guid> candidateOracles;
+        switch(electionMode){
+            case OracleElectionMode.MustBeBot:
+                candidateOracles = Identities.Where(i=>i.PlayerId!=OraclePlayerId && !i.IsHuman).Select(i=>i.PlayerId);
+                break;
+            default:
+                candidateOracles = Identities.Where(i=>i.PlayerId!=OraclePlayerId).Select(i=>i.PlayerId);
+                break;
+        }
+
+        if(candidateOracles.Count()<=1) return;
+        Random r = new();
+        OraclePlayerId = candidateOracles.Skip(r.Next(candidateOracles.Count())).First();
     }
 
     public void StartNextRound(){

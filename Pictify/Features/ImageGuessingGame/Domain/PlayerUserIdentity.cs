@@ -13,4 +13,5 @@ public record PlayerUserIdentity{
         UserId = player.UserId ?? Guid.Empty;
     }
     public PlayerUserIdentity(){}
+    public bool IsHuman => PlayerId != Guid.Empty;
 }

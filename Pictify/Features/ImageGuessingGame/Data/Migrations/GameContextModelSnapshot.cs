@@ -39,10 +39,10 @@ namespace Pictify.Features.ImageGuessingGame.Data.Migrations
                     b.Property<int>("NumberOfRoundsToPlay")
                         .HasColumnType("INTEGER");
 
-                    b.Property<bool>("OracleRotate")
-                        .HasColumnType("INTEGER");
+                    b.Property<Guid>("OraclePlayerId")
+                        .HasColumnType("TEXT");
 
-                    b.Property<int>("PlayerOracleIndex")
+                    b.Property<bool>("OracleRotate")
                         .HasColumnType("INTEGER");
 
                     b.Property<int>("State")
