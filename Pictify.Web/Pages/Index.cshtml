@@ -1,93 +1,150 @@
 ﻿@page
+@using Pictify.Features.ImageGuessingGame.Domain
 @model IndexModel
 @{
     ViewData["Title"] = "Home Page";
 }
 
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <link rel="stylesheet" href="~/css/style.css" asp-append-version="true"/>
-    <link rel="stylesheet" href="~/css/game.css" asp-append-version="true"/>
-</head>
-
-@if(@Model.Errors is not ""){
-    <div class="error">
-        @Model.Errors
-    </div>
-}
-
-<div class="text-center">
-    <h1 class="display-4">Welcome to the Image Guessing Game!</h1>
-    <p>Welcome, @Model.Username! <em>Ready to play?</em></p>
-    @if(Model.UserActiveGame is null){
-        <form method="post" asp-page-handler="CreateGame">
-            <button class="btn-primary short">Host game</button>
-            <input type="hidden" name="gameName" value="@Model.Username's game">
-        </form>
-    }else{
-        <form method="post" asp-page-handler="JoinGame">
-            <button class="btn-primary short">Go to @Model.UserActiveGame.Name</button>
-            <input type="hidden" name="gameId" value="@Model.UserActiveGame.Id">
-        </form>
+<div class="container py-4">
+    @if (Model.Errors is not "")
+    {
+        <div class="alert alert-danger">
+            ⚠️ @Model.Errors
+        </div>
     }
 
-    <hr>
-    <br>
-        
+    <div class="text-center mb-5">
+        <h1 class="display-4 mb-4">🔍 Welcome to Pictify! 🖼️</h1>
+        <p class="lead">
+            Hey there, <span class="fw-bold">@Model.Username</span>!👋 
+            <em>Ready to become the ultimate image detective? </em> 🕵️
+        </p>
 
-    <h2>Available Games</h2>
-    
-    <!--
-        <table class="table" style="height:3.5em; position:sticky; top:2.5em; background-color: white;">
-            <thead>
-                <tr>
-                    <th>#</th>
-                    <th>Name</th>
-                    <th>Player Count</th>
-                    <th>State</th>
-                    <th></th>
-                </tr>
-            </thead>
-        </table>
-            -->
-    
-    <img src="~/img/cute-star.png" title="Have a great day" style="height:5em; position:absolute;top:10em; left:10em;">
+        @if (Model.UserActiveGame is null)
+        {
+            <form method="post" asp-page-handler="CreateGame" class="mt-4">
+                <button class="btn btn-primary btn-lg">
+                    ✨ Start New Game 🎲
+                </button>
+                <input type="hidden" name="gameName" value="@Model.Username's game">
+            </form>
+        }
+        else
+        {
+            <form method="post" asp-page-handler="JoinGame" class="mt-4">
+                <button class="btn btn-primary btn-lg">
+                    🎮 Return to @Model.UserActiveGame.Name 🔄
+                </button>
+                <input type="hidden" name="gameId" value="@Model.UserActiveGame.Id">
+            </form>
+        }
+    </div>
 
-    <div class="games-overview">
-        <table class="table">
-            <thead>
-                <tr>
-                    <th>#</th>
-                    <th>Name</th>
-                    <th>Player Count</th>
-                    <th>Round</th>
-                    <th>Oracle rotate mode</th>
-                    <th></th>
-                </tr>
-            </thead>
-            <tbody>
-                @for (var i = 0; i < Model.AvailableGames.Length; i++)
-                {
-                    var game = Model.AvailableGames[i];
-                    @if(game.HasVacantSpot){
-                        <tr class="@(i % 2 == 0 ? "dark" : "light") unselectable">
-                            <td>@(i + 1)</td>
-                            <td>@game.Name</td>
-                            <td>@game.PlayerIds.Length / @game.MaxPlayerCount</td>
-                            <td>@(game.State==Pictify.Features.ImageGuessingGame.Domain.Game.GameState.Ready?"Not started yet":$"{@game.CurrentRoundNumber} / {@game.NumberOfRoundsToPlay}")</td>
-                            <td>@(game.OracleRotate?"Rotate":"Don't rotate")</td>
-                            <td>
-                                <form method="post" asp-page-handler="JoinGame">
-                                    <button class="btn-primary short">Join</button>
-                                    <input type="hidden" name="gameId" value="@game.Id">
-                                </form>
+    <div class="card shadow-sm">
+        <div class="card-header d-flex justify-content-between align-items-center">
+            <h3 class="mb-0">🎲 Active Games 🎮</h3>
+            <small class="text-muted">Pick a game to join! 🎯</small>
+        </div>
+        <div class="card-body p-0">
+            <div class="table-responsive games-overview">
+                <table class="table table-hover mb-0">
+                    <thead class="bg-light">
+                    <tr>
+                        <th class="ps-4">🔢</th>
+                        <th>🎲 Game Name</th>
+                        <th>👥 Players</th>
+                        <th>🎮 Status</th>
+                        <th>👁️ Oracle Mode</th>
+                        <th class="text-end pe-4">Join? 🎮</th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    @if (Model.AvailableGames.Length == 0)
+                    {
+                        <tr>
+                            <td colspan="6" class="text-center py-5">
+                                <p class="mb-0 text-muted">
+                                    <i class="bi bi-controller fs-1 d-block mb-3"></i>
+                                    No games yet! Be the first to start one! 🎲✨
+                                </p>
                             </td>
                         </tr>
                     }
-                }
-            </tbody>
-        </table>
-    </div>
+                    else
+                    {
+                        @for (var i = 0; i < Model.AvailableGames.Length; i++)
+                        {
+                            var game = Model.AvailableGames[i];
+                            <tr class="@(i % 2 == 0 ? "dark" : "light") unselectable">
+                                <td class="ps-4">@(i + 1) </td>
+                                <td>📍 @game.Name</td>
+                                <td>
+                                    <span class="badge bg-primary">
+                                        👥 @game.PlayerIds.Length / @game.MaxPlayerCount
+                                    </span>
+                                </td>
+                                <td>
+                                    @switch (game.State)
+                                    {
+                                        case Game.GameState.Ready:
+                                            <span class="badge bg-secondary">⏳ Not started</span>
+                                            break;
 
+                                        case Game.GameState.InProgress:
+                                            <span class="badge bg-info">
+                                                🎯 Round @game.CurrentRoundNumber / @game.NumberOfRoundsToPlay
+                                            </span>
+                                            break;
+
+                                        case Game.GameState.Ended:
+                                            <span class="badge bg-success">
+                                                🏁 Game Completed
+                                            </span>
+                                            break;
+
+                                        case Game.GameState.Zombie:
+                                            // Don't display zombie games
+                                            break;
+                                        default:
+                                            <span class="badge bg-danger">❌ Unknown</span>
+                                            break;
+                                    }
+                                </td>
+                                <td>
+                                    @if (game.OracleRotate)
+                                    {
+                                        <span class="badge bg-success">🔄 Rotating</span>
+                                    }
+                                    else
+                                    {
+                                        <span class="badge bg-warning">📍 Fixed</span>
+                                    }
+                                </td>
+                                <td class="text-end pe-4">
+                                    @if (game.HasVacantSpot)
+                                    {
+                                        <form method="post" asp-page-handler="JoinGame" class="d-inline">
+                                            <button class="btn btn-primary btn-sm">
+                                                ➡️ Join Now! 🎮
+                                            </button>
+                                            <input type="hidden" name="gameId" value="@game.Id">
+                                        </form>
+                                    }
+                                    else
+                                    {
+                                        <span class="badge bg-danger">⛔ Full</span>
+                                    }
+                                </td>
+                            </tr>
+                        }
+                    }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="position-fixed end-0 p-3 spinning-star" style="bottom: 80px; z-index: 5">
+    <img src="~/img/cute-star.png" alt="Have a great day" class="img-fluid blink" style="height: 100px;">
 </div>

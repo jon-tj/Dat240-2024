@@ -25,3 +25,33 @@ html {
   white-space: nowrap;
   line-height: 60px; 
 }
+
+/* Star spinning and blinking animations */
+.spinning-star {
+  animation: spin 10s linear infinite;
+}
+
+.spinning-star img.blink {
+  animation: blink 2s ease-in-out infinite;
+}
+
+@keyframes spin {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes blink {
+  0% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.3;
+  }
+  100% {
+    opacity: 1;
+  }
+}
