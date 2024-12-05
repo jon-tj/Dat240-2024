@@ -21,8 +21,8 @@ public class UserDto
     public UserDto(User user)
     {
         Id = user.Id;
-        Username = user.Username.ToString();
-        Email = user.Email.ToString();
+        Username = user.Username.Value;
+        Email = user.Email.Value;
         RegisterDate = user.RegisterDate;
         ActiveGameId = user.ActiveGameId;
     }
