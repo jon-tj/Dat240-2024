@@ -13,7 +13,6 @@ namespace Pictify.Hubs;
 
 public class ChatHub(IMediator mediator, ILogger<ChatHub> logger) : Hub 
 {
-    
     string UserName => Context.User!.FindFirst(ClaimTypes.Name)?.Value!;
     Guid UserId => new Guid(Context.User!.FindFirst(ClaimTypes.NameIdentifier)?.Value!);
     
