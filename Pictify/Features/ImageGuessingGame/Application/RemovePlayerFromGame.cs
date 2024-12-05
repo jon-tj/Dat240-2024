@@ -19,7 +19,7 @@ public class RemovePlayerFromGame
                 return Result.Fail("Games collection is null");
 
             var game = await _db.Games
-                .FindAsync(new object[] { request.GameId }, cancellationToken);
+                .FindAsync([request.GameId], cancellationToken);
 
             if (game is null)
                 return Result.Fail($"Could not find game {request.GameId}");
