@@ -7,10 +7,11 @@ using Pictify.Features.ImageGuessingGame.Application;
 using Pictify.Features.Users.Application;
 using Pictify.Features.Players.Application;
 using Pictify.Features.Images.Application.Services;
+using Microsoft.Extensions.Logging;
 
 namespace Pictify.Hubs;
 
-public class ChatHub(IMediator mediator) : Hub
+public class ChatHub(IMediator mediator, ILogger<ChatHub> logger) : Hub 
 {
     
     string UserName => Context.User!.FindFirst(ClaimTypes.Name)?.Value!;
@@ -56,14 +57,33 @@ public class ChatHub(IMediator mediator) : Hub
         }
     }
 
-    public async Task SendPlayerReady(){
-        var pl = await mediator.Send(new GetPlayerByUserId.Request(UserId));
-        if(pl.IsFailed || pl.Value is null){
-            Console.WriteLine($"Player for user {UserId} not found");
-            return;
+    public async Task PlayerStateChange(string playerId, string state)
+    {
+        try
+        {
+            if (!Guid.TryParse(playerId, out var playerGuid))
+            {
+                logger.LogWarning($"Invalid playerId: {playerId}");
+                return;
+            }
+
+            var result = await mediator.Send(new PlayerStateChange.Request(playerGuid, state));
+
+            if (result.IsFailed)
+            {
+                logger.LogWarning($"Failed to update player state: {result.Errors[0].Message}");
+                return;
+            }
+
+            await Clients.All.SendAsync("ReceivePlayerStateChange", playerId, state);
         }
-        await Clients.All.SendAsync("PlayerReady", pl.Value.Id);
+        catch (Exception ex)
+        {
+            logger.LogWarning($"Error in PlayerStateChange: {ex.Message}");
+            await Clients.Caller.SendAsync("Error", "An unexpected error occurred.");
+        }
     }
+
     public async Task SendMessage(string message)
     {
         // Sending a message is the same as guessing.
