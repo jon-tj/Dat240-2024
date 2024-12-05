@@ -39,9 +39,10 @@ class Draw {
         const img = new Image();
         img.onload = function () {
             const { width, height } = img;
-    
+            
             // Resize canvas and overlay once
-            if (scaleCanvas) {
+            if (width != game.canvas.width || height != game.canvas.height) {
+                // if (scaleCanvas) {
                 game.canvas.width = width;
                 game.canvas.height = height;
                 game.canvasOverlay.width = width;
