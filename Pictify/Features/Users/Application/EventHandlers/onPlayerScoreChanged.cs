@@ -1,5 +1,6 @@
 using MediatR;
 using Microsoft.Extensions.Logging;
+using Pictify.Features.ImageGuessingGame.Application.Events;
 using Pictify.Features.Players.Application.Events;
 using Pictify.Features.Users.Data;
 

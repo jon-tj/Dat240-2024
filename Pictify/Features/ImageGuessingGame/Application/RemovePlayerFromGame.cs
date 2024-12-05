@@ -2,6 +2,7 @@ using FluentResults;
 using MediatR;
 using Pictify.Features.ImageGuessingGame.Data;
 using Pictify.Features.ImageGuessingGame.Domain;
+using Pictify.Features.Players.Application;
 
 namespace Pictify.Features.ImageGuessingGame.Application;
 

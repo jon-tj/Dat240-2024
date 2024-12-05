@@ -2,13 +2,16 @@ using FluentResults;
 using MediatR;
 using Microsoft.AspNetCore.Mvc;
 using Pictify.Features.Images.Application;
+using Pictify.Features.Images.Application.Services;
+using Pictify.Features.Images.Data;
+using Pictify.Features.Images.Domain;
 
 namespace Pictify.Web.Controllers;
 
 
-[ApiController] 
-[Route("api/[controller]")] 
-public class Image(IMediator mediator, IConfiguration configuration, IWebHostEnvironment env) : Controller
+[ApiController]  // Add this attribute
+[Route("api/[controller]")]  // Change route to be more RESTful
+public class Image(IMediator mediator, IConfiguration configuration, IWebHostEnvironment env, ImageContext db) : Controller
 {
     private readonly string _imageBasePath = configuration["ImageBasePath"] 
                                              ?? throw new ArgumentNullException("ImageBasePath is not set in the configuration");

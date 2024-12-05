@@ -1,6 +1,8 @@
 using MediatR;
+using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore;
 using Pictify.Features.Users.Domain;
+using Microsoft.AspNetCore.Identity;
 using Pictify.SharedKernel;
 
 namespace Pictify.Features.Users.Data;
@@ -14,7 +16,7 @@ public class UserContext : DbContext
         _mediator = mediator;
     }
 
-    public DbSet<User> Users { get; set; } = null!;
+    public DbSet<User> Users { get; set; }
     
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {

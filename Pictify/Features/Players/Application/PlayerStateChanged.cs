@@ -1,6 +1,7 @@
 using FluentResults;
 using MediatR;
 using Microsoft.EntityFrameworkCore;
+using Pictify.Features.Players.Application;
 using Pictify.Features.Players.Domain;
 using Pictify.Features.Players.Data;
 
