@@ -7,7 +7,7 @@ namespace Pictify.Features.ImageGuessingGame.Data;
 
 public class GameContext(DbContextOptions<GameContext> options, IMediator mediator) : DbContext(options)
 {
-    public DbSet<Game>? Games { get; set; }
+    public DbSet<Game> Games { get; set; }
 
     public override async Task<int> SaveChangesAsync(CancellationToken cancellationToken = default)
     {

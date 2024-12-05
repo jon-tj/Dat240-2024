@@ -7,7 +7,7 @@ namespace Pictify.Features.Players.Data;
 
 public class PlayerContext(DbContextOptions<PlayerContext> options, IMediator mediator) : DbContext(options)
 {
-    public DbSet<BasePlayer>? Players { get; set; }
+    public DbSet<BasePlayer> Players { get; set; }
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
