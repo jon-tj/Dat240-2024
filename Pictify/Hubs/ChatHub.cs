@@ -57,7 +57,7 @@ public class ChatHub(IMediator mediator, ILogger<ChatHub> logger) : Hub
         }
     }
 
-    public async Task PlayerStateChange(string playerId, string state)
+    public async Task ChangePlayerState(string playerId, string state)
     {
         try
         {
@@ -67,7 +67,7 @@ public class ChatHub(IMediator mediator, ILogger<ChatHub> logger) : Hub
                 return;
             }
 
-            var result = await mediator.Send(new PlayerStateChange.Request(playerGuid, state));
+            var result = await mediator.Send(new PlayerStateChanged.Request(playerGuid, state));
 
             if (result.IsFailed)
             {
@@ -75,11 +75,11 @@ public class ChatHub(IMediator mediator, ILogger<ChatHub> logger) : Hub
                 return;
             }
 
-            await Clients.All.SendAsync("ReceivePlayerStateChange", playerId, state);
+            await Clients.All.SendAsync("ReceivePlayerStateChanged", playerId, state);
         }
         catch (Exception ex)
         {
-            logger.LogWarning($"Error in PlayerStateChange: {ex.Message}");
+            logger.LogWarning($"Error in ChangePlayerState: {ex.Message}");
             await Clients.Caller.SendAsync("Error", "An unexpected error occurred.");
         }
     }

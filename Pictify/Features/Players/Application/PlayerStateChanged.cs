@@ -7,7 +7,7 @@ using Pictify.Features.Players.Data;
 
 namespace Pictify.Features.ImageGuessingGame.Application;
 
-class PlayerStateChange {
+class PlayerStateChanged {
     public record Request(Guid playerId, string state) : IRequest<Result>;
     public class Handler(PlayerContext db) : IRequestHandler<Request, Result> {
         private readonly PlayerContext _db = db ?? throw new ArgumentNullException(nameof(db));

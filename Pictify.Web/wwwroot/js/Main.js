@@ -91,23 +91,47 @@ function combineImageParts(imageId, partIds, ctx){
     });
 }
 
-async function onPlayerReady() {
+async function onPlayerReady1() {
     clientPlayer = game.GetClient()
-    console.log("Player not ready:", clientPlayer);
     
     clientPlayer.state = GetPlayerState(PlayerStates.Ready);
 
-    console.log("Player ready:", clientPlayer);
     
     playerTable.render();
-    connection.notifyPlayerStateChange(clientPlayer.id, clientPlayer.state)
+    connection.notifyChangePlayerState(clientPlayer.id, clientPlayer.state)
         .then(() => {
             console.log(`Server notified of readiness for player: ${clientPlayer.id}`);
-            statusMessage.popup(`${clientPlayer.name} is now ready!`);
+            statusMessage.popup(`${clientPlayer.name} is now ${clientPlayer.state}!`);
         })
         .catch((error) => {
             console.error("Failed to notify server of readiness:", error);
         });
+}
+
+async function onChangePlayerState(playerId, stateInt) {
+    const clientPlayer = game.GetClient();
+    
+    playerId = clientPlayer.id;
+    
+    const newState = GetPlayerState(stateInt);
+    
+    clientPlayer.state = newState;
+
+    playerTable.render();
+    
+    connection.notifyChangePlayerState(playerId, newState)
+        .then(() => {
+            console.log(`Server notified of state change for player: ${playerId}`);
+            statusMessage.popup(`${clientPlayer.name} is now ${clientPlayer.state}!`);
+        })
+        .catch((error) => {
+            console.error("Failed to notify server of state change:", error);
+        });
+}
+
+async function onPlayerStateReady() {
+    const clientPlayer = game.GetClient();
+    await onChangePlayerState(clientPlayer.id, 1);
 }
 
 async function onBecomeOracle() {
