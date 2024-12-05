@@ -1,23 +1,22 @@
 using Microsoft.AspNetCore.Mvc.RazorPages;
 using Microsoft.AspNetCore.Mvc;
-using Pictify.Features.Users.Application.Services;
 using System.ComponentModel.DataAnnotations;
+using MediatR;
+using Pictify.Features.Users.Application;
 
 namespace Pictify.Web.Pages
 {
-    public class RegisterModel : PageModel 
+    public class RegisterModel(IMediator mediator) : PageModel
     {
-        private readonly AuthService _authService;
-
+        private readonly IMediator _mediator = mediator;
+        
+        
         [BindProperty]
         [Required(ErrorMessage = "Username is required.")]
         public string Username { get; set; } = string.Empty;
 
         [BindProperty]
         [Required(ErrorMessage = "Password is required.")]
-        [MinLength(8, ErrorMessage = "Password must be at least 8 characters, one letter, number and sepcial chr.")]
-        [RegularExpression(@"^(?=.*[a-zA-Z])(?=.*\d)(?=.*[@$!%*?&_])[A-Za-z\d@$!%*?&_]{8,}$", ErrorMessage = "Password must..")]
-
         public string Password { get; set; } = string.Empty;
 
         [BindProperty]
@@ -25,16 +24,10 @@ namespace Pictify.Web.Pages
         [EmailAddress(ErrorMessage = "Please enter a valid email address.")]
         public string Email { get; set; } = string.Empty;
 
-        public RegisterModel(AuthService authService)
-        {
-            _authService = authService ?? throw new ArgumentNullException(nameof(authService));
-        }
-
         public IActionResult OnGet()
         {
             if (User.Identity?.IsAuthenticated == true)
             {
-    
                 return RedirectToPage("Index"); 
             }
 
@@ -53,15 +46,16 @@ namespace Pictify.Web.Pages
                 return Page();
             }
             
-            var register = new Register(Username, Password, Email);
-            var result = await _authService.RegisterAsync(register);
+            var register = new Register.Request(Username, Email, Password);
+            var result = await _mediator.Send(register);
 
             if (result.IsSuccess)
             {
                 return RedirectToPage("Login");
             }
 
-            ModelState.AddModelError(string.Empty, result.Errors.First().Message);
+            result.Errors.ForEach(e => ModelState.AddModelError(string.Empty, e.Message));
+            
             return Page();
         }
     }

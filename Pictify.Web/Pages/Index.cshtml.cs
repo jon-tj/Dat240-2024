@@ -1,13 +1,10 @@
 using System.Security.Claims;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc.RazorPages;
-using Microsoft.Extensions.Logging;
 using Microsoft.AspNetCore.Mvc;
-using Pictify.Features.Users.Application.Services;
 using Pictify.Features.ImageGuessingGame.Domain;
 using MediatR;
 using Pictify.Features.ImageGuessingGame.Application;
-using Microsoft.AspNetCore.Authentication;
 using Pictify.Features.Users.Application;
 
 namespace Pictify.Web.Pages

@@ -13,6 +13,12 @@ ViewData["Title"] = "Register";
                 </div>
                 <div class="card-body">
                     <form method="post">
+                        @if (!ModelState.IsValid)
+                        {
+                            <div class="alert alert-danger">
+                                <div asp-validation-summary="All" class="text-danger"></div>
+                            </div>
+                        }
                         
                         <div class="mb-3">
                             <label for="Username" class="form-label">Username</label>

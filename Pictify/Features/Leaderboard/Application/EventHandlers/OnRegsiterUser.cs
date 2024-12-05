@@ -2,8 +2,6 @@ using MediatR;
 using Pictify.Features.Leaderboard.Data;
 using Pictify.Features.Leaderboard.Domain;
 using Pictify.Features.Users.Application.Events;
-using Pictify.Features.Users.Application.Services;
-using Pictify.Features.Users.Domain;
 
 namespace Pictify.Features.Leaderboard.Application.EventHandlers;
 

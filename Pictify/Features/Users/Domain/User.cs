@@ -4,7 +4,7 @@ using Pictify.SharedKernel;
 
 namespace Pictify.Features.Users.Domain;
 
-public class User : BaseEntity<Guid>
+public sealed class User : BaseEntity<Guid>
 {
     public string Username { get; private set; }
     public string Email { get; private set; }
@@ -15,12 +15,12 @@ public class User : BaseEntity<Guid>
     public int Score { get; set; }
     public int NumberGamesPlayed { get; set; }
     
-    public static User Create(string username, string password, string email)
+    public static User Create(Username username, RawPassword password, Email email)
     {
         return new User(
-            username,
-            BCrypt.Net.BCrypt.HashPassword(password),
-            email
+            username.Value,
+            BCrypt.Net.BCrypt.HashPassword(password.Value),
+            email.Value
         );
     }
     
@@ -37,9 +37,8 @@ public class User : BaseEntity<Guid>
         AddDomainEvent(new UserCreatedEvent(new UserDto(Id, Username, Email, RegisterDate)));
     }
     
-    public bool VerifyPassword(string password)
+    public bool VerifyPassword(RawPassword password)
     {
-        Console.WriteLine("PASSWORD HASH:"+PasswordHash);
-        return BCrypt.Net.BCrypt.Verify(password, PasswordHash);
+        return BCrypt.Net.BCrypt.Verify(password.Value, PasswordHash);
     }
 }
