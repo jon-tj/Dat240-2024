@@ -1,30 +1,17 @@
-using Pictify.Features.Players.Application;
-using Pictify.Features.Players.Application.Events;
+using Pictify.Features.ImageGuessingGame.Application;
+using Pictify.Features.ImageGuessingGame.Application.Events;
+using Pictify.Features.ImageGuessingGame.Application.Services;
 using Pictify.Features.Players.Application.Services;
 using Pictify.SharedKernel;
 
-namespace Pictify.Features.Players.Domain;
-
-/// <summary>
-/// Represents a base player in the game, holding the common properties and methods for all players (human and bots).
-/// </summary>
-public enum PlayerState{
-    NotReady,
-    Ready,
-    Guessing,
-    Oracle,
-    Spectating,
-    Left
-}
+namespace Pictify.Features.ImageGuessingGame.Domain;
 
 public abstract class BasePlayer : BaseEntity<Guid>
 {
+    public Guid GameId {get;set;}
     public static int NumberGuessesPerRound = 3;
-    public Guid GameId { get; init; }
-
     public Guid? UserId { get; init; }
-    public bool IsHuman => UserId is not null;
-
+    public abstract bool IsHuman { get; }
     public int GuessesLeft { get; set; }
 
     public IOracleService? OracleService;
@@ -47,16 +34,16 @@ public abstract class BasePlayer : BaseEntity<Guid>
             _state = value;
             AddDomainEvent(new PlayerStateChangedEvent(new PlayerDto(this), oldState));
             if(value==PlayerState.Oracle && OracleService is not null){
-                OracleService.OnBecomeOracle(GameId, Id);
+                OracleService.OnBecomeOracle(GameId);
             }
         }
     }
 
-    protected BasePlayer(string name, Guid gameId, Guid? userId=null, PlayerState state=PlayerState.NotReady)
+    protected BasePlayer(string name, Guid? userId=null, PlayerState state=PlayerState.NotReady)
     {
         Name = name;
-        GameId = gameId;
         UserId = userId;
         _state = state; // Avoid initial state event
     }
+    public BasePlayer(){} // Empty constructor for EF
 }

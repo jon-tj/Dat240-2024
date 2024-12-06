@@ -14,14 +14,6 @@ using Pictify.SharedKernel;
 
 namespace Pictify.Features.Users.Application;
 
-/// <summary>
-/// Handles the login process for users, including user authentication and token generation.
-/// </summary>
-/// <remarks>
-/// This service is responsible for authenticating a user based on their credentials. It verifies the username 
-/// and password, and if valid, generates a JSON Web Token (JWT) for further authenticated requests. The class also
-/// includes measures to prevent timing attacks during the login process.
-/// </remarks>
 public class Login 
 {
     public record Request(string Username, string Password) : IRequest<Result<string>>;

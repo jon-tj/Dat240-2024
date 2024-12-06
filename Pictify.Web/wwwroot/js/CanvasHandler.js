@@ -1,3 +1,7 @@
+/**
+ * Handles canvas drawing operations, including image uploads, mouse interactions,
+ * and storing drawn shapes.
+ */
 class CanvasHandler {
     constructor() {
         this.canvas = document.getElementById("game-canvas");
@@ -32,7 +36,11 @@ class CanvasHandler {
             });
         });
     }
-
+    /**
+     * Returns the mouse position on the canvas overlay based on the event.
+     * @param {Event} event - The mouse event.
+     * @returns {Object} An object containing the x and y coordinates.
+     */
     getMousePos(event) {
         // Get mouse position on canvas
         let canvasWidthRatio = this.canvasOverlay.width / this.canvasOriginalWidth;
@@ -46,7 +54,12 @@ class CanvasHandler {
         pos.y = Math.min(Math.max(0, pos.y), this.canvasOverlay.height);
         return pos;
     }
-
+    /**
+     * Returns an array of points between two given points.
+     * @param {Object} p1 - The first point {x, y}.
+     * @param {Object} p2 - The second point {x, y}.
+     * @returns {Array} An array of points between p1 and p2.
+     */
     getPointsBetween(p1, p2) {
         // Canvas mouse movement isnt ran enough to remember all pixels moved over, so we have to find those between.
         let x1 = p1.x, y1 = p1.y;
@@ -77,7 +90,10 @@ class CanvasHandler {
     
         return points;
     }
-
+    /**
+     * Starts the drawing process on mouse down and mouse move events.
+     * Stores drawn shapes when the mouse is released.
+     */
     async DrawOnMouseDown() {
         const _this = this;
         document.addEventListener("mousedown", function() { 
@@ -90,9 +106,6 @@ class CanvasHandler {
                 return;
             }
 
-            // if (game.GetClient().state != PlayerStates.OracleDrawing) {
-            //     return;
-            // }
             _this.mouse.canvasDrawing = false;
             const m = _this.getMousePos(event);
 
@@ -127,10 +140,6 @@ class CanvasHandler {
                 return;
             }
 
-            // if (game.GetClient().state != PlayerStates.OracleDrawing) {
-            //     return;
-            // }
-
             const m = _this.getMousePos(event);
             
             if (_this.newShape.length === 0) {
@@ -150,7 +159,10 @@ class CanvasHandler {
         });
         
     }
-
+    /**
+     * Stores drawn shapes by categorizing them based on their color.
+     * The shape data is then stored in `colorShapesData`.
+     */
     storeShapes() {
         const imageData = this.canvasOverlayCtx.getImageData(0, 0, this.canvasOverlay.width, this.canvasOverlay.height).data;
 

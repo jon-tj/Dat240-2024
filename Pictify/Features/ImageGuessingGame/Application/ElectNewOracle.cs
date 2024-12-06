@@ -5,9 +5,6 @@ using Pictify.Features.ImageGuessingGame.Data;
 
 namespace Pictify.Features.ImageGuessingGame.Application;
 
-/// <summary>
-/// Elects a new oracle for the game with the specified election mode (MustBeBot or AnyPlayer).
-/// </summary>
 public class ElectNewOracle {
     public record Request(Guid GameId, OracleElectionMode ElectionMode) : IRequest<Result<Guid>>;
     public class Handler(GameContext db) : IRequestHandler<Request, Result<Guid>> {
@@ -16,11 +13,10 @@ public class ElectNewOracle {
         {
             var game = await _db.Games
                 .SingleOrDefaultAsync(g => g.Id == request.GameId, cancellationToken);
-            if(game is null){
+            if(game is null)
                 return Result.Fail("No game found!");
-            }
-            game.ElectNewOracle(request.ElectionMode);
-            return Result.Ok(game.OraclePlayerId);
+
+            return game.ElectNewOracle(request.ElectionMode);
         }
     }
 }

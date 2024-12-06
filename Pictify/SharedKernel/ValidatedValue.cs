@@ -2,6 +2,7 @@ using FluentResults;
 
 namespace Pictify.SharedKernel;
 
+// TODO: This is a work in progress
 public interface Validated { }
 public interface Unvalidated { }
 

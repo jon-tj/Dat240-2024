@@ -1,6 +1,6 @@
-using Pictify.Features.Players.Domain;
+using Pictify.Features.ImageGuessingGame.Domain;
 
-namespace Pictify.Features.Players.Application;
+namespace Pictify.Features.ImageGuessingGame.Application;
 
 public class PlayerDto{
     public string Name { get; set; }
