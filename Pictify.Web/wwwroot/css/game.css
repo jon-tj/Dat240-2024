@@ -115,6 +115,10 @@ section.message{
     overflow: hidden;
 }
 
+.player-name {
+    font-weight: bold;
+}
+
 section.message> header{
     position:relative;
     background-color: var(--smoke);

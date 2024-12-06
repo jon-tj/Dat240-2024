@@ -113,6 +113,9 @@ class SignalR{
     }
 
     say(message){
+        if (message == null || message.trim() == "") {
+            return;
+        }
         return this.connection.invoke("SendMessage", message.trim());
     }
 
