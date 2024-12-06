@@ -24,7 +24,7 @@ function onStart(playerId, gameId){
 
     connection.onAllImagePartsReceived = (sources) => {
         if (game.GetClient().state == PlayerStates.Oracle) {
-            Draw.images(sources, game, scaleCanvas = true, opacity = 0.3);
+            Draw.images(sources, game, scaleCanvas = true, opacity = 0.4, variance=0.35);
             imagePartOracleReveal.preloadImages(sources);
         }
     }

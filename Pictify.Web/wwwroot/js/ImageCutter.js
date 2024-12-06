@@ -86,6 +86,10 @@ class ImageCutter {
                 return;
             }
 
+            // if (game.GetClient().state != PlayerStates.OracleDrawing) {
+            //     return;
+            // }
+
             mouse.canvasDrawing = false;
             const m = ImageCutter.getMousePos(event);
 
@@ -119,6 +123,10 @@ class ImageCutter {
             if (!mouse.canvasDrawing) {
                 return;
             }
+
+            // if (game.GetClient().state != PlayerStates.OracleDrawing) {
+            //     return;
+            // }
 
             const m = ImageCutter.getMousePos(event);
             

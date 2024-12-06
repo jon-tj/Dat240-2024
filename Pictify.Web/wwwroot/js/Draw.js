@@ -34,7 +34,7 @@ class Draw {
         }
     }
     
-    static images(sources, game, scaleCanvas = true, opacity = 0.9) {
+    static images(sources, game, scaleCanvas = true, opacity = 0.9, variance = 0) {
         // Draw several images
         const img = new Image();
         img.onload = function () {
@@ -55,8 +55,12 @@ class Draw {
                 imgOverlay.onload = function () {
                     const x = (game.canvas.width - imgOverlay.width) / 2; // Center horizontally
                     const y = (game.canvas.height - imgOverlay.height) / 2; // Center vertically
-                    game.ctx.globalAlpha = opacity;
+
+                    // To distinguish between images, we may want to vary the opacity 
+                    const newOpacity = opacity + Math.random() * 2 * variance - variance;
+                    game.ctx.globalAlpha = newOpacity;
                     game.ctx.drawImage(imgOverlay, x, y, imgOverlay.width, imgOverlay.height);
+                    
                 };
                 imgOverlay.src = "../" + source;
             });
