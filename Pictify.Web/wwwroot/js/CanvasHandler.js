@@ -3,9 +3,9 @@
  * and storing drawn shapes.
  */
 class CanvasHandler {
-    constructor() {
-        this.canvas = document.getElementById("game-canvas");
-        this.canvasOverlay = document.getElementById("game-canvas-overlay");
+    constructor(canvasId, canvasOverlayId) {
+        this.canvas = document.getElementById(canvasId);
+        this.canvasOverlay = document.getElementById(canvasOverlayId);
         this.canvasCtx = this.canvas.getContext("2d");
         this.canvasOverlayCtx = this.canvasOverlay.getContext("2d");
         this.canvasOriginalHeight = this.canvas.height;

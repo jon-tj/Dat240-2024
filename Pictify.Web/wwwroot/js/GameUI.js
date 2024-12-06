@@ -28,10 +28,9 @@ class GameUI {
         this.imageUploadForm.uploadUserImageButton.onclick = this.onUploadUserImage.bind(this);
         this.readyPlayerButton.onclick = this.onReadyPlayer.bind(this);
         this.sendMessageButton.onclick = this.sendMessage.bind(this);
-
-        document.addEventListener("DOMContentLoaded", this.onDOMContentLoaded.bind(this));
-
+        
         this.oracleView.imageClicked = this.onOracleImageClick.bind(this);
+        document.addEventListener("DOMContentLoaded", this.onDOMContentLoaded.bind(this));
     }
 
     initConnectionListeners() {
@@ -39,7 +38,6 @@ class GameUI {
         this.connection.onGetImageParts = this.onGetImageParts.bind(this);
         this.connection.onGuessedCorrect = this.onGuessedCorrect.bind(this);
         this.connection.onPlayerStateChanged = this.onPlayerStateChanged.bind(this);
-        // this.connection.onImageClicked = this.onOracleImageClick.bind(this);
     }
 
     onStart(playerId, gameId) {
@@ -200,8 +198,6 @@ class GameUI {
 
     leaveGame(gameId) {
         this.game.id = gameId;
-        const clientPlayer = this.game.GetClient();
-        const clientPlayerId = clientPlayer.id;
         this.connection.leave()
             .then(() => {
                 window.location.href = "/";
