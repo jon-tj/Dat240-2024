@@ -14,7 +14,7 @@ public class BotOracleService(IMediator mediator):IOracleService{
         return img.Value.First().Id;
     }
     public async Task<Guid> SelectImagePart(Guid imageId){
-        var parts = await _mediator.Send(new GetFragmentIds.Request(imageId));
+        var parts = await _mediator.Send(new GetImagePartIds.Request(imageId));
         if(parts.IsFailed){
             Console.WriteLine("Failed get image parts as oracle!!");
             return Guid.Empty;

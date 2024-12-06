@@ -22,12 +22,11 @@ namespace Pictify.Web.Hubs;
 /// 
 /// Available functions:
 /// <list type="bullet">
-///     <item> PlayerJoin() -> PlayerDto newPlayer, PlayerDto[] playersInGame </item>
-///     <item> PlayerLeave() -> PlayerDto </item>
-///     <item> GetPlayers() -> PlayerDto[] </item>
-///     <item> ChangePlayerState(state) -> PlayerDto </item>
-///     <item> SendMessage(message) -> MessageDto </item>
-///     <item> SendStatusMessage(message) -> MessageDto </item>
+///     <item> PlayerJoin() -> PlayerJoined:PlayerDto, GetPlayers:PlayerDto[] </item>
+///     <item> PlayerLeave() -> PlayerLeft:PlayerDto </item>
+///     <item> GetPlayers() -> GetPlayers:PlayerDto[] </item>
+///     <item> SetPlayerState(state) -> PlayerStateChanged:PlayerDto </item>
+///     <item> SendMessage(body, type, audience) -> GetMessage:MessageDto </item>
 ///     <item> GetAllImageParts(imageId) -> imagePartId[] </item>
 ///     <item> RevealImagePart(imageId, imagePartId) -> imagePartId </item>
 ///     <item> StartNextRound() -> MessageDto </item>
@@ -62,7 +61,7 @@ public class ChatHub(IMediator mediator, ILogger<ChatHub> logger) : Hub
         var player = await GetPlayer();
         if (player.IsFailed) return;
         
-        await Clients.All.SendAsync("PlayerJoined", player);
+        await Clients.All.SendAsync("PlayerJoined", player.Value);
         GetPlayers();
         logger.LogInformation($"User {UserName} connected to game!");
     }
@@ -80,7 +79,7 @@ public class ChatHub(IMediator mediator, ILogger<ChatHub> logger) : Hub
             return;
         }
         
-        await Clients.All.SendAsync("PlayerLeft", player);
+        await Clients.All.SendAsync("PlayerLeft", player.Value);
         logger.LogInformation($"User {UserName} left game!");
     }
     
@@ -145,68 +144,32 @@ public class ChatHub(IMediator mediator, ILogger<ChatHub> logger) : Hub
                 var imageId = await oracleService.SelectGameImage();
                 var setRes = await mediator.Send(new SelectGameImage.Request(game.Value.Id,imageId));
                 await RevealImagePart(imageId.ToString(), (await oracleService.SelectImagePart(imageId)).ToString());
-                await SendStatusMessage(false, "Oracle revealed an image part! Guess away!");
+                await SendMessage(
+                    "Oracle revealed an image part! Guess away!",
+                    (int)MessageDto.Type.Status,
+                    (int)MessageDto.Audience.All
+                );
             }
             
             await Clients.All.SendAsync("PlayerStateChanged", oracle.Value, PlayerState.Oracle);
         }
     }
-
-    public async Task SendMessage(string message)
-    {
-        // Sending a message is the same as guessing.
-        var pl = await mediator.Send(new GetPlayerByUserId.Request(UserId));
-        if(pl.IsFailed){
-            logger.LogError($"Player for user {UserId} not found");
-        }else{
-            
-            var game = await mediator.Send(new GetGameById.Request(pl.Value.GameId));
-            if(game.IsFailed){
-                logger.LogError($"Could not find game {pl.Value.GameId}");
-            }else{
-                // Cannot guess the label if the image has not been chosen
-                if(game.Value.CurrentImageId != Guid.Empty){
-                    var img = await mediator.Send(new GetImageById.Request(game.Value.CurrentImageId));
-                    int guessesLeft = 0;
-                    if(img.IsFailed){
-                        logger.LogError($"Could not find image {game.Value.CurrentImageId}");
-                    }else{
-                        bool guessWasCorrect = img.Value.Label == message;
-                        var guessRes = await mediator.Send(new PlayerMakeGuess.Request(pl.Value.Id, guessWasCorrect));
-                        if(guessRes.IsSuccess)
-                            guessesLeft = guessRes.Value;
-                        if(guessWasCorrect){
-                            await Clients.All.SendAsync("GuessCorrect", pl);
-                            // Reveal the image for all players
-                            await GetAllImageParts(game.Value.CurrentImageId.ToString());
-                        }
-                    }
-                    // If a bot is the current oracle, reveal a new part when message is sent
-                    if(game.Value.OracleId == Guid.Empty){
-                        var oracleService = new BotOracleService(mediator);
-                        var imageId = game.Value.CurrentImageId;
-                        await RevealImagePart(imageId.ToString(), (await oracleService.SelectImagePart(imageId)).ToString());
-                        if(guessesLeft<=0){
-                            // Reveal the image for all players
-                            await GetAllImageParts(game.Value.CurrentImageId.ToString(), false);
-                        }
-                    }
-                }
-            }
-        }
-
-        // Send out message in chat
-        await Clients.All.SendAsync("ReceiveMessage", UserName, message);
+    
+    IClientProxy AudienceToClient(MessageDto.Audience audience){
+        return audience switch
+        {
+            MessageDto.Audience.AllExceptCaller => Clients.AllExcept(new[] { Context.ConnectionId }),
+            MessageDto.Audience.Caller => Clients.Caller,
+            _ => Clients.All
+        };
     }
 
-    public async Task SendStatusMessage(bool ignoreCaller, string message)
+    public async Task SendMessage(string body, int type, int audience=0)
     {
-        IClientProxy audience;
-        if(ignoreCaller)
-            audience = Clients.AllExcept([Context.ConnectionId]);
-        else
-            audience = Clients.All;
-        await audience.SendAsync("ReceiveStatusMessage", message);
+        var player = await GetPlayer();
+        if(player.IsFailed) return;
+        var audience_ = AudienceToClient((MessageDto.Audience)audience);
+        await audience_.SendAsync("GetMessage", new MessageDto(body,player.Value.Name,player.Value.Id,(MessageDto.Type)type));
     }
 
     public async Task GetAllImageParts(string imageId, bool callerOnly=true)

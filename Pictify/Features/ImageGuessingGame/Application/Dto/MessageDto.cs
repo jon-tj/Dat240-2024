@@ -1,21 +1,28 @@
 namespace Pictify.Features.ImageGuessingGame.Application;
 
-public enum MessageType{
-    Chat,
-    Status
-}
 
 public class MessageDto{
-    public MessageDto(string body, string sender = "Server", Guid? senderId=null, MessageType type=MessageType.Chat)
+    public MessageDto(string body, string senderName = "Server", Guid? senderId=null, Type type = Type.Chat, Audience audience = Audience.All)
     {
         Body = body;
-        Sender = sender;
+        SenderName = senderName;
         SenderId = senderId ?? Guid.Empty;
-        Type = type;
+        this.type = type;
     }
 
     public string Body { get; set; }
-    public string Sender { get; set; }
+    public string SenderName { get; set; }
     public Guid SenderId { get; set; }
-    public MessageType Type { get; set; }
+    public Type type { get; set; }
+    
+    public enum Type{
+        Chat,
+        Status
+    }
+
+    public enum Audience{
+        All,
+        AllExceptCaller,
+        Caller
+    }
 }

@@ -35,10 +35,9 @@ class GameUI {
     }
 
     initConnectionListeners() {
-        this.connection.onMessageReceived = this.onMessageReceived.bind(this);
+        this.connection.onGetMessage = this.onGetMessage.bind(this);
         this.connection.onAllImagePartsReceived = this.onAllImagePartsReceived.bind(this);
         this.connection.onSomeImagePartsReceived = this.onSomeImagePartsReceived.bind(this);
-        this.connection.onStatusReceived = this.onStatusReceived.bind(this);
         this.connection.onGuessedCorrect = this.onGuessedCorrect.bind(this);
         this.connection.onPlayerStateChanged = this.onPlayerStateChanged.bind(this);
         // this.connection.onImageClicked = this.onOracleImageClick.bind(this);
@@ -51,8 +50,15 @@ class GameUI {
     }
 
     // Handle incoming message
-    onMessageReceived(fromPlayer, msg) {
-        this.messageBoard.push(fromPlayer, msg);
+    onGetMessage(messageDto) {
+        switch(messageDto.type){
+            case MessageType.Chat:
+                this.messageBoard.push(messageDto.sender, messageDto.body);
+                break;
+            case MessageType.Status:
+                this.statusMessage.popup(messageDto.body);
+                break;
+        }
     }
 
     // Handle all image parts received
@@ -66,15 +72,9 @@ class GameUI {
         Draw.images(sources, this.canvasHandler, 1);
     }
 
-    // Handle status message received
-    onStatusReceived(message) {
-        this.statusMessage.popup(message);
-        console.log(message);
-    }
-
     // Handle a correct guess
-    onGuessedCorrect(playerObj) {
-        this.game.GetPlayer(playerObj.id).score++;
+    onGuessedCorrect(playerDto) {
+        this.game.GetPlayer(playerDto.id).score++;
     }
 
     // Handle player state changes
@@ -131,14 +131,6 @@ class GameUI {
     }
 
     async onBecomeOracle() {
-        try {
-            await this.selectOracleImage();
-        } catch (error) {
-            console.error("Error during onBecomeOracle:", error);
-        }
-    }
-
-    async selectOracleImage() {
         this.connection.status("Oracle is selecting an image...", true);
 
         const optionsResponse = await fetch("/api/image/get-image-options");
@@ -159,15 +151,8 @@ class GameUI {
         for (const [index, imageDto] of imageDtos.entries()) {
             const partsResponse = await fetch(`/api/image/${imageDto.id}/parts`);
             const partsData = await partsResponse.json();
-
             Draw.combineImageParts(imageDto.id, partsData.value, this.oracleView.ctx[index]);
-            this.setupCanvasAttributes(this.oracleView.canvases[index], imageDto);
         }
-    }
-
-    setupCanvasAttributes(canvas, imageDto) {
-        canvas.setAttribute("imageId", imageDto.id);
-        canvas.setAttribute("imageLabel", imageDto.label);
     }
    
     onOracleImageClick(imageDto) {

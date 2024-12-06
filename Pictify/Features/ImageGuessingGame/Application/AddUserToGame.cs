@@ -16,22 +16,17 @@ public class AddUserToGame {
         private readonly GameContext _db = db ?? throw new ArgumentNullException(nameof(db));
         public async Task<Result> Handle(Request request, CancellationToken cancellationToken)
         {
-            Console.WriteLine("ADD user to game");
             var game = await _db.Games
                 .Include(g => g.Players)
                 .SingleOrDefaultAsync(g => g.Id == request.GameId, cancellationToken);
-            Console.WriteLine("1-----------");
             if (game is null)
                 return Result.Fail($"Could not find game {request.GameId}");
 
-            Console.WriteLine("2-----------");
             if (game.Players.Any(p => p.UserId == request.User.Id))
                 return Result.Ok();
 
-            Console.WriteLine("3-----------");
             game.AddHumanPlayer(request.User);
             await _db.SaveChangesAsync(cancellationToken);
-            Console.WriteLine("4-----------");
 
             return Result.Ok();
         }

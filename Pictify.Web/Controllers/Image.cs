@@ -49,7 +49,7 @@ public class Image(IMediator mediator, IConfiguration configuration, IWebHostEnv
     public async Task<Result<List<Guid>>> GetImagePartIds(Guid imageId)
     {
         Console.WriteLine($"GetAllImageParts called with imageFolder: {imageId}");
-        var result = await mediator.Send(new GetFragmentIds.Request(imageId));
+        var result = await mediator.Send(new GetImagePartIds.Request(imageId));
         if (!result.IsSuccess)
             return Result.Fail($"Could not find image with ID {imageId}");
 
