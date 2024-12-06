@@ -2,6 +2,7 @@ using FluentResults;
 using Pictify.Features.Players.Domain;
 using Pictify.Features.Users.Application;
 using Pictify.Features.Players.Data;
+using MediatR;
 
 namespace Pictify.Features.Players.Application.Services;
 
@@ -32,16 +33,24 @@ public class PlayerFactory : IPlayerFactory
         return Result.Ok(new PlayerDto(player));
     }
 
-    public async Task<Result<PlayerDto>> CreateBotPlayer(Guid gameId)
+    public async Task<Result<PlayerDto>> CreateBotPlayer(Guid gameId, IMediator mediator)
     {
         if (gameId == Guid.Empty)
             return Result.Fail<PlayerDto>("Game ID cannot be empty");
 
-        var player = new Bot(gameId);
+        var player = new Bot(gameId,"🤖 "+CreateRandomName());
+        player.OracleService = new BotOracleService(mediator);
+
         if (_dbContext.Players == null)
             return Result.Fail<PlayerDto>("Players DbSet cannot be null");
         await _dbContext.Players.AddAsync(player);
         await _dbContext.SaveChangesAsync();
         return Result.Ok(new PlayerDto(player));
+    }
+
+    string CreateRandomName(){
+        Random r = new Random();
+        string[] names = { "Alfred", "Sparky", "Byte", "Robo", "Zippy", "Nova", "Echo", "Bolt", "Atom", "Circuit" };
+        return names[r.Next(names.Length)];
     }
 }

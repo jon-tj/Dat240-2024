@@ -13,6 +13,8 @@ public class GameDto {
     public Guid Id;
     public Guid[] PlayerIds { get; init; } = [];
     public int NumberOfBots {get; set;}
+    public int NumberOfPlayers => PlayerIds.Length - NumberOfBots;
+
     public Guid OracleId { get; init; } = Guid.Empty;
     public string Name {get; init;} = "";
     public int MaxPlayerCount { get; init; }
@@ -27,10 +29,7 @@ public class GameDto {
         PlayerIds = game.Identities.Select(i=>i.PlayerId).ToArray();
         HasVacantSpot = game.HasVacantSpot;
         NumberOfBots = game.NumberOfBots;
-        if(game.PlayerOracleIndex>=game.Identities.Count)
-            OracleId=Guid.Empty;
-        else
-            OracleId = game.Identities[game.PlayerOracleIndex].PlayerId;
+        OracleId = game.OraclePlayerId;
         OracleRotate = game.OracleRotate;
         Name = game.Name;
         MaxPlayerCount = game.MaxPlayerCount;

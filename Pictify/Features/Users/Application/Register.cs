@@ -1,5 +1,6 @@
 using FluentResults;
 using MediatR;
+using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
 using Pictify.Features.Users.Data;
 using Pictify.Features.Users.Domain;
@@ -42,6 +43,13 @@ public class Register
             
             var result = Result.Merge(usernameResult, passwordResult, emailResult);
             if (result.IsFailed) return result;
+            
+            
+            // Check if user already exists
+            if (await _db.Users.AnyAsync(u => u.Username == usernameResult.Value, cancellationToken))
+            {
+                return Result.Fail("Username is already taken.");
+            }
             
             HashedPassword hashedPassword;
             try

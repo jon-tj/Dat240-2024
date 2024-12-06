@@ -23,6 +23,9 @@ namespace Pictify.Features.ImageGuessingGame.Data.Migrations
                         .ValueGeneratedOnAdd()
                         .HasColumnType("TEXT");
 
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("TEXT");
+
                     b.Property<int>("CurrentRoundNumber")
                         .HasColumnType("INTEGER");
 
@@ -39,14 +42,18 @@ namespace Pictify.Features.ImageGuessingGame.Data.Migrations
                     b.Property<int>("NumberOfRoundsToPlay")
                         .HasColumnType("INTEGER");
 
-                    b.Property<bool>("OracleRotate")
-                        .HasColumnType("INTEGER");
+                    b.Property<Guid>("OraclePlayerId")
+                        .HasColumnType("TEXT");
 
-                    b.Property<int>("PlayerOracleIndex")
+                    b.Property<bool>("OracleRotate")
                         .HasColumnType("INTEGER");
 
                     b.Property<int>("State")
                         .HasColumnType("INTEGER");
+
+                    b.Property<string>("_imageIds")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
 
                     b.HasKey("Id");
 

@@ -43,6 +43,9 @@ public abstract class BasePlayer : BaseEntity<Guid>
             var oldState = _state;
             _state = value;
             AddDomainEvent(new PlayerStateChangedEvent(new PlayerDto(this), oldState));
+            if(value==PlayerState.Oracle && OracleService is not null){
+                OracleService.OnBecomeOracle(GameId, Id);
+            }
         }
     }
 

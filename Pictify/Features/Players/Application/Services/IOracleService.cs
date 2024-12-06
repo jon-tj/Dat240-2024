@@ -4,7 +4,7 @@ namespace Pictify.Features.Players.Application.Services;
 
 public interface IOracleService{
     
-    public void SelectGameImage(Guid imageId);
-    public Task<Result> SelectImagePart(Guid imagePartId);
-    public void Verify();
+    public Task<Guid> SelectGameImage();
+    public Task<Guid> SelectImagePart(Guid imageId);
+    public void OnBecomeOracle(Guid gameId, Guid playerId);
 }

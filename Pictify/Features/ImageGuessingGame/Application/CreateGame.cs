@@ -3,6 +3,7 @@ using MediatR;
 using Microsoft.EntityFrameworkCore;
 using Pictify.Features.ImageGuessingGame.Data;
 using Pictify.Features.ImageGuessingGame.Domain;
+using Pictify.Features.Players.Application.Services;
 
 namespace Pictify.Features.ImageGuessingGame.Application;
 
@@ -14,8 +15,10 @@ public class CreateGame {
         int NumberOfRoundsToPlay=1,
         int NumberOfBots=0
     ) : IRequest<Result<GameDto>>;
-    public class Handler(GameContext db) : IRequestHandler<Request, Result<GameDto>> {
+    public class Handler(GameContext db, IPlayerFactory playerFactory, IMediator mediator) : IRequestHandler<Request, Result<GameDto>> {
         private readonly GameContext _db = db ?? throw new ArgumentNullException(nameof(db));
+        private readonly IMediator _mediator = mediator ?? throw new ArgumentNullException(nameof(mediator));
+        private readonly IPlayerFactory _playerFactory = playerFactory ?? throw new ArgumentNullException(nameof(playerFactory));
         public async Task<Result<GameDto>> Handle(Request request, CancellationToken cancellationToken)
         {
             var uniqueName = await GenerateUniqueName(request.Name, cancellationToken);
@@ -25,14 +28,30 @@ public class CreateGame {
                 request.OracleRotate,
                 request.NumberOfRoundsToPlay,
                 request.NumberOfBots
-            );
+            ){Id=Guid.NewGuid()};
 
             if (_db.Games == null)
-            {
                 throw new InvalidOperationException("Games DbSet is null.");
+
+            // Add the bots to the player list as specified
+            for (int i = 0; i < game.NumberOfBots; i++)
+            {
+                Console.WriteLine("HIHWIEWAHD "+game.Id+" ADAWDA");
+                var playerResult = await _playerFactory.CreateBotPlayer(game.Id, _mediator);
+                if (playerResult.IsFailed)
+                    return Result.Fail(playerResult.Errors);
+
+                var addResult = game.AddPlayer(playerResult.Value);
+                if (addResult.IsFailed)
+                    return addResult;
             }
+
+            game.ElectNewOracle(game.NumberOfBots>0? OracleElectionMode.MustBeBot:OracleElectionMode.AnyPlayer);
+
+            // Save the game
             _db.Games.Add(game);
             await _db.SaveChangesAsync(cancellationToken);
+
             return Result.Ok(new GameDto(game));
         }
 

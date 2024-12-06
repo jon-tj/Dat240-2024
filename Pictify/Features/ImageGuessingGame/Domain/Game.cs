@@ -1,4 +1,5 @@
 using FluentResults;
+using Pictify.Features.ImageGuessingGame.Application;
 using Pictify.Features.ImageGuessingGame.Application.Events;
 using Pictify.Features.Players.Application;
 using Pictify.SharedKernel;
@@ -14,17 +15,20 @@ public class Game : BaseEntity<Guid> {
         Ended,
         Zombie
     }
+    
+    public DateTimeOffset CreatedAt { get; init; }
     public int NumberOfBots { get; set; }
     public bool OracleRotate {get; set; } = false;
     public string Name { get; set; } = "";
     public int MaxPlayerCount { get; set; }
     public int NumberOfRoundsToPlay { get; set; } = 1;
     public int CurrentRoundNumber { get; set; } = 1;
-    public List<PlayerUserIdentity> Identities { get; protected set; } = new ();
-    public int PlayerOracleIndex { get; protected set; } = 0;
+    public List<PlayerUserIdentity> Identities { get; protected set; } = [];
+    public Guid OraclePlayerId { get; set; } = Guid.Empty;
     
     // The number of bots should not change the player count we're allowed to have :)
-    public bool HasVacantSpot => Identities.Count - NumberOfBots < MaxPlayerCount;
+    public bool HasVacantSpot => NumberOfPlayers < MaxPlayerCount;
+    public int NumberOfPlayers => Identities.Count - NumberOfBots;
     
     private GameState _state = GameState.Ready;
     public GameState State {
@@ -36,13 +40,18 @@ public class Game : BaseEntity<Guid> {
             AddDomainEvent(new GameStateChangedEvent(Id, oldState, value));
         }
     }
-    private readonly List<Guid> _imageIds = [];
+    public List<Guid> _imageIds {get;set;} = [];
     public Guid CurrentImageId => _imageIds.LastOrDefault();
+    public void SelectGameImage(Guid imageId){
+        _imageIds.Add(imageId);
+        AddDomainEvent(new GameImageSelectedEvent(Id, CurrentImageId));
+    }
 
     private List<Guid> _guessedImagePartIds = [];
 
     public Game(string name, int maxPlayerCount=8, bool oracleRotate=false, int numberOfRoundsToPlay=1, int numberOfBots=0)
     {
+        CreatedAt = DateTimeOffset.Now;
         MaxPlayerCount = maxPlayerCount;
         OracleRotate = oracleRotate;
         Name = name;
@@ -90,12 +99,28 @@ public class Game : BaseEntity<Guid> {
         if(!playerFound)
             return Result.Fail("Player not in game");
         
-        if (Identities.Count == 0 && State != GameState.Ended)
+        if (NumberOfPlayers == 0 && State != GameState.Ended)
             State = GameState.Zombie;
 
         AddDomainEvent(new PlayerLeftGameEvent(Id, playerId, userId));
 
         return Result.Ok();
+    }
+
+    public void ElectNewOracle(OracleElectionMode electionMode){
+        IEnumerable<Guid> candidateOracles;
+        switch(electionMode){
+            case OracleElectionMode.MustBeBot:
+                candidateOracles = Identities.Where(i=>i.PlayerId!=OraclePlayerId && !i.IsHuman).Select(i=>i.PlayerId);
+                break;
+            default:
+                candidateOracles = Identities.Where(i=>i.PlayerId!=OraclePlayerId).Select(i=>i.PlayerId);
+                break;
+        }
+
+        if(candidateOracles.Count()<=1) return;
+        Random r = new();
+        OraclePlayerId = candidateOracles.Skip(r.Next(candidateOracles.Count())).First();
     }
 
     public void StartNextRound(){
