@@ -6,9 +6,6 @@ using Pictify.Features.Images.Domain;
 
 namespace Pictify.Features.Images.Data;
 
-/// <summary>
-/// The database context for the Images domain.
-/// </summary>
 public class ImageContext(DbContextOptions<ImageContext> options, IMediator mediator) : DbContext(options)
 {
     public DbSet<Image> Images { get; set; }

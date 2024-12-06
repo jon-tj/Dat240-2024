@@ -4,10 +4,6 @@ using Pictify.Features.Users.Domain;
 using Pictify.SharedKernel;
 
 namespace Pictify.Features.Users.Data;
-
-/// <summary>
-/// The database context for the Users domain.
-/// </summary>
 public class UserContext : DbContext
 {
     private readonly IMediator _mediator;

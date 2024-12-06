@@ -15,8 +15,8 @@ public class GetGameByPlayerId {
         public async Task<Result<GameDto>> Handle(Request request, CancellationToken cancellationToken)
         {
             var game = await _db.Games
-                .Include(g => g.Identities)
-                .Where(g => g.Identities.Any(i => i.PlayerId == request.PlayerId))
+                .Include(g => g.Players)
+                .Where(g => g.Players.Any(i => i.Id == request.PlayerId))
                 .SingleOrDefaultAsync(cancellationToken);
             
             return game switch

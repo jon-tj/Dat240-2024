@@ -17,6 +17,47 @@ namespace Pictify.Features.ImageGuessingGame.Data.Migrations
 #pragma warning disable 612, 618
             modelBuilder.HasAnnotation("ProductVersion", "8.0.10");
 
+            modelBuilder.Entity("Pictify.Features.ImageGuessingGame.Domain.BasePlayer", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("TEXT");
+
+                    b.Property<Guid>("GameId")
+                        .HasColumnType("TEXT");
+
+                    b.Property<int>("GuessesLeft")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("PlayerType")
+                        .IsRequired()
+                        .HasMaxLength(13)
+                        .HasColumnType("TEXT");
+
+                    b.Property<int>("Score")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<int>("State")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<Guid?>("UserId")
+                        .HasColumnType("TEXT");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("GameId");
+
+                    b.ToTable("Players");
+
+                    b.HasDiscriminator<string>("PlayerType").HasValue("BasePlayer");
+
+                    b.UseTphMappingStrategy();
+                });
+
             modelBuilder.Entity("Pictify.Features.ImageGuessingGame.Domain.Game", b =>
                 {
                     b.Property<Guid>("Id")
@@ -29,7 +70,7 @@ namespace Pictify.Features.ImageGuessingGame.Data.Migrations
                     b.Property<int>("CurrentRoundNumber")
                         .HasColumnType("INTEGER");
 
-                    b.Property<int>("MaxPlayerCount")
+                    b.Property<int>("MaxHumanPlayerCount")
                         .HasColumnType("INTEGER");
 
                     b.Property<string>("Name")
@@ -41,9 +82,6 @@ namespace Pictify.Features.ImageGuessingGame.Data.Migrations
 
                     b.Property<int>("NumberOfRoundsToPlay")
                         .HasColumnType("INTEGER");
-
-                    b.Property<Guid>("OraclePlayerId")
-                        .HasColumnType("TEXT");
 
                     b.Property<bool>("OracleRotate")
                         .HasColumnType("INTEGER");
@@ -60,32 +98,32 @@ namespace Pictify.Features.ImageGuessingGame.Data.Migrations
                     b.ToTable("Games");
                 });
 
+            modelBuilder.Entity("Pictify.Features.ImageGuessingGame.Domain.Bot", b =>
+                {
+                    b.HasBaseType("Pictify.Features.ImageGuessingGame.Domain.BasePlayer");
+
+                    b.HasDiscriminator().HasValue("Bot");
+                });
+
+            modelBuilder.Entity("Pictify.Features.ImageGuessingGame.Domain.Human", b =>
+                {
+                    b.HasBaseType("Pictify.Features.ImageGuessingGame.Domain.BasePlayer");
+
+                    b.HasDiscriminator().HasValue("Human");
+                });
+
+            modelBuilder.Entity("Pictify.Features.ImageGuessingGame.Domain.BasePlayer", b =>
+                {
+                    b.HasOne("Pictify.Features.ImageGuessingGame.Domain.Game", null)
+                        .WithMany("Players")
+                        .HasForeignKey("GameId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
+
             modelBuilder.Entity("Pictify.Features.ImageGuessingGame.Domain.Game", b =>
                 {
-                    b.OwnsMany("Pictify.Features.ImageGuessingGame.Domain.PlayerUserIdentity", "Identities", b1 =>
-                        {
-                            b1.Property<Guid>("GameId")
-                                .HasColumnType("TEXT");
-
-                            b1.Property<Guid>("Id")
-                                .ValueGeneratedOnAdd()
-                                .HasColumnType("TEXT");
-
-                            b1.Property<Guid>("PlayerId")
-                                .HasColumnType("TEXT");
-
-                            b1.Property<Guid>("UserId")
-                                .HasColumnType("TEXT");
-
-                            b1.HasKey("GameId", "Id");
-
-                            b1.ToTable("PlayerUserIdentity");
-
-                            b1.WithOwner()
-                                .HasForeignKey("GameId");
-                        });
-
-                    b.Navigation("Identities");
+                    b.Navigation("Players");
                 });
 #pragma warning restore 612, 618
         }

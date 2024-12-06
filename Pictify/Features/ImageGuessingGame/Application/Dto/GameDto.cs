@@ -11,13 +11,13 @@ public class GameDto {
     public int NumberOfRoundsToPlay { get; set; }
     public bool OracleRotate { get; set; }
     public Guid Id;
-    public Guid[] PlayerIds { get; init; } = [];
+    public PlayerDto[] Players { get; init; } = [];
     public int NumberOfBots {get; set;}
-    public int NumberOfPlayers => PlayerIds.Length - NumberOfBots;
+    public int NumberOfHumanPlayers => Players.Length - NumberOfBots;
 
-    public Guid OracleId { get; init; } = Guid.Empty;
+    public Guid? OracleId { get; init; }
     public string Name {get; init;} = "";
-    public int MaxPlayerCount { get; init; }
+    public int MaxHumanPlayerCount { get; init; }
     public Game.GameState State { get; set; }
     public Guid CurrentImageId;
     public bool HasVacantSpot;
@@ -26,13 +26,13 @@ public class GameDto {
         CurrentRoundNumber = game.CurrentRoundNumber;
         NumberOfRoundsToPlay = game.NumberOfRoundsToPlay;
         Id = game.Id;
-        PlayerIds = game.Identities.Select(i=>i.PlayerId).ToArray();
+        Players = game.Players.Select(i=>new PlayerDto(i)).ToArray();
         HasVacantSpot = game.HasVacantSpot;
         NumberOfBots = game.NumberOfBots;
-        OracleId = game.OraclePlayerId;
+        OracleId = game.Oracle?.Id;
         OracleRotate = game.OracleRotate;
         Name = game.Name;
-        MaxPlayerCount = game.MaxPlayerCount;
+        MaxHumanPlayerCount = game.MaxHumanPlayerCount;
         State = game.State;
 
         CurrentImageId = game.CurrentImageId;

@@ -6,9 +6,6 @@ using Pictify.Features.ImageGuessingGame.Domain;
 
 namespace Pictify.Features.ImageGuessingGame.Application;
 
-/// <summary>
-/// Sets the game properties for the game and saves it to the database.
-/// </summary>
 public class SetGameProperties {
     public record Request(Guid gameId, GameDto gameProperties) : IRequest<Result>;
     public class Handler(GameContext db) : IRequestHandler<Request, Result> {
@@ -32,7 +29,7 @@ public class SetGameProperties {
             game.OracleRotate = request.gameProperties.OracleRotate;
             game.NumberOfBots = request.gameProperties.NumberOfBots;
             game.Name = request.gameProperties.Name;
-            game.MaxPlayerCount = request.gameProperties.MaxPlayerCount;
+            game.MaxHumanPlayerCount = request.gameProperties.MaxHumanPlayerCount;
             game.NumberOfRoundsToPlay = request.gameProperties.NumberOfRoundsToPlay;
 
             await _db.SaveChangesAsync();

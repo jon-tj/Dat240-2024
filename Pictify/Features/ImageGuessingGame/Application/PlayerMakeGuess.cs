@@ -1,17 +1,14 @@
 using FluentResults;
 using MediatR;
 using Microsoft.EntityFrameworkCore;
-using Pictify.Features.Players.Data;
+using Pictify.Features.ImageGuessingGame.Data;
 
-namespace Pictify.Features.Players.Application;
+namespace Pictify.Features.ImageGuessingGame.Application;
 
-/// <summary>
-/// Processes a player's guess, updates their score and remaining guesses accordingly.
-/// </summary>
 public class PlayerMakeGuess {
     public record Request(Guid PlayerId, bool GuessWasCorrect) : IRequest<Result<int>>;
-    public class Handler(PlayerContext db) : IRequestHandler<Request, Result<int>> {
-        private readonly PlayerContext _db = db ?? throw new ArgumentNullException(nameof(db));
+    public class Handler(GameContext db) : IRequestHandler<Request, Result<int>> {
+        private readonly GameContext _db = db ?? throw new ArgumentNullException(nameof(db));
         public async Task<Result<int>> Handle(Request request, CancellationToken cancellationToken)
         {
             if (_db.Players == null)
