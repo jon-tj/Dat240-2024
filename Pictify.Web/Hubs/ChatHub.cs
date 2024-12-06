@@ -1,17 +1,15 @@
-using Microsoft.AspNetCore.SignalR;
-using MediatR;
-using Pictify.Features.Images.Application;
-using Microsoft.AspNetCore.Authorization;
 using System.Security.Claims;
+using MediatR;
+using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.SignalR;
 using Pictify.Features.ImageGuessingGame.Application;
-using Pictify.Features.Players.Application;
+using Pictify.Features.Images.Application;
 using Pictify.Features.Images.Application.Services;
-using Microsoft.Extensions.Logging;
-using Pictify.Features.Players.Domain;
+using Pictify.Features.Players.Application;
 using Pictify.Features.Players.Application.Services;
-using FluentResults;
+using Pictify.Features.Players.Domain;
 
-namespace Pictify.Hubs;
+namespace Pictify.Web.Hubs;
 
 public class ChatHub(IMediator mediator, ILogger<ChatHub> logger) : Hub 
 {
