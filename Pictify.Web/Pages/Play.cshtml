@@ -14,7 +14,7 @@
 
     <script type="text/javascript" src="~/lib/signalr/dist/browser/signalr.js"></script>
     <script type="text/javascript" src="~/js/StatusMessage.js"></script>
-    <script type="text/javascript" src="~/js/ImageUpload.js"></script>
+    <script type="text/javascript" src="~/js/ImageUploadForm.js"></script>
     <script type="text/javascript" src="~/js/ImagePartOracleReveal.js" defer></script>
     <script type="text/javascript" src="~/js/CanvasHandler.js" defer></script>
     <script type="text/javascript" src="~/js/Game.js"></script>
@@ -28,7 +28,7 @@
 
     <script type="text/javascript" src="~/js/Draw.js" defer></script>
     <script type="text/javascript" src="~/js/main.js"
-            onload="onStart('@Model.PlayerId','@Model.GameId')" defer></script>
+            onload="gameUI.onStart('@Model.PlayerId','@Model.GameId')" defer></script>
 </head>
 <body>
     <div class="game">
@@ -44,7 +44,7 @@
             
             <!-- Player actions -->
             <div id="player-actions-container" class="actions">
-                <button class="btn-primary" onclick="leaveGame('@Model.GameId')">
+                <button class="btn-primary" onclick="gameUI.leaveGame('@Model.GameId')">
                     Leave
                 </button>
             </div>
@@ -63,7 +63,7 @@
                 </div>
                 
                 <div id="oracle-actions-container" class="actions">
-                    <button class="btn-primary short" onclick="ReadyPlayer()">
+                    <button class="btn-primary short" id="ready-player-button">
                         Ready
                     </button>
                     <p>True image label: <span id="oracle-true-image-label"></span></p>
@@ -89,7 +89,7 @@
                 <hr>
 
                 <p>Or upload your own image:</p>
-                <button class="btn-primary-short" id="select-user-image-button" onclick="">Select</button>
+                <button class="btn-primary-short" id="select-user-image-button">Select</button>
             </div>
         </aside>
         <aside class="chat">
@@ -99,7 +99,7 @@
             <!-- Chat actions -->
             <div id="message-actions-container" class="actions">
                 <input type="text" id="messageInput" placeholder="Guess image label ..." />
-                <button class="btn-primary" onclick="sendMessage()">Send</button>
+                <button class="btn-primary" id="send-message-button">Send</button>
             </div>
             <div id="oracle-container"></div>
         </aside>
