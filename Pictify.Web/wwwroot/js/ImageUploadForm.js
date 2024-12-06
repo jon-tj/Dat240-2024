@@ -8,7 +8,7 @@ class ImageUploadForm {
         this.statusMessage = statusMessage; // Set the statusMessage object
     }
 
-    popup() {
+    show() {
         this.container.hidden = false;
     }
 
@@ -23,11 +23,11 @@ class ImageUploadForm {
 
         // Validation checks
         if (!imageUpload) {
-            this.statusMessage.popup("Please select an image to upload.");
+            this.statusMessage.show("Please select an image to upload.");
             return;
         }
         if (guessword.length < 1) {
-            this.statusMessage.popup("Please select a guessword for the image.");
+            this.statusMessage.show("Please select a guessword for the image.");
             return;
         }
 
@@ -50,13 +50,13 @@ class ImageUploadForm {
             }
 
             if (json.value) {
-                this.statusMessage.popup("Image uploaded successfully!");
+                this.statusMessage.show("Image uploaded successfully!");
                 console.log(json.value);
                 return json.value;
             }
         } catch (error) {
             console.error("Error uploading image:", error);
-            this.statusMessage.popup("There was an error uploading the image.");
+            this.statusMessage.show("There was an error uploading the image.");
         }
 
         return false;

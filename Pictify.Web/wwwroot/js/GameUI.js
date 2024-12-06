@@ -54,7 +54,7 @@ class GameUI {
                 this.messageBoard.push(messageDto.senderName, messageDto.body);
                 break;
             case MessageType.Status:
-                this.statusMessage.popup(messageDto.body);
+                this.statusMessage.show(messageDto.body);
                 break;
         }
     }
@@ -80,8 +80,8 @@ class GameUI {
     }
 
     onSelectUserImage() {
-        this.statusMessage.popup("Upload an image (choose file), then use your mouse to cut the image!", 5);
-        this.imageUploadForm.popup();
+        this.statusMessage.show("Upload an image (choose file), then use your mouse to cut the image!", 5);
+        this.imageUploadForm.show();
         this.oracleView.hide();
         this.canvasHandler.clearScreen();
         this.game.GetClient().state = PlayerStates.OracleDrawing;
@@ -136,7 +136,7 @@ class GameUI {
         this.oracleView.currentImageOptions = data.value;
         await this.loadImageParts(data.value);
 
-        this.oracleView.popup();
+        this.oracleView.show();
         this.game.GetClient().state = PlayerStates.Oracle;
     }
 
@@ -189,7 +189,7 @@ class GameUI {
         this.connection.setPlayerState(state)
             .then(() => {
                 console.log(`Server notified of state change for player: ${this.game.clientId}`);
-                this.statusMessage.popup(`${this.game.GetClient().name} is now ${this.game.GetClient().state}!`);
+                this.statusMessage.show(`${this.game.GetClient().name} is now ${this.game.GetClient().state}!`);
             })
             .catch((error) => {
                 console.error("Failed to notify server of state change:", error);
