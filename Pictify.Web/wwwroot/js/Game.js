@@ -12,8 +12,6 @@ class Game{
         this.oracleImage = null;
         
         this.imagePartIds = [];
-        this.IAmOracle = false;
-
         this.imageCache = new Map();
 
     }
@@ -34,11 +32,6 @@ class Game{
         // If the player is already in the registered list, skip
         if(this.GetPlayer(playerObj.id) != null) return;
         this.players.push(playerObj);
-    }
-
-    clearScreen() {
-        this.ctx.clearRect(0, 0, this.canvas.width, this.canvas.height);
-        this.overlayCtx.clearRect(0, 0, this.canvasOverlay.width, this.canvasOverlay.height);
     }
     
     clearScreen() {
