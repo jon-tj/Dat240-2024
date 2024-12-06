@@ -23,7 +23,7 @@ function onStart(playerId, gameId){
     }
 
     connection.onAllImagePartsReceived = (sources) => {
-        Draw.images(sources, game, scaleCanvas = true, opacity = 0.3);
+        Draw.images(sources, game, scaleCanvas = true, opacity = 0.4, variance = 0.35);
         imagePartOracleReveal.preloadImages(sources);
     }
 
