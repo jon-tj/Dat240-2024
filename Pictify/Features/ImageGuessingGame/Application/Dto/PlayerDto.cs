@@ -15,7 +15,7 @@ public class PlayerDto{
     {
         Name = name;
         UserId = userId;
-        IsHuman = userId is not null;
+        IsHuman = userId is not null && userId!=Guid.Empty;
         GameId = gameId;
         Score = score;
         State = state;

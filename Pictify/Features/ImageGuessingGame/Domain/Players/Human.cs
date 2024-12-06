@@ -4,7 +4,7 @@ namespace Pictify.Features.ImageGuessingGame.Domain;
 class Human : BasePlayer
 {
     public Human(UserDto user) : base(user.Username, user.Id) { }
-    override public bool IsHuman => false;
+    override public bool IsHuman => true;
     public Human(){} // Empty constructor for EF
 
 }

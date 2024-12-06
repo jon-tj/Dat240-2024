@@ -91,7 +91,6 @@ public class IndexModel(ILogger<IndexModel> logger, IMediator mediator) : PageMo
             return RedirectToPage("/login");
         }
         userDto = userResult.Value;
-        Console.WriteLine("Joined game");
         
         var addPlayerResult = await _mediator.Send(new AddUserToGame.Request(gameId, userDto));
         if (addPlayerResult.IsFailed)

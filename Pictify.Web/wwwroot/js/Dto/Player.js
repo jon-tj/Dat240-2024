@@ -7,6 +7,7 @@ const PlayerStates = Object.freeze({
     Spectating:5,
     Left:6
 });
+
 function GetPlayerState(stateInt) {
     for (let s in PlayerStates) {
         if (PlayerStates[s] === stateInt) {
