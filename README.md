@@ -41,7 +41,7 @@ This data can be compared against machine learning models to better understand h
    ```
    Replace `YOUR_JWT_KEY` with the key generated in step 2.
 
-   Windows:
+   **For Windows:**
       The docker-compose.yml file contains the JWT_KEY. This is where you put the key on windows.
       Then in the console, simply run > docker-compose up
 
