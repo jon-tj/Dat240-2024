@@ -19,6 +19,19 @@ namespace Pictify.Web.Hubs;
 /// The <see cref="ChatHub"/> class handles all client-server communication related to game events, including player actions,
 /// image selection, guesses, and status updates. It uses SignalR for broadcasting events to clients and MediatR for interacting
 /// with application services.
+/// 
+/// Available functions:
+/// <list type="bullet">
+///     <item> PlayerJoin() -> PlayerDto newPlayer, PlayerDto[] playersInGame </item>
+///     <item> PlayerLeave() -> PlayerDto </item>
+///     <item> GetPlayers() -> PlayerDto[] </item>
+///     <item> ChangePlayerState(state) -> PlayerDto </item>
+///     <item> SendMessage(message) -> MessageDto </item>
+///     <item> SendStatusMessage(message) -> MessageDto </item>
+///     <item> GetAllImageParts(imageId) -> imagePartId[] </item>
+///     <item> RevealImagePart(imageId, imagePartId) -> imagePartId </item>
+///     <item> StartNextRound() -> MessageDto </item>
+/// </list>
 /// </remarks>
 [Authorize]
 public class ChatHub(IMediator mediator, ILogger<ChatHub> logger) : Hub 
@@ -35,15 +48,22 @@ public class ChatHub(IMediator mediator, ILogger<ChatHub> logger) : Hub
     }
     
     /// <summary>
-    /// Notify players in game of new join.
+    /// Notifies all players in the game when a new player joins.
     /// </summary>
-    /// <sends> Caller as a PlayerDto. </sends>
-    /// <sends> List of PlayerDto's in game. </sends>
-    public async void PlayerJoin(){
+    /// <returns>
+    /// Sends the following data to all clients:
+    /// <list type="bullet">
+    ///     <item> The new player as a PlayerDto. </item>
+    ///     <item> The players as PlayerDto's in the game. </item>
+    /// </list>
+    /// </returns>
+    public async void PlayerJoin()
+    {
         var player = await GetPlayer();
-        if(player.IsFailed) return;
+        if (player.IsFailed) return;
+        
         await Clients.All.SendAsync("PlayerJoined", player);
-        GetPlayerList();
+        GetPlayers();
         logger.LogInformation($"User {UserName} connected to game!");
     }
     
@@ -65,10 +85,10 @@ public class ChatHub(IMediator mediator, ILogger<ChatHub> logger) : Hub
     }
     
     /// <summary>
-    /// Get all players in callers game.
+    /// Request a list of players in the same game as the caller.
     /// </summary>
-    /// <sends> List of PlayerDto's in game. </sends>
-    public async void GetPlayerList(){
+    /// <returns> The players as PlayerDto's in the game. </returns>
+    public async void GetPlayers(){
         var player = await GetPlayer();
         if(player.IsFailed) return;
         var pl = await mediator.Send(new GetGameById.Request(player.Value.GameId));
@@ -124,7 +144,7 @@ public class ChatHub(IMediator mediator, ILogger<ChatHub> logger) : Hub
                 var oracleService = new BotOracleService(mediator);
                 var imageId = await oracleService.SelectGameImage();
                 var setRes = await mediator.Send(new SelectGameImage.Request(game.Value.Id,imageId));
-                await ImagePartClicked(imageId.ToString(), (await oracleService.SelectImagePart(imageId)).ToString());
+                await RevealImagePart(imageId.ToString(), (await oracleService.SelectImagePart(imageId)).ToString());
                 await SendStatusMessage(false, "Oracle revealed an image part! Guess away!");
             }
             
@@ -165,7 +185,7 @@ public class ChatHub(IMediator mediator, ILogger<ChatHub> logger) : Hub
                     if(game.Value.OracleId == Guid.Empty){
                         var oracleService = new BotOracleService(mediator);
                         var imageId = game.Value.CurrentImageId;
-                        await ImagePartClicked(imageId.ToString(), (await oracleService.SelectImagePart(imageId)).ToString());
+                        await RevealImagePart(imageId.ToString(), (await oracleService.SelectImagePart(imageId)).ToString());
                         if(guessesLeft<=0){
                             // Reveal the image for all players
                             await GetAllImageParts(game.Value.CurrentImageId.ToString(), false);
@@ -201,11 +221,11 @@ public class ChatHub(IMediator mediator, ILogger<ChatHub> logger) : Hub
         await audience.SendAsync("ReceiveAllParts", imageId, result.Value);
     }
 
-    public async Task ImagePartClicked(string imageId, string partId, bool notifyCaller=false)
+    public async Task RevealImagePart(string imageId, string partId, bool notifyCaller=false)
     {
         Guid partGuid;
         if(!Guid.TryParse(partId, out partGuid)){
-            logger.LogError("Could not parse partId on ImagePartClicked.");
+            logger.LogError("Could not parse partId on RevealImagePart.");
             return;
         }
         
