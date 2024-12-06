@@ -8,8 +8,6 @@ using Pictify.Features.ImageGuessingGame.Application.Services;
 using Pictify.Features.Images.Application;
 using Pictify.Features.Images.Application.Services;
 using Pictify.Features.Players.Application;
-using Pictify.Features.Users.Application;
-using Pictify.Features.Users.Domain;
 using GetPlayerByUserId = Pictify.Features.ImageGuessingGame.Application.GetPlayerByUserId;
 
 namespace Pictify.Web.Hubs;
@@ -23,6 +21,7 @@ namespace Pictify.Web.Hubs;
 /// image selection, guesses, and status updates. It uses SignalR for broadcasting events to clients and MediatR for interacting
 /// with application services.
 /// </remarks>
+[Authorize]
 public class ChatHub(IMediator mediator, ILogger<ChatHub> logger) : Hub 
 {
     string UserName => Context.User!.FindFirst(ClaimTypes.Name)?.Value!;
@@ -36,15 +35,23 @@ public class ChatHub(IMediator mediator, ILogger<ChatHub> logger) : Hub
         return Result.Fail("Player not found");
     }
     
-    [Authorize]
+    /// <summary>
+    /// Notify players in game of new join.
+    /// </summary>
+    /// <returns> Caller as a PlayerDto. </returns>
+    /// <returns> List of PlayerDto's in game. </returns>
     public async void PlayerJoin(){
         var player = await GetPlayer();
         if(player.IsFailed) return;
-        await Clients.All.SendAsync("PlayerJoin", UserId, UserName);
+        await Clients.All.SendAsync("PlayerJoined", player);
+        GetPlayerList();
         logger.LogInformation($"User {UserName} connected to game!");
     }
     
-    [Authorize]
+    /// <summary>
+    /// Caller leaves the game and notifies players in the game.
+    /// </summary>
+    /// <sends> Caller as a PlayerDto. </sends>
     public async void PlayerLeave(){
         var player = await GetPlayer();
         if(player.IsFailed) return;
@@ -54,21 +61,27 @@ public class ChatHub(IMediator mediator, ILogger<ChatHub> logger) : Hub
             return;
         }
         
-        await Clients.All.SendAsync("PlayerLeave", UserId, UserName);
+        await Clients.All.SendAsync("PlayerLeft", player);
         logger.LogInformation($"User {UserName} left game!");
     }
     
-    public async void GetPlayerList(string gameId){
-        try{
-            var pl = await mediator.Send(new GetGameById.Request(new Guid(gameId)));
-            if(pl.IsSuccess)
-                await Clients.Caller.SendAsync("ReceivePlayerList", pl.Value.Players);
-        }catch(Exception){
-            logger.LogError("Invalid Guid passed to PlayerJoin method in Hub");
-        }
+    /// <summary>
+    /// Get all players in callers game.
+    /// </summary>
+    /// <sends> List of PlayerDto's in game. </sends>
+    public async void GetPlayerList(){
+        var player = await GetPlayer();
+        if(player.IsFailed) return;
+        var pl = await mediator.Send(new GetGameById.Request(player.Value.GameId));
+        if(pl.IsSuccess)
+            await Clients.Caller.SendAsync("GetPlayerList", pl.Value.Players);
     }
 
-    public async Task RequestChangePlayerState(int state)
+    /// <summary>
+    /// Update the state of the caller.
+    /// </summary>
+    /// <sends> Caller as a PlayerDto. </sends>
+    public async Task SetPlayerState(int state)
     {
         // Get the player requesting state change
         var pl = await mediator.Send(new GetPlayerByUserId.Request(UserId));
@@ -81,8 +94,9 @@ public class ChatHub(IMediator mediator, ILogger<ChatHub> logger) : Hub
             logger.LogWarning($"Failed to update player state: "+result.Reasons.First().Message);
             return;
         }
+        pl.Value.State = (PlayerState)state;
 
-        await Clients.All.SendAsync("PlayerStateChanged", pl.Value.Id, state);
+        await Clients.All.SendAsync("PlayerStateChanged", pl.Value);
 
         // Check if all players have entered the ready state
         var pls = await mediator.Send(new GetGameById.Request(pl.Value.GameId));
@@ -174,11 +188,6 @@ public class ChatHub(IMediator mediator, ILogger<ChatHub> logger) : Hub
         else
             audience = Clients.All;
         await audience.SendAsync("ReceiveStatusMessage", message);
-    }
-    public override async Task OnDisconnectedAsync(Exception? exception)
-    {
-        var userGuid = new Guid(Context.User!.FindFirst(ClaimTypes.NameIdentifier)?.Value!);
-        await Clients.All.SendAsync("PlayerLeave-------", userGuid); // Not in use :))
     }
 
     public async Task GetAllImageParts(string imageId, bool callerOnly=true)
