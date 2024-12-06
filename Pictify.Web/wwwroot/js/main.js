@@ -36,8 +36,7 @@ class GameUI {
 
     initConnectionListeners() {
         this.connection.onGetMessage = this.onGetMessage.bind(this);
-        this.connection.onAllImagePartsReceived = this.onAllImagePartsReceived.bind(this);
-        this.connection.onSomeImagePartsReceived = this.onSomeImagePartsReceived.bind(this);
+        this.connection.onGetImageParts = this.onGetImageParts.bind(this);
         this.connection.onGuessedCorrect = this.onGuessedCorrect.bind(this);
         this.connection.onPlayerStateChanged = this.onPlayerStateChanged.bind(this);
         // this.connection.onImageClicked = this.onOracleImageClick.bind(this);
@@ -51,9 +50,10 @@ class GameUI {
 
     // Handle incoming message
     onGetMessage(messageDto) {
+        console.log(messageDto);
         switch(messageDto.type){
             case MessageType.Chat:
-                this.messageBoard.push(messageDto.sender, messageDto.body);
+                this.messageBoard.push(messageDto.senderName, messageDto.body);
                 break;
             case MessageType.Status:
                 this.statusMessage.popup(messageDto.body);
@@ -62,14 +62,9 @@ class GameUI {
     }
 
     // Handle all image parts received
-    onAllImagePartsReceived(sources) {
+    onGetImageParts(sources) {
         Draw.images(sources, this.canvasHandler, 0.4, 0.1);
         this.canvasImageHandler.preloadImages(sources);
-    }
-
-    // Handle some image parts received
-    onSomeImagePartsReceived(sources) {
-        Draw.images(sources, this.canvasHandler, 1);
     }
 
     // Handle a correct guess
@@ -78,10 +73,10 @@ class GameUI {
     }
 
     // Handle player state changes
-    onPlayerStateChanged(playerId, newState) {
-        this.game.GetPlayer(playerId).state = GetPlayerState(newState);
+    onPlayerStateChanged(playerDto) {
+        this.game.GetPlayer(playerDto.id).state = GetPlayerState(playerDto.state);
         this.playerTable.render();
-        if (this.game.GetClient().id == playerId && newState == PlayerStates.Oracle) {
+        if (this.game.GetClient().id == playerDto.id && playerDto.state == PlayerStates.Oracle) {
             this.onBecomeOracle();
         }
     }
@@ -120,7 +115,7 @@ class GameUI {
         if (imageDto.id) {
             this.canvasImageHandler.imageId = imageDto.id;
             this.game.GetClient().state = PlayerStates.Oracle;
-            this.connection.notifyImageClicked(imageDto.id);
+            this.connection.getAllImageParts(imageDto.id);
             this.connection.startNextRound();
             this.imageUploadForm.hide();
         }
@@ -131,7 +126,7 @@ class GameUI {
     }
 
     async onBecomeOracle() {
-        this.connection.status("Oracle is selecting an image...", true);
+        this.connection.sendMessage("Oracle is selecting an image...", MessageType.Status,MessageAudience.All);
 
         const optionsResponse = await fetch("/api/image/get-image-options");
         const data = await optionsResponse.json();
@@ -170,7 +165,7 @@ class GameUI {
         this.oracleView.hide();
     
         // Send this click to the server to notify other players
-        this.connection.notifyImageClicked(imageId);
+        this.connection.getAllImageParts(imageId);
         this.connection.startNextRound();
     }
 
@@ -186,7 +181,7 @@ class GameUI {
 
     sendMessage() {
         const message = document.getElementById("messageInput").value;
-        this.connection.say(message)
+        this.connection.sendMessage(message,MessageType.Chat,MessageAudience.All)
             .then(() => {
                 document.getElementById("messageInput").value = "";
             });
@@ -207,7 +202,7 @@ class GameUI {
         this.game.id = gameId;
         const clientPlayer = this.game.GetClient();
         const clientPlayerId = clientPlayer.id;
-        this.connection.notifyPlayerLeave(gameId, clientPlayerId)
+        this.connection.leave()
             .then(() => {
                 window.location.href = "/";
             });

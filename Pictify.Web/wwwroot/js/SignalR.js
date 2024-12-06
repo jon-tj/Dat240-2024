@@ -9,7 +9,7 @@ class SignalR{
         this.onOracleRevealed = null;
         this.onPlayerJoined = null;
         this.onPlayerLeft = null;
-        this.onAllImagePartsReceived = null;
+        this.onGetAllImageParts = null;
         this.onSomeImagePartsReceived = null;
         this.onPlayerListReceived = null;
         this.onGuessedCorrect = null;
@@ -29,7 +29,6 @@ class SignalR{
 
         
         this.connection.on("PlayerJoined", (playerDto) => {
-            console.log(playerDto);
             if(this.game.id!= playerDto.gameId){
                 console.warn(`PlayerJoin message received on wrong game! Expected: ${this.game.id}. Got: ${playerDto.gameId}`);
                 return;
@@ -57,28 +56,17 @@ class SignalR{
             if(this.onPlayerListReceived) this.onPlayerListReceived(this.game.players);
         });
 
-        this.connection.on("PlayerStateChanged", (playerId, state) => {
-            console.log(`Player ${playerId} state changed to ${state}`);
+        this.connection.on("PlayerStateChanged", (playerDto) => {
+            statusMessage.show(`${playerDto.name} is now ${GetPlayerState(playerDto.state)}`);
             
-            const player = this.game.GetPlayer(playerId);
+            const player = this.game.GetPlayer(playerDto.id);
             if (!player) {
-                console.warn(`Player with ID ${playerId} not found.`);
+                console.warn(`Player with ID ${playerDto.id} not found.`);
                 return;
             }
         
-            player.state = state;
-        
+            player.state = playerDto.state;
             playerTable.render()
-            switch(state){
-                case "Guessing":
-                    break;
-                case "Left":
-                    statusMessage.popup(`${player.name} has ${state}`);
-                    break;
-                default:
-                    statusMessage.popup(`${player.name} is now ${state}!`);
-                    break;
-            }
         });
 
         this.connection.on("GetMessage", (messageDto) => {
@@ -89,24 +77,18 @@ class SignalR{
             if(this.onOracleRevealed) this.onOracleRevealed(player, part);
         });
 
-        this.connection.on("ReceiveAllParts", (imageId, partIds) => {
+        this.connection.on("GetImageParts", (imageId, partIds) => {
             let sources = partIds.map((id) => `api/image/${imageId}/parts/${id}`);
-            if(this.onAllImagePartsReceived) this.onAllImagePartsReceived(sources);
+            if(this.onGetImageParts) this.onGetImageParts(sources);
         });
-        this.connection.on("ReceiveSomeParts", (imageId, partIds) => {
-            let sources = partIds.map((id) => `api/image/${imageId}/parts/${id}`);
-            if(this.onAllImagePartsReceived) this.onSomeImagePartsReceived(sources);
-        });
-        this.connection.on("GameEnd", ()=>{
-            if(this.onGameEnded) this.onGameEnded();
-        });
+        
         this.connection.on("GuessCorrect", (playerDto)=>{
             console.log(`${playerDto.name} guessed correct!`);
             if(this.onGuessedCorrect) this.onGuessedCorrect(playerDto);
         });
-        this.connection.on("PlayerStateChanged",(playerId, newState)=>{
-            console.log(playerId,newState);
-            if(this.onPlayerStateChanged) this.onPlayerStateChanged(playerId, newState);
+
+        this.connection.on("PlayerStateChanged",(playerDto)=>{
+            if(this.onPlayerStateChanged) this.onPlayerStateChanged(playerDto);
         });
     }
 
@@ -121,25 +103,20 @@ class SignalR{
             .catch(err => console.error("Error getting all fragments:", err));
     }
 
-    notifyImageClicked(imageId){
-        this.connection.invoke("ImageClicked", imageId)
-            .catch(err => console.error("Error notifying players of image clicked:", err));
-    }
-
     notifyImagePartClicked(imageId, partId){
         this.connection.invoke("ImagePartClicked", imageId, partId)
             .catch(err => console.error("Error notifying players of image clicked:", err));
     }
 
     startNextRound(){
-        this.connection.invoke("StartNextRound", this.game.id);
+        this.connection.invoke("StartNextRound");
     }
     notifyChangePlayerState(state) {
-        return this.connection.invoke("RequestChangePlayerState", state)
+        return this.connection.invoke("SetPlayerState", state)
             .catch(err => console.error(`Error notifying state change for player:`, err));
     }
-    notifyPlayerLeave(gameId, playerId){
-        return this.connection.invoke("PlayerLeave", gameId, playerId)
+    leave(){
+        return this.connection.invoke("PlayerLeave")
             .catch(err => console.error(`Error notifying player leave for player ${playerId}:`, err));
     }
 }

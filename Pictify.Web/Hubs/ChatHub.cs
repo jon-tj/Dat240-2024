@@ -101,10 +101,8 @@ public class ChatHub(IMediator mediator, ILogger<ChatHub> logger) : Hub
     /// <sends> Caller as a PlayerDto. </sends>
     public async Task SetPlayerState(int state)
     {
-        // Get the player requesting state change
-        var pl = await mediator.Send(new GetPlayerByUserId.Request(UserId));
-        if(pl.IsFailed)
-            return;
+        var pl = await GetPlayer();
+        if(pl.IsFailed) return;
 
         var result = await mediator.Send(new ChangePlayerState.Request(pl.Value.Id, (PlayerState)state));
         if (result.IsFailed)
@@ -150,8 +148,11 @@ public class ChatHub(IMediator mediator, ILogger<ChatHub> logger) : Hub
                     (int)MessageDto.Audience.All
                 );
             }
+
+            var oracleDto = game.Value.Players.Where(p=>p.Id==oracle.Value).First();
+            oracleDto.State = PlayerState.Oracle;
             
-            await Clients.All.SendAsync("PlayerStateChanged", oracle.Value, PlayerState.Oracle);
+            await Clients.All.SendAsync("PlayerStateChanged", oracleDto);
         }
     }
     
@@ -181,7 +182,7 @@ public class ChatHub(IMediator mediator, ILogger<ChatHub> logger) : Hub
             return;
         }
         var audience = callerOnly? Clients.Caller : Clients.All;
-        await audience.SendAsync("ReceiveAllParts", imageId, result.Value);
+        await audience.SendAsync("GetImageParts", imageId, result.Value);
     }
 
     public async Task RevealImagePart(string imageId, string partId, bool notifyCaller=false)
@@ -207,7 +208,7 @@ public class ChatHub(IMediator mediator, ILogger<ChatHub> logger) : Hub
         }
 
         var audience = notifyCaller? Clients.All : Clients.AllExcept([Context.ConnectionId]);
-        await audience.SendAsync("ReceiveSomeParts", imageId, partId);
+        await audience.SendAsync("GetImageParts", imageId, new string[]{partId});
     }
 
     public async Task StartNextRound(string gameId){
