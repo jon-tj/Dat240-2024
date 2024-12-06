@@ -1,13 +1,16 @@
 using System.Security.Claims;
+using FluentResults;
 using MediatR;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.SignalR;
 using Pictify.Features.ImageGuessingGame.Application;
+using Pictify.Features.ImageGuessingGame.Application.Services;
 using Pictify.Features.Images.Application;
 using Pictify.Features.Images.Application.Services;
 using Pictify.Features.Players.Application;
-using Pictify.Features.Players.Application.Services;
-using Pictify.Features.Players.Domain;
+using Pictify.Features.Users.Application;
+using Pictify.Features.Users.Domain;
+using GetPlayerByUserId = Pictify.Features.ImageGuessingGame.Application.GetPlayerByUserId;
 
 namespace Pictify.Web.Hubs;
 
@@ -24,66 +27,65 @@ public class ChatHub(IMediator mediator, ILogger<ChatHub> logger) : Hub
 {
     string UserName => Context.User!.FindFirst(ClaimTypes.Name)?.Value!;
     Guid UserId => new Guid(Context.User!.FindFirst(ClaimTypes.NameIdentifier)?.Value!);
-    
-    [Authorize]
-    public async void PlayerJoin(string gameId){
+
+    public async Task<Result<PlayerDto>> GetPlayer(){
         var pl = await mediator.Send(new GetPlayerByUserId.Request(UserId));
-        if(pl.IsFailed)
-            return;
-            
-        var audience = Clients.AllExcept([Context.ConnectionId]);
-        await audience.SendAsync("PlayerJoin", pl.Value);
-        Console.WriteLine($"User {UserName} is connecting to game '{gameId}'!");
+        if(pl.IsSuccess)
+            return Result.Ok(pl.Value);
+        logger.LogError($"Failed to find player for UserId {UserId}!");
+        return Result.Fail("Player not found");
     }
     
     [Authorize]
-    public async void PlayerLeave(string gameId, string playerId){
-        Guid playerGuid = new Guid(playerId);
-        string username = Context.User!.FindFirst(ClaimTypes.Name)?.Value!;
-        try{
-            Guid gameIdGuid = new Guid(gameId);
-            var remPlayerResult = await mediator.Send(new RemovePlayerFromGame.Request(gameIdGuid, playerGuid));
-            if(!remPlayerResult.IsSuccess){
-                Console.WriteLine("Game not found or player not in game!");
-                return;
-            }
-        }catch(Exception){
-            Console.WriteLine("Invalid Guid passed to PlayerJoin method in Hub");
+    public async void PlayerJoin(){
+        var player = await GetPlayer();
+        if(player.IsFailed) return;
+        await Clients.All.SendAsync("PlayerJoin", UserId, UserName);
+        logger.LogInformation($"User {UserName} connected to game!");
+    }
+    
+    [Authorize]
+    public async void PlayerLeave(){
+        var player = await GetPlayer();
+        if(player.IsFailed) return;
+        var remPlayerResult = await mediator.Send(new RemovePlayerFromGame.Request(player.Value.GameId,player.Value.Id));
+        if(!remPlayerResult.IsSuccess){
+            logger.LogError("Failed to remove user from game: "+remPlayerResult.Reasons.First().Message);
+            return;
         }
-        Console.WriteLine($"User {username} left game '{gameId}'!");
         
-        await Clients.All.SendAsync("PlayerLeave", username, playerId, gameId);
+        await Clients.All.SendAsync("PlayerLeave", UserId, UserName);
+        logger.LogInformation($"User {UserName} left game!");
     }
     
     public async void GetPlayerList(string gameId){
         try{
-            var pl = await mediator.Send(new GetPlayersByGameId.Request(new Guid(gameId)));
+            var pl = await mediator.Send(new GetGameById.Request(new Guid(gameId)));
             if(pl.IsSuccess)
-                await Clients.Caller.SendAsync("ReceivePlayerList", pl.Value);
+                await Clients.Caller.SendAsync("ReceivePlayerList", pl.Value.Players);
         }catch(Exception){
-            Console.WriteLine("Invalid Guid passed to PlayerJoin method in Hub");
+            logger.LogError("Invalid Guid passed to PlayerJoin method in Hub");
         }
     }
 
     public async Task RequestChangePlayerState(int state)
     {
+        // Get the player requesting state change
         var pl = await mediator.Send(new GetPlayerByUserId.Request(UserId));
         if(pl.IsFailed)
             return;
 
-        Guid playerId = pl.Value.Id;
-        
-        var result = await mediator.Send(new ChangePlayerState.Request(playerId, (PlayerState)state));
-
+        var result = await mediator.Send(new ChangePlayerState.Request(pl.Value.Id, (PlayerState)state));
         if (result.IsFailed)
         {
-            logger.LogWarning($"Failed to update player state: {result.Errors[0].Message}");
+            logger.LogWarning($"Failed to update player state: "+result.Reasons.First().Message);
             return;
         }
 
-        await Clients.All.SendAsync("PlayerStateChanged", playerId, state);
+        await Clients.All.SendAsync("PlayerStateChanged", pl.Value.Id, state);
 
-        var pls = await mediator.Send(new GetPlayersByGameId.Request(pl.Value.GameId));
+        // Check if all players have entered the ready state
+        var pls = await mediator.Send(new GetGameById.Request(pl.Value.GameId));
         if(pls.IsFailed)
             return;
             
@@ -91,84 +93,72 @@ public class ChatHub(IMediator mediator, ILogger<ChatHub> logger) : Hub
         if(game.IsFailed)
             return;
 
-        // TODO: oracle election mode should not be hard coded as MustBeBot.
-        var oracle = await mediator.Send(new ElectNewOracle.Request(game.Value.Id, OracleElectionMode.MustBeBot));
-        if(oracle.IsFailed)
-            return;
+        if(pls.Value.Players.All(p=>p.State == PlayerState.Ready)){
+            // Elect a new oracle and notify all clients.    
+            // TODO: oracle election mode should not be hard-coded.
+            var oracle = await mediator.Send(new ElectNewOracle.Request(game.Value.Id, OracleElectionMode.PreferBot));
+            if(oracle.IsFailed)
+                return;
+                
+            var setState = await mediator.Send(new ChangePlayerState.Request(oracle.Value, PlayerState.Oracle));
+            if(setState.IsFailed)
+                return;
 
-        if(pls.Value.All(p=>p.State == PlayerState.Ready)){
+            logger.LogInformation("New oracle elected: "+oracle.Value);
+            
+            // If the new oracle is a bot, just fast forward the process. Automatically select an image.
+            if(oracle.Value == Guid.Empty){
+                var oracleService = new BotOracleService(mediator);
+                var imageId = await oracleService.SelectGameImage();
+                var setRes = await mediator.Send(new SelectGameImage.Request(game.Value.Id,imageId));
+                await ImagePartClicked(imageId.ToString(), (await oracleService.SelectImagePart(imageId)).ToString());
+                await SendStatusMessage(false, "Oracle revealed an image part! Guess away!");
+            }
+            
             await Clients.All.SendAsync("PlayerStateChanged", oracle.Value, PlayerState.Oracle);
-        }
-        Console.WriteLine("NEW ORACLE"+oracle.Value);
-        if(oracle.Value == Guid.Empty){
-            // If the new oracle is a bot, just fast forward the process. Automatically select an image
-            var oracleService = new BotOracleService(mediator);
-            var imageId = await oracleService.SelectGameImage();
-            var setRes = await mediator.Send(new SelectGameImage.Request(game.Value.Id,imageId));
-            await ImagePartClicked(imageId.ToString(), [(await oracleService.SelectImagePart(imageId)).ToString()]);
-            await SendStatusMessage(false, "Oracle revealed an image part! Guess away!");
         }
     }
 
     public async Task SendMessage(string message)
     {
         // Sending a message is the same as guessing.
-        var playerResult = await mediator.Send(new GetPlayerByUserId.Request(UserId));
-        if (playerResult.IsFailed || playerResult.Value is null)
-        {
-            Console.WriteLine($"Player for user {UserId} not found");
-            await Clients.All.SendAsync("ReceiveMessage", UserName, message);
-            return;
-        }
-
-        var player = playerResult.Value;
-        var gameResult = await mediator.Send(new GetGameById.Request(player.GameId));
-        if (gameResult.IsFailed)
-        {
-            Console.WriteLine($"Could not find game {player.GameId}");
-            await Clients.All.SendAsync("ReceiveMessage", UserName, message);
-            return;
-        }
-
-        var game = gameResult.Value;
-        if (game.CurrentImageId == Guid.Empty)
-        {
-            await Clients.All.SendAsync("ReceiveMessage", UserName, message);
-            return;
-        }
-
-        var imageResult = await mediator.Send(new GetImageById.Request(game.CurrentImageId));
-        if (imageResult.IsFailed)
-        {
-            Console.WriteLine($"Could not find image {game.CurrentImageId}");
-            await Clients.All.SendAsync("ReceiveMessage", UserName, message);
-            return;
-        }
-
-        var image = imageResult.Value;
-        bool guessWasCorrect = image.Label == message;
-        var guessResult = await mediator.Send(new PlayerMakeGuess.Request(player.Id, guessWasCorrect));
-        int guessesLeft = guessResult.IsSuccess ? guessResult.Value : 0;
-
-        if (guessWasCorrect)
-        {
-            await Clients.All.SendAsync("GuessCorrect", player);
-            await GetAllImageParts(game.CurrentImageId.ToString());
-        }
-
-        // If a bot is the current oracle, reveal a new part when message is sent
-        if (game.OracleId == Guid.Empty)
-        {
-            var oracleService = new BotOracleService(mediator);
-            var imageId = game.CurrentImageId;
-            var selectedPart = await oracleService.SelectImagePart(imageId);
-            await ImagePartClicked(imageId.ToString(), [selectedPart.ToString()]);
-
-            Console.WriteLine("GUESSES " + guessesLeft);
-
-            if (guessesLeft <= 0)
-            {
-                await GetAllImageParts(game.CurrentImageId.ToString(), false);
+        var pl = await mediator.Send(new GetPlayerByUserId.Request(UserId));
+        if(pl.IsFailed){
+            logger.LogError($"Player for user {UserId} not found");
+        }else{
+            
+            var game = await mediator.Send(new GetGameById.Request(pl.Value.GameId));
+            if(game.IsFailed){
+                logger.LogError($"Could not find game {pl.Value.GameId}");
+            }else{
+                // Cannot guess the label if the image has not been chosen
+                if(game.Value.CurrentImageId != Guid.Empty){
+                    var img = await mediator.Send(new GetImageById.Request(game.Value.CurrentImageId));
+                    int guessesLeft = 0;
+                    if(img.IsFailed){
+                        logger.LogError($"Could not find image {game.Value.CurrentImageId}");
+                    }else{
+                        bool guessWasCorrect = img.Value.Label == message;
+                        var guessRes = await mediator.Send(new PlayerMakeGuess.Request(pl.Value.Id, guessWasCorrect));
+                        if(guessRes.IsSuccess)
+                            guessesLeft = guessRes.Value;
+                        if(guessWasCorrect){
+                            await Clients.All.SendAsync("GuessCorrect", pl);
+                            // Reveal the image for all players
+                            await GetAllImageParts(game.Value.CurrentImageId.ToString());
+                        }
+                    }
+                    // If a bot is the current oracle, reveal a new part when message is sent
+                    if(game.Value.OracleId == Guid.Empty){
+                        var oracleService = new BotOracleService(mediator);
+                        var imageId = game.Value.CurrentImageId;
+                        await ImagePartClicked(imageId.ToString(), (await oracleService.SelectImagePart(imageId)).ToString());
+                        if(guessesLeft<=0){
+                            // Reveal the image for all players
+                            await GetAllImageParts(game.Value.CurrentImageId.ToString(), false);
+                        }
+                    }
+                }
             }
         }
 
@@ -193,65 +183,46 @@ public class ChatHub(IMediator mediator, ILogger<ChatHub> logger) : Hub
 
     public async Task GetAllImageParts(string imageId, bool callerOnly=true)
     {
-        Console.WriteLine($"GetAllImageParts called with imageFolder: {imageId}");
-        var result = await mediator.Send(new GetFragmentIds.Request(Guid.Parse(imageId)));
+        var result = await mediator.Send(new GetImagePartIds.Request(Guid.Parse(imageId)));
         if (!result.IsSuccess)
         {
-            Console.WriteLine($"Could not find image with ID {imageId}");
+            logger.LogError($"Could not find image with ID {imageId}");
             return;
         }
         var audience = callerOnly? Clients.Caller : Clients.All;
         await audience.SendAsync("ReceiveAllParts", imageId, result.Value);
     }
 
-    public async Task ImagePartClicked(string imageId, List<string> partIds)
+    public async Task ImagePartClicked(string imageId, string partId, bool notifyCaller=false)
     {
-        Console.WriteLine($"ImagePartClicked called with partIds: {imageId}, {string.Join(", ", partIds)}");
-
-        // Parse partIds to a list of Guids
-        var parsedPartIds = partIds
-            .Select(id => Guid.TryParse(id, out var guid) ? guid : (Guid?)null)
-            .Where(guid => guid.HasValue)
-            .Select(guid => guid!.Value)
-            .ToList();
-
-        if (parsedPartIds.Count == 0)
-        {
-            Console.WriteLine("No valid partIds were provided.");
-            return;
-        }
-
-        // Send the request to the mediator
-        var result = await mediator.Send(new GetFragmentIds.Request(Guid.Parse(imageId), parsedPartIds));
-
-        if (!result.IsSuccess)
-        {
-            Console.WriteLine($"Could not find image or parts with provided IDs. ImageId: {imageId}");
-            return;
-        }
-
-        // Notify clients with the result
-        await Clients.All.SendAsync("ReceiveSomeParts", imageId, result.Value);
-    }
-    
-    public async Task ImageClicked(string imageId)
-    {
-        // Essentially the same as GetAllImageParts but we send to all clients instead
-        Console.WriteLine($"GetAllImageParts called with imageFolder: {imageId}");
-        var result = await mediator.Send(new GetFragmentIds.Request(Guid.Parse(imageId)));
-        if (!result.IsSuccess)
-        {
-            Console.WriteLine($"Could not find image with ID {imageId}");
+        Guid partGuid;
+        if(!Guid.TryParse(partId, out partGuid)){
+            logger.LogError("Could not parse partId on ImagePartClicked.");
             return;
         }
         
-        await Clients.Caller.SendAsync("ReceiveAllParts", imageId, result.Value);
+        // Get the game we are currently in
+        var pl = await mediator.Send(new GetPlayerByUserId.Request(UserId));
+        if(pl.IsFailed)
+            logger.LogError($"Player for user {UserId} not found");
+
+        // Store the selected image part in database so new players can come and retrieve later.
+        var result = await mediator.Send(new SelectGameImagePart.Request(pl.Value.GameId, partGuid));
+
+        if (!result.IsSuccess)
+        {
+            logger.LogError("Failed to select game image part! Reason: "+result.Reasons.First().Message);
+            return;
+        }
+
+        var audience = notifyCaller? Clients.All : Clients.AllExcept([Context.ConnectionId]);
+        await audience.SendAsync("ReceiveSomeParts", imageId, partId);
     }
 
     public async Task StartNextRound(string gameId){
         var res = await mediator.Send(new StartNextRound.Request(new Guid(gameId)));
         if(res.IsFailed){
-            Console.WriteLine($"Could not start round for game not found: {gameId}");
+            logger.LogError($"Could not start round for game not found: {gameId}");
         }
 
         await Clients.All.SendAsync("NextRoundStarted", res.Value.CurrentRoundNumber);

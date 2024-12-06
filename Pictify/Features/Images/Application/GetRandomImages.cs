@@ -5,9 +5,6 @@ using Pictify.Features.Images.Data;
 
 namespace Pictify.Features.Images.Application;
 
-/// <summary>
-/// Gets a selected number of random images from the database limited to 5 at most.
-/// </summary>
 public class GetRandomImages
 {
     public record Request(int Count) : IRequest<Result<ImageDto[]>>;

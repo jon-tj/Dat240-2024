@@ -3,46 +3,36 @@ using MediatR;
 using Microsoft.EntityFrameworkCore;
 using Pictify.Features.ImageGuessingGame.Data;
 using Pictify.Features.ImageGuessingGame.Domain;
-using Pictify.Features.Players.Application.Services;
 using Pictify.Features.Users.Application;
 
 namespace Pictify.Features.ImageGuessingGame.Application;
 
 /// <summary>
-/// Creates a new player for the given user inside a game.
+/// Create a new player for the given user inside a game.
 /// </summary>
 public class AddUserToGame {
     public record Request(Guid GameId, UserDto User) : IRequest<Result>;
-    public class Handler(GameContext db, IPlayerFactory playerFactory) : IRequestHandler<Request, Result> {
+    public class Handler(GameContext db) : IRequestHandler<Request, Result> {
         private readonly GameContext _db = db ?? throw new ArgumentNullException(nameof(db));
-        private readonly IPlayerFactory _playerFactory = playerFactory ?? throw new ArgumentNullException(nameof(playerFactory));
         public async Task<Result> Handle(Request request, CancellationToken cancellationToken)
         {
+            Console.WriteLine("ADD user to game");
             var game = await _db.Games
-                .Include(g => g.Identities)
+                .Include(g => g.Players)
                 .SingleOrDefaultAsync(g => g.Id == request.GameId, cancellationToken);
-
+            Console.WriteLine("1-----------");
             if (game is null)
                 return Result.Fail($"Could not find game {request.GameId}");
 
-            if (game.Identities.Any(i => i.UserId == request.User.Id))
+            Console.WriteLine("2-----------");
+            if (game.Players.Any(p => p.UserId == request.User.Id))
                 return Result.Ok();
-            
-            return await AddPlayerToGame(game, request.User, cancellationToken);
-        }
-        
-        private async Task<Result> AddPlayerToGame(Game game, UserDto user, CancellationToken cancellationToken)
-        {
-            var playerResult = await _playerFactory.CreateHumanPlayer(user, game.Id);
-            if (playerResult.IsFailed)
-                return Result.Fail(playerResult.Errors);
 
-            var addResult = game.AddPlayer(playerResult.Value);
-            if (addResult.IsFailed)
-                return addResult;
-
-            // Save the changes to the database
+            Console.WriteLine("3-----------");
+            game.AddHumanPlayer(request.User);
             await _db.SaveChangesAsync(cancellationToken);
+            Console.WriteLine("4-----------");
+
             return Result.Ok();
         }
     }

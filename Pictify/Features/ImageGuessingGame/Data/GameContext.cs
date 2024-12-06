@@ -5,12 +5,30 @@ using Pictify.SharedKernel;
 
 namespace Pictify.Features.ImageGuessingGame.Data;
 
-/// <summary>
-/// The database context for the ImageGuessingGame domain.
-/// </summary>
 public class GameContext(DbContextOptions<GameContext> options, IMediator mediator) : DbContext(options)
 {
     public DbSet<Game> Games { get; set; }
+    public DbSet<BasePlayer> Players { get; set; }
+    
+    protected override void OnModelCreating(ModelBuilder modelBuilder)
+    {
+        modelBuilder.Entity<Game>()
+            .HasMany(g => g.Players)
+            .WithOne()
+            .IsRequired();
+            
+        // Use Table-Per-Hierarchy (TPH) mapping by default
+        modelBuilder.Entity<Human>();
+        modelBuilder.Entity<Bot>();
+        
+        modelBuilder.Entity<BasePlayer>()
+            .HasDiscriminator<string>("PlayerType")
+            .HasValue<Human>("Human")
+            .HasValue<Bot>("Bot");
+
+        
+        base.OnModelCreating(modelBuilder);
+    }
 
     public override async Task<int> SaveChangesAsync(CancellationToken cancellationToken = default)
     {
