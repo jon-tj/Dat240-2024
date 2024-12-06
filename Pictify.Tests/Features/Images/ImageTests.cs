@@ -20,7 +20,7 @@ public class ImageTests
 
         // Arrange
         var handler = new ImageUpload.Handler(_imageUserUploadMock.Object);
-        var request = new ImageUpload.Request(null, "guessword", "[]");
+        var request = new ImageUpload.Request(null!, "guessword", "[]");
 
         // Act
         var result = await handler.Handle(request, CancellationToken.None);
