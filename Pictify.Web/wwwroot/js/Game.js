@@ -1,3 +1,6 @@
+/**
+ * Represents a game and manages players within it.
+ */
 class Game{
     constructor(){
         this.id = "";
