@@ -5,10 +5,12 @@ using SixLabors.ImageSharp.PixelFormats;
 
 namespace Pictify.Features.Images.Application.Services;
 
+/// <summary>
+/// Service for uploading images to the database.
+/// </summary>
 public class ImageUserUpload(ImageContext context, IConfiguration configuration)
 {
     private readonly ImageContext _context = context;
-    // private readonly IHostEnvironment _hostEnvironment = hostEnvironment;
     private readonly string _imageBasePath = configuration["ImageBasePath"] 
                                              ?? throw new ArgumentNullException("ImageBasePath is not set in the configuration");
 

@@ -5,6 +5,9 @@ using Pictify.SharedKernel;
 
 namespace Pictify.Features.ImageGuessingGame.Data;
 
+/// <summary>
+/// The database context for the ImageGuessingGame domain.
+/// </summary>
 public class GameContext(DbContextOptions<GameContext> options, IMediator mediator) : DbContext(options)
 {
     public DbSet<Game> Games { get; set; }

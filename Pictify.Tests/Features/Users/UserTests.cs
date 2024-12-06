@@ -9,6 +9,14 @@ using Pictify.SharedKernel;
 
 namespace Pictify.Tests.Features.Users;
 
+/// <summary>
+/// Unit tests for the user management features.
+/// </summary>
+/// <remarks>
+/// This class contains unit tests for various user-related functionalities such as creating a user, 
+/// saving changes to the database, publishing domain events, and ensuring correct password hashing. 
+/// It uses mocking and an in-memory database for testing purposes.
+/// </remarks>
 public class UserTests
 {
     private readonly Mock<IMediator> _mediatorMock = new();

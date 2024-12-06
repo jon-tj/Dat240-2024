@@ -1,3 +1,7 @@
+/**
+ * Represents a table of players in the game.
+ * Updates automatically as the players list changes.
+ */
 class PlayerTable {
     constructor(containerElementId) {
         this.container = document.getElementById(containerElementId);

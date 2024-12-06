@@ -6,6 +6,9 @@ using Pictify.Features.Images.Domain;
 
 namespace Pictify.Features.Images.Application.Services;
 
+/// <summary>
+/// Gets an image from the database with the specified id.
+/// </summary>
 public class GetImageById {
     public record Request(Guid ImageId) : IRequest<Result<Image>>;
     public class Handler(ImageContext db) : IRequestHandler<Request, Result<Image>> {

@@ -5,6 +5,9 @@ using Pictify.Features.Images.Data;
 
 namespace Pictify.Features.Images.Application;
 
+/// <summary>
+/// Gets the path of an image fragment with the specified image id and fragment id.
+/// </summary>
 public class GetImagePath
 {
     public record Request(Guid ImageId, Guid FragmentId) : IRequest<Result<(string FilePath, string ImageName)>>;

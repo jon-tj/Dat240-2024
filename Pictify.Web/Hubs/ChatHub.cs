@@ -11,6 +11,15 @@ using Pictify.Features.Players.Domain;
 
 namespace Pictify.Web.Hubs;
 
+/// <summary>
+/// A SignalR Hub for managing real-time communication between clients in the game.
+/// This hub facilitates game interactions, including player joining, leaving, state changes, and message sending.
+/// </summary>
+/// <remarks>
+/// The <see cref="ChatHub"/> class handles all client-server communication related to game events, including player actions,
+/// image selection, guesses, and status updates. It uses SignalR for broadcasting events to clients and MediatR for interacting
+/// with application services.
+/// </remarks>
 public class ChatHub(IMediator mediator, ILogger<ChatHub> logger) : Hub 
 {
     string UserName => Context.User!.FindFirst(ClaimTypes.Name)?.Value!;

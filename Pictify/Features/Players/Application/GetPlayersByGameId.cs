@@ -5,6 +5,9 @@ using Pictify.Features.Players.Data;
 
 namespace Pictify.Features.Players.Application;
 
+/// <summary>
+/// Retrieves all players associated with a specific game ID.
+/// </summary>
 public class GetPlayersByGameId {
     public record Request(Guid GameId) : IRequest<Result<PlayerDto[]>>;
     public class Handler(PlayerContext db) : IRequestHandler<Request, Result<PlayerDto[]>> {

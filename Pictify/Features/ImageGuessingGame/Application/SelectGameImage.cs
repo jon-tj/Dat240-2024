@@ -5,6 +5,9 @@ using Pictify.Features.ImageGuessingGame.Data;
 
 namespace Pictify.Features.ImageGuessingGame.Application;
 
+/// <summary>
+/// Selects an image for a given game with specified image id. 
+/// </summary>
 public class SelectGameImage {
     public record Request(Guid GameId, Guid ImageId) : IRequest<Result>;
     public class Handler(GameContext db) : IRequestHandler<Request, Result> {

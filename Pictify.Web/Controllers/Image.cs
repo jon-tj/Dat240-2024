@@ -13,6 +13,12 @@ public class Image(IMediator mediator, IConfiguration configuration, IWebHostEnv
     private readonly string _imageBasePath = configuration["ImageBasePath"] 
                                              ?? throw new ArgumentNullException("ImageBasePath is not set in the configuration");
     
+    /// <summary>
+    /// Retrieves an image part (fragment) by its image and part IDs.
+    /// </summary>
+    /// <param name="imageId">The ID of the image.</param>
+    /// <param name="partsId">The ID of the part of the image.</param>
+    /// <returns>An image fragment in PNG format if found; otherwise, returns a 404 Not Found response.</returns>
     [HttpGet("{imageId}/parts/{partsId}")]
     public async Task<IActionResult> GetImagePartById(Guid imageId, Guid partsId)
     {
@@ -34,6 +40,11 @@ public class Image(IMediator mediator, IConfiguration configuration, IWebHostEnv
         return PhysicalFile(fullPath, "image/png");
     }
     
+    /// <summary>
+    /// Retrieves all part IDs for a given image by its image ID.
+    /// </summary>
+    /// <param name="imageId">The ID of the image.</param>
+    /// <returns>A list of part IDs for the image if found; otherwise, returns a failure response.</returns>
     [HttpGet("{imageId}/parts")]
     public async Task<Result<List<Guid>>> GetImagePartIds(Guid imageId)
     {
@@ -45,11 +56,23 @@ public class Image(IMediator mediator, IConfiguration configuration, IWebHostEnv
         return Result.Ok(result.Value);
     }
     
+     /// <summary>
+    /// Retrieves a list of random images.
+    /// </summary>
+    /// <param name="n">The number of images to retrieve. Defaults to 3 if not specified.</param>
+    /// <returns>A list of random images as an array of <see cref="ImageDto"/> objects.</returns>
     [HttpGet("get-image-options/{n?}")]
     // Exposes GetRandomImages request
     public async Task<Result<ImageDto[]>> GetImages(int n=3)
         => await mediator.Send(new GetRandomImages.Request(n));
 
+    /// <summary>
+    /// Handles the uploading of an image with associated guessword and shapes information.
+    /// </summary>
+    /// <param name="imageUpload">The image file to be uploaded.</param>
+    /// <param name="guessword">The guessword associated with the image.</param>
+    /// <param name="shapesJson">The JSON representation of shapes in the image (optional).</param>
+    /// <returns>A result containing the uploaded image details if successful; otherwise, an error message.</returns>
     [HttpPost("upload")]
     public async Task<Result<ImageDto>> UploadImage([FromForm] IFormFile imageUpload, [FromForm] string guessword, [FromForm] string shapesJson)
     {
