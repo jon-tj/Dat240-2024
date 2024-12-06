@@ -1,6 +1,7 @@
 class ImagePartOracleReveal {
     constructor() {
         this.imageId = "";
+        this.oracleImage = "";
         this.imagePartIds = [];
         this.imageCache = new Map();
     }
@@ -51,9 +52,7 @@ class ImagePartOracleReveal {
         });
     }
 
-    async getImagePartClicked(event) {
-        const m = ImageCutter.getMousePos(event);
-
+    async getImagePartClicked(m) {
         // Loop through all image parts, check if we clicked on a 
         // transparent area, if not, its the correct image
         for (let i = 0; i < this.imagePartIds.length; i++) {

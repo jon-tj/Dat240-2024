@@ -1,52 +1,53 @@
-class ImageCutter {
-    static init() {
-
-        // Global variables
-        // window.canvasOriginalWidth = 600;
-        // window.canvasOriginalHeight = 500;
-        window.canvasBG = document.getElementById("game-canvas");
-        window.canvas = document.getElementById("game-canvas-overlay");
-        window.ctxBG = canvasBG.getContext("2d");
-        window.ctx = canvas.getContext("2d");
-        window.canvasOriginalHeight = window.canvas.height;
-        window.canvasOriginalWidth = window.canvas.width;
-        window.mouse = {down: false, x: 0, y: 0, canvasDrawing: false};
-        window.brushSize = 1;
-        window.shapes = [[]];
-        window.shapeColors = [];
-        window.colorShapesData = {};
+class CanvasHandler {
+    constructor() {
+        this.canvas = document.getElementById("game-canvas");
+        this.canvasOverlay = document.getElementById("game-canvas-overlay");
+        this.canvasCtx = this.canvas.getContext("2d");
+        this.canvasOverlayCtx = this.canvasOverlay.getContext("2d");
+        this.canvasOriginalHeight = this.canvas.height;
+        this.canvasOriginalWidth = this.canvas.width;
+        this.mouse = {down: false, x: 0, y: 0, canvasDrawing: false};
+        this.brushSize = 1;
+        this.shapes = [[]];
+        this.shapeColors = [];
+        this.colorShapesData = {};
         
         // Setup site functionality
-        ImageCutter.imageUploadListener();
-        ImageCutter.DrawOnMouseDown();
+        this.imageUploadListener();
+        this.DrawOnMouseDown();
     }
 
-    static imageUploadListener() {
+    clearScreen() {
+        this.canvasCtx.clearRect(0, 0, this.canvas.width, this.canvas.height);
+        this.canvasOverlayCtx.clearRect(0, 0, this.canvasOverlay.width, this.canvasOverlay.height);
+    }
+
+    imageUploadListener() {
         // Display image when uploaded
         document.addEventListener("DOMContentLoaded", () => {
             const imageUpload = document.getElementById("image-upload");
             imageUpload.addEventListener("change", (event) => {
                 const file = event.target.files[0];
-                Draw.image(ctxBG, file, canvasBG, canvas);
+                Draw.image(this.canvasCtx, file, this.canvas, this.canvasOverlay);
             });
         });
     }
 
-    static getMousePos(event) {
+    getMousePos(event) {
         // Get mouse position on canvas
-        let canvasWidthRatio = canvas.width / canvasOriginalWidth;
-        let canvasHeightRatio = canvas.height / canvasOriginalHeight;
-        var rect = canvas.getBoundingClientRect();
+        let canvasWidthRatio = this.canvasOverlay.width / this.canvasOriginalWidth;
+        let canvasHeightRatio = this.canvasOverlay.height / this.canvasOriginalHeight;
+        var rect = this.canvasOverlay.getBoundingClientRect();
         let pos = {
             x: Math.round((event.clientX - rect.left) * canvasWidthRatio),
             y: Math.round((event.clientY - rect.top) * canvasHeightRatio)
         };
-        pos.x = Math.min(Math.max(0, pos.x), canvas.width);
-        pos.y = Math.min(Math.max(0, pos.y), canvas.height);
+        pos.x = Math.min(Math.max(0, pos.x), this.canvasOverlay.width);
+        pos.y = Math.min(Math.max(0, pos.y), this.canvasOverlay.height);
         return pos;
     }
 
-    static getPointsBetween(p1, p2) {
+    getPointsBetween(p1, p2) {
         // Canvas mouse movement isnt ran enough to remember all pixels moved over, so we have to find those between.
         let x1 = p1.x, y1 = p1.y;
         let x2 = p2.x, y2 = p2.y;
@@ -77,52 +78,52 @@ class ImageCutter {
         return points;
     }
 
-    static async DrawOnMouseDown() {
+    async DrawOnMouseDown() {
+        const _this = this;
         document.addEventListener("mousedown", function() { 
-            mouse.down = true;
-            window.newShape = [];
+            _this.mouse.down = true;
+            _this.newShape = [];
         });
-        document.addEventListener("mouseup", function() { 
-            mouse.down = false;
-            if (!mouse.canvasDrawing) {
+        document.addEventListener("mouseup", function(event) { 
+            _this.mouse.down = false;
+            if (!_this.mouse.canvasDrawing) {
                 return;
             }
 
             // if (game.GetClient().state != PlayerStates.OracleDrawing) {
             //     return;
             // }
+            _this.mouse.canvasDrawing = false;
+            const m = _this.getMousePos(event);
 
-            mouse.canvasDrawing = false;
-            const m = ImageCutter.getMousePos(event);
-
-            if (newShape.length > 0) {
-                newShape.push( ...ImageCutter.getPointsBetween(newShape[0], m));
+            if (_this.newShape.length > 0) {
+                _this.newShape.push( ..._this.getPointsBetween(_this.newShape[0], m));
             }
 
-            shapes.push(newShape);
-            shapeColors.push(ImageCutter.randomColor());
+            _this.shapes.push(_this.newShape);
+            _this.shapeColors.push(CanvasHandler.randomColor());
 
-            for (let i = 0; i < newShape.length; i++) {
-                Draw.circle(ctx, newShape[i].x, newShape[i].y, brushSize, "black");
+            for (let i = 0; i < _this.newShape.length; i++) {
+                Draw.circle(_this.canvasOverlayCtx, _this.newShape[i].x, _this.newShape[i].y, _this.brushSize, "black");
             }
  
-            Draw.polygon(ctx, newShape, "", true);
-            Draw.polygon(ctx, newShape, shapeColors[shapes.length-2]);
+            Draw.polygon(_this.canvasOverlayCtx, _this.newShape, "", true);
+            Draw.polygon(_this.canvasOverlayCtx, _this.newShape, _this.shapeColors[_this.shapes.length-2]);
 
-            ImageCutter.storeShapes()
+            _this.storeShapes()
         });
-        canvas.addEventListener("mousemove", (event) => {
-            if (mouse.down) {
-                mouse.canvasDrawing = true;
+        this.canvasOverlay.addEventListener("mousemove", (event) => {
+            if (_this.mouse.down) {
+                _this.mouse.canvasDrawing = true;
             }
         });
 
         document.addEventListener("mousemove", (event) => {
-            if (!mouse.down) {
+            if (!_this.mouse.down) {
                 return
             };
             
-            if (!mouse.canvasDrawing) {
+            if (!_this.mouse.canvasDrawing) {
                 return;
             }
 
@@ -130,35 +131,35 @@ class ImageCutter {
             //     return;
             // }
 
-            const m = ImageCutter.getMousePos(event);
+            const m = _this.getMousePos(event);
             
-            if (newShape.length === 0) {
-                newShape.push( {x: m.x, y: m.y} );
+            if (_this.newShape.length === 0) {
+                _this.newShape.push( {x: m.x, y: m.y} );
                 return;
             }
 
-            const p1 = newShape[newShape.length-1];
+            const p1 = _this.newShape[_this.newShape.length-1];
 
             if (p1.x !== m && p1.y !== m.y) {
-                newShape.push( ...ImageCutter.getPointsBetween(p1, m));
+                _this.newShape.push( ..._this.getPointsBetween(p1, m));
             }
 
-            for (let i = 0; i < newShape.length; i++) {
-                Draw.rectangle(ctx, newShape[i].x, newShape[i].y, brushSize, brushSize, "black")
+            for (let i = 0; i < _this.newShape.length; i++) {
+                Draw.rectangle(_this.canvasOverlayCtx, _this.newShape[i].x, _this.newShape[i].y, _this.brushSize, _this.brushSize, "black")
             }
         });
         
     }
 
-    static storeShapes() {
-        const imageData = ctx.getImageData(0, 0, canvas.width, canvas.height).data;
+    storeShapes() {
+        const imageData = this.canvasOverlayCtx.getImageData(0, 0, this.canvasOverlay.width, this.canvasOverlay.height).data;
 
         // Categorize all drawned pixels into their corresponding colors
         let colorShapesDataTemp = {};
-        for (let y = 0; y < canvas.height; y++) {
-            for (let x = 0; x < canvas.width; x++) {
+        for (let y = 0; y < this.canvasOverlay.height; y++) {
+            for (let x = 0; x < this.canvasOverlay.width; x++) {
 
-                const index = (y * canvas.width + x) * 4;
+                const index = (y * this.canvasOverlay.width + x) * 4;
 
                 // Extract RGBA values
                 const r = imageData[index];
@@ -200,7 +201,7 @@ class ImageCutter {
         //     },..
         // ];
 
-        window.colorShapesData = [];
+        this.colorShapesData = [];
         const keys = Object.keys(colorShapesDataTemp);
         for (let key of keys) {
             let shape = colorShapesDataTemp[key];
@@ -245,16 +246,14 @@ class ImageCutter {
                     }
                 }
             }
-            window.colorShapesData.push(shapeData);
+            this.colorShapesData.push(shapeData);
         }
         
         // Send to the server..
-        document.getElementById("shapesJson").value = JSON.stringify(colorShapesData);
+        document.getElementById("shapesJson").value = JSON.stringify(this.colorShapesData);
     }
 
     static randomColor() {
         return `rgba(${Math.floor(Math.random() * 255)}, ${Math.floor(Math.random() * 255)}, ${Math.floor(Math.random() * 255)}, 0.5)`;
     }
 }
-
-ImageCutter.init();

@@ -1,4 +1,4 @@
-class ImageUpload {
+class ImageUploadForm {
     constructor(containerId) {
         this.container = document.getElementById(containerId);
         this.uploadUserImageButton = document.getElementById("upload-user-image-button");
