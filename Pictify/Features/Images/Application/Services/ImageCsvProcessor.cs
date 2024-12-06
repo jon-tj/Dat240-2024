@@ -4,6 +4,9 @@ using Pictify.Features.Images.Domain;
 
 namespace Pictify.Features.Images.Application.Services;
 
+/// <summary>
+/// Processes a CSV file containing image data and adds it to the database.
+/// </summary>
 public class ImageCsvProcessor(ImageContext context, IConfiguration configuration) : IImageCsvProcessor
 {
     private readonly string _imageBasePath = configuration["ImageBasePath"] 

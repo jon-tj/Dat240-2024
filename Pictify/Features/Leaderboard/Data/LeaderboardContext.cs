@@ -5,6 +5,9 @@ using Pictify.SharedKernel;
 
 namespace Pictify.Features.Leaderboard.Data;
 
+/// <summary>
+/// The database context for the Leaderboard domain.
+/// </summary>
 public class LeaderboardContext(DbContextOptions<LeaderboardContext> options, IMediator mediator) : DbContext(options)
 {
     

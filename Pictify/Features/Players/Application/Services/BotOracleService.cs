@@ -5,7 +5,14 @@ using Pictify.Features.Images.Application;
 
 namespace Pictify.Features.Players.Application.Services;
 
-public class BotOracleService(IMediator mediator):IOracleService{
+/// <summary>
+/// Service for the bot oracle. Implements the <see cref="IOracleService"/> interface.
+/// </summary>
+/// <remarks>
+/// This service handles the bot's behavior as the oracle in the game. It selects images and fragments 
+/// for the game using requests mediated via <see cref="IMediator"/>.
+/// </remarks>
+public class BotOracleService(IMediator mediator) : IOracleService{
     IMediator _mediator = mediator;
     public async Task<Guid> SelectGameImage(){
         var img = await _mediator.Send(new GetRandomImages.Request(1));

@@ -9,7 +9,7 @@ using Pictify.Features.Users.Application;
 namespace Pictify.Features.ImageGuessingGame.Application;
 
 /// <summary>
-/// Create a new player for the given user inside a game.
+/// Creates a new player for the given user inside a game.
 /// </summary>
 public class AddUserToGame {
     public record Request(Guid GameId, UserDto User) : IRequest<Result>;

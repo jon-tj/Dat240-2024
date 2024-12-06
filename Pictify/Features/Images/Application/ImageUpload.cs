@@ -11,6 +11,9 @@ using Pictify.Features.Images.Application.Services;
 
 namespace Pictify.Features.Images.Application;
 
+/// <summary>
+/// Uploads an image and saves it in the file system and in the database.
+/// </summary>
 public class ImageUpload
 {
     public record Request(IFormFile ImageUpload, string Guessword, string ShapesJson) : IRequest<Result<ImageDto>>;

@@ -5,6 +5,9 @@ using Pictify.Features.Players.Data;
 
 namespace Pictify.Features.Players.Application.EventHandlers;
 
+/// <summary>
+/// Handles the event of when a player has left the game.
+/// </summary>
 public class OnPlayerLeftGame : INotificationHandler<PlayerLeftGameEvent>
 {
     private readonly PlayerContext _db;

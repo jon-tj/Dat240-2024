@@ -7,6 +7,16 @@ using Pictify.Features.Players.Application.Services;
 
 namespace Pictify.Features.ImageGuessingGame.Application;
 
+
+
+/// <summary>
+/// Handles the creation of a new game with the specified parameters.
+/// </summary>
+/// <remarks>
+/// This class defines the request and handler for creating a new game in the Image Guessing Game feature. 
+/// The handler generates a unique game name, initializes the game with players (including optional bot players), 
+/// and elects an oracle for the game. The game is then saved to the database.
+/// </remarks>
 public class CreateGame {
     public record Request(
         string Name,
@@ -36,7 +46,6 @@ public class CreateGame {
             // Add the bots to the player list as specified
             for (int i = 0; i < game.NumberOfBots; i++)
             {
-                Console.WriteLine("HIHWIEWAHD "+game.Id+" ADAWDA");
                 var playerResult = await _playerFactory.CreateBotPlayer(game.Id, _mediator);
                 if (playerResult.IsFailed)
                     return Result.Fail(playerResult.Errors);

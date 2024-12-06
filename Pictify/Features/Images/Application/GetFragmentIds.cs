@@ -4,6 +4,10 @@ using Microsoft.EntityFrameworkCore;
 using Pictify.Features.Images.Data;
 
 namespace Pictify.Features.Images.Application;
+
+/// <summary>
+/// Gets all the fragment IDs for a given image.
+/// </summary>
 public class GetFragmentIds
 {
     public record Request(Guid ImageId, List<Guid>? ImagePartIds = null) : IRequest<Result<List<Guid>>>;

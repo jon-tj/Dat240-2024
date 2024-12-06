@@ -6,7 +6,9 @@ using Pictify.SharedKernel;
 
 namespace Pictify.Features.ImageGuessingGame.Domain;
 
-
+/// <summary>
+/// Represents a Game in the domain. Includes methods for managing the game state and players.
+/// </summary>
 public class Game : BaseEntity<Guid> {
     
     public enum GameState{
