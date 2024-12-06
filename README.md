@@ -43,3 +43,26 @@ This data can be compared against machine learning models to better understand h
 
 ## Security Note
 The JWT key is crucial for secure user authentication. Never commit it to version control or share it publicly.
+
+
+## File structure. 
+
+- Pictify 
+   - Features
+      - imageGuessingGame 
+      - Images 
+      - Leaderboard 
+      - Users 
+- Pictify.Web 
+   - Config 
+   - Controllers 
+   - db
+      - images 
+      -app.db
+   - Hubs
+   - Pages
+- Pictify.Tests
+   -Features 
+   - SharedKarnel
+
+- ProjectInfo
