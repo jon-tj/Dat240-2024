@@ -21,7 +21,7 @@ class OracleView{
         }
         
     }
-    popup(){
+    show(){
         this.container.classList.remove("hidden");
     }
     hide(){

@@ -97,6 +97,9 @@ class CanvasHandler {
     async DrawOnMouseDown() {
         const _this = this;
         document.addEventListener("mousedown", function() { 
+            if (gameUI.game.GetClient().state != PlayerStates.OracleDrawing) {
+                return;
+            }
             _this.mouse.down = true;
             _this.newShape = [];
         });
