@@ -120,6 +120,7 @@ class GameUI {
     }
 
     onReadyPlayer() {
+        this.imageUploadForm.hide();
         this.connection.notifyChangePlayerState(PlayerStates.Ready);
     }
 
