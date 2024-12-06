@@ -58,7 +58,7 @@ The JWT key is crucial for secure user authentication. Never commit it to versio
    - Controllers 
    - db
       - images 
-      -app.db
+      - app.db
    - Hubs
    - Pages
 - Pictify.Tests
