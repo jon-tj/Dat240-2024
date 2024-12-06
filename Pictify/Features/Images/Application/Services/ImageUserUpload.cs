@@ -5,14 +5,24 @@ using SixLabors.ImageSharp.PixelFormats;
 
 namespace Pictify.Features.Images.Application.Services;
 
-public class ImageUserUpload(ImageContext context, IConfiguration configuration)
+public class ImageUserUpload
 {
-    private readonly ImageContext _context = context;
+    private readonly ImageContext _context;
     // private readonly IHostEnvironment _hostEnvironment = hostEnvironment;
-    private readonly string _imageBasePath = configuration["ImageBasePath"] 
-                                             ?? throw new ArgumentNullException("ImageBasePath is not set in the configuration");
-
-    public async Task<ImageDto> SaveImagePartsAsync(IEnumerable<Image<Rgba32>> imageParts, string guessWord)
+    private readonly string _imageBasePath;
+    
+    public ImageUserUpload()
+    {
+        _context = null!;
+        _imageBasePath = string.Empty;
+    }
+    public ImageUserUpload(ImageContext context, IConfiguration configuration)
+    {
+        _context = context;
+        _imageBasePath = configuration["ImageBasePath"] 
+                            ?? throw new ArgumentNullException("ImageBasePath is not set in the configuration");
+    }
+    public virtual async Task<ImageDto> SaveImagePartsAsync(IEnumerable<Image<Rgba32>> imageParts, string guessWord)
     {
 
         // Unique upload folder path
