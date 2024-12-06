@@ -1,7 +1,6 @@
 using FluentResults;
 using MediatR;
 using Microsoft.AspNetCore.Http;
-using Microsoft.Extensions.Hosting;
 using SixLabors.ImageSharp;
 using SixLabors.ImageSharp.Drawing.Processing;
 using SixLabors.ImageSharp.PixelFormats;
@@ -16,12 +15,10 @@ public class ImageUpload
     public record Request(IFormFile ImageUpload, string Guessword, string ShapesJson) : IRequest<Result<ImageDto>>;
     public class Handler : IRequestHandler<Request, Result<ImageDto>>
     {
-        private readonly IHostEnvironment _hostEnvironment;
         private readonly ImageUserUpload _imageUserUpload;
 
-        public Handler(IHostEnvironment hostEnvironment, ImageUserUpload imageUserUpload)
+        public Handler(ImageUserUpload imageUserUpload)
         {
-            _hostEnvironment = hostEnvironment ?? throw new ArgumentNullException(nameof(hostEnvironment));
             _imageUserUpload = imageUserUpload ?? throw new ArgumentNullException(nameof(imageUserUpload));
         }
 
@@ -30,6 +27,10 @@ public class ImageUpload
             if (request.ImageUpload == null || request.ImageUpload.Length == 0)
             {
                 return Result.Fail("Image is required.");
+            }
+
+            if (request.Guessword == null || request.Guessword.Length == 0) {
+                return Result.Fail("Image guessword is required.");
             }
 
             using var image = await Image.LoadAsync(request.ImageUpload.OpenReadStream(), cancellationToken);
@@ -47,9 +48,7 @@ public class ImageUpload
             }
 
             // Save images in file system, and save image label mapping in db
-            var guessWord = request.Guessword;
-
-            var imageDto = await _imageUserUpload.SaveImagePartsAsync(imageParts, guessWord);
+            var imageDto = await _imageUserUpload.SaveImagePartsAsync(imageParts, request.Guessword);
 
             return Result.Ok(imageDto);
         }

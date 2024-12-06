@@ -12,24 +12,22 @@ using Pictify.Web.Hubs;
 
 var builder = WebApplication.CreateBuilder(args);
 
+// Configure connection string and DbContext options
+string? connectionString = builder.Configuration.GetConnectionString("AppDatabase");
+
 // Add services to the container.
 builder.Services.AddRazorPages();
 builder.Services.AddControllersWithViews();
 builder.Services.AddSignalR();
 builder.Services.AddSingleton<IJwtSettings, JwtSettings>();
 
-// Configure JWT authentication
-builder.Services.AddAuthentication(options =>
-    {
-        options.DefaultAuthenticateScheme = JwtBearerDefaults.AuthenticationScheme;
-        options.DefaultChallengeScheme = JwtBearerDefaults.AuthenticationScheme;
-    })
+// Configure JWT Authentication
+builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
     .AddJwtBearer();
 builder.Services.ConfigureOptions<JwtBearerConfig>();
-
-
 builder.Services.AddAuthorization();
 
+// Register validators from assembly
 builder.Services.Scan(scan => scan
     .FromAssemblyOf<UserContext>()
     .AddClasses(classes => classes.AssignableTo(typeof(IValidator<>)))
@@ -37,18 +35,12 @@ builder.Services.Scan(scan => scan
     .WithTransientLifetime());
 
 // Configure DbContexts
-builder.Services.AddDbContext<GameContext>(options =>
-    options.UseSqlite(builder.Configuration.GetConnectionString("AppDatabase")));
+builder.Services.AddDbContext<GameContext>(options => options.UseSqlite(connectionString));
+builder.Services.AddDbContext<UserContext>(options => options.UseSqlite(connectionString));
+builder.Services.AddDbContext<ImageContext>(options => options.UseSqlite(connectionString));
+builder.Services.AddDbContext<LeaderboardContext>(options => options.UseSqlite(connectionString));
 
-builder.Services.AddDbContext<UserContext>(options =>
-    options.UseSqlite(builder.Configuration.GetConnectionString("AppDatabase")));
-
-builder.Services.AddDbContext<ImageContext>(options =>
-    options.UseSqlite(builder.Configuration.GetConnectionString("AppDatabase")));
-
-builder.Services.AddDbContext<LeaderboardContext>(options =>
-    options.UseSqlite(builder.Configuration.GetConnectionString("AppDatabase")));
-
+// Add MediatR and necessary services
 builder.Services.AddMediatR(cfg =>
 {
     cfg.RegisterServicesFromAssemblyContaining<UserContext>();
@@ -60,7 +52,7 @@ builder.Services.AddScoped<ImageUserUpload>();
 
 var app = builder.Build();
 
-
+// Migrate databases and seed if necessary
 using (var scope = app.Services.CreateScope())
 {
     var services = scope.ServiceProvider;
@@ -105,6 +97,7 @@ app.UseStatusCodePages(async context =>
 app.UseAuthentication();
 app.UseAuthorization();
 
+// Map endpoints
 app.MapRazorPages();
 app.MapControllers();
 app.MapHub<ChatHub>("/chat");
