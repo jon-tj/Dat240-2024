@@ -5,6 +5,9 @@ using Pictify.Features.ImageGuessingGame.Data;
 
 namespace Pictify.Features.ImageGuessingGame.Application;
 
+/// <summary>
+/// Gets a game from the database with the specified id.
+/// </summary>
 public class GetGameById {
     public record Request(Guid GameId) : IRequest<Result<GameDto>>;
     public class Handler(GameContext db) : IRequestHandler<Request, Result<GameDto>> {

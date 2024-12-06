@@ -2,6 +2,9 @@ using Pictify.SharedKernel;
 
 namespace Pictify.Features.Images.Domain;
 
+/// <summary>
+/// Represents an image in the Images domain.
+/// </summary>
 public class Image: BaseEntity<Guid>
 {
     public Image(string label, string imageFolder)

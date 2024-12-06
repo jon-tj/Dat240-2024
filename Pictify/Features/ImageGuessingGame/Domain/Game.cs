@@ -6,6 +6,14 @@ using Pictify.SharedKernel;
 
 namespace Pictify.Features.ImageGuessingGame.Domain;
 
+/// <summary>
+/// Represents a game in the Image Guessing Game domain.
+/// </summary>
+/// <remarks>
+/// This class encapsulates the core logic and data for a game. It includes properties to track the game's 
+/// state, players, images, and rounds, as well as methods to modify the game state and respond to events.
+/// Domain events are triggered for key actions like state changes, player interactions, and image selections.
+/// </remarks>
 
 public class Game : BaseEntity<Guid> {
     

@@ -1,3 +1,7 @@
+/**
+ * SignalR class for managing SignalR-based game communication.
+ * This class establishes a connection with the SignalR hub, listens for various events, and exposes methods for sending messages and notifications.
+ */
 class SignalR{
     constructor(game){
         this.game = game;
@@ -12,7 +16,9 @@ class SignalR{
         this.onPlayerListReceived = null;
         this.onGuessedCorrect = null;
     }
-
+    /**
+     * Establishes a connection to the SignalR hub and sets up event listeners.
+     */
     join(){
         this.connection = new signalR.HubConnectionBuilder()
         .withUrl("/chat")

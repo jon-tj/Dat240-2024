@@ -5,6 +5,9 @@ using Pictify.SharedKernel;
 
 namespace Pictify.Features.Players.Domain;
 
+/// <summary>
+/// Represents a base player in the game, holding the common properties and methods for all players (human and bots).
+/// </summary>
 public enum PlayerState{
     NotReady,
     Ready,

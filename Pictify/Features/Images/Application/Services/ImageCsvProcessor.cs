@@ -4,6 +4,13 @@ using Pictify.Features.Images.Domain;
 
 namespace Pictify.Features.Images.Application.Services;
 
+/// <summary>
+/// Processes a CSV file containing image data and populates the database with image and label mappings.
+/// </summary>
+/// <remarks>
+/// This service reads label and image mappings from CSV files, validates the existence of image directories,
+/// and constructs image entities with associated image parts. The processed data is stored in the database.
+/// </remarks>
 public class ImageCsvProcessor(ImageContext context, IConfiguration configuration) : IImageCsvProcessor
 {
     private readonly string _imageBasePath = configuration["ImageBasePath"] 

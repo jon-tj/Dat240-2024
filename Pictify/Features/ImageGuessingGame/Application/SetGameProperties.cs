@@ -6,6 +6,9 @@ using Pictify.Features.ImageGuessingGame.Domain;
 
 namespace Pictify.Features.ImageGuessingGame.Application;
 
+/// <summary>
+/// Sets the game properties for the game and saves it to the database.
+/// </summary>
 public class SetGameProperties {
     public record Request(Guid gameId, GameDto gameProperties) : IRequest<Result>;
     public class Handler(GameContext db) : IRequestHandler<Request, Result> {

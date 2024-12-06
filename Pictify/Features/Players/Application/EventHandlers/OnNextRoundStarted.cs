@@ -9,12 +9,10 @@ namespace Pictify.Features.Players.Application.EventHandlers;
 public class OnNextRoundStarted : INotificationHandler<NextRoundStartedEvent>
 {
     private readonly PlayerContext _context;
-    private readonly ILogger _logger;
 
     public OnNextRoundStarted(PlayerContext context, ILogger<OnNextRoundStarted> logger)
     {
         _context = context;
-        _logger = logger;
     }
 
     public async Task Handle(NextRoundStartedEvent notification, CancellationToken cancellationToken)

@@ -5,6 +5,9 @@ using Pictify.Features.Players.Data;
 
 namespace Pictify.Features.Players.Application;
 
+/// <summary>
+/// Processes a player's guess, updates their score and remaining guesses accordingly.
+/// </summary>
 public class PlayerMakeGuess {
     public record Request(Guid PlayerId, bool GuessWasCorrect) : IRequest<Result<int>>;
     public class Handler(PlayerContext db) : IRequestHandler<Request, Result<int>> {

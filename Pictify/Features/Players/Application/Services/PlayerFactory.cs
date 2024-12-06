@@ -6,6 +6,15 @@ using MediatR;
 
 namespace Pictify.Features.Players.Application.Services;
 
+/// <summary>
+/// Factory service for creating players in the game, including human players and bots.
+/// Implements the <see cref="IPlayerFactory"/> interface.
+/// </summary>
+/// <remarks>
+/// This service handles the creation of both human and bot players, ensuring they are properly initialized
+/// and saved in the database. The bot players are also equipped with oracle capabilities through the 
+/// <see cref="BotOracleService"/>.
+/// </remarks>
 public class PlayerFactory : IPlayerFactory
 {
     private readonly PlayerContext _dbContext;

@@ -5,6 +5,9 @@ using Pictify.Features.Leaderboard.Data;
 
 namespace Pictify.Features.Leaderboard.Application;
 
+/// <summary>
+/// Gets the top 10 leaderboard entries from the database ordered by score.
+/// </summary>
 public class GetTop10
 {
     public record Request() : IRequest<Result<List<LeaderboardEntryDto>>>;

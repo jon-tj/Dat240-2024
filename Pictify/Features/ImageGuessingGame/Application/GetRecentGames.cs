@@ -5,6 +5,9 @@ using Pictify.Features.ImageGuessingGame.Data;
 
 namespace Pictify.Features.ImageGuessingGame.Application;
 
+/// <summary>
+/// Gets the n most recent games from the database. n is specified in the request.
+/// <summary>
 public class GetRecentGames
 {
     public record Request(uint Count) : IRequest<Result<List<GameDto>>>;

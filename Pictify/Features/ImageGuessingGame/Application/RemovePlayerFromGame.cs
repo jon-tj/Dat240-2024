@@ -5,6 +5,9 @@ using Pictify.Features.ImageGuessingGame.Domain;
 
 namespace Pictify.Features.ImageGuessingGame.Application;
 
+/// <summary>
+/// Removes a player from the game. If the game has no human players left, the game is removed from the database.
+/// </summary>
 public class RemovePlayerFromGame
 {
     public record Request(Guid GameId, Guid PlayerId) : IRequest<Result>;

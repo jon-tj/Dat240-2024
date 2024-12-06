@@ -2,6 +2,9 @@ using Pictify.SharedKernel;
 
 namespace Pictify.Features.Leaderboard.Domain;
 
+/// <summary>
+/// Represents an entry in the leaderboard domain.
+/// </summary>
 public class LeaderboardEntry : BaseEntity<Guid>
 {
     public Guid UserId { get; private set; }
