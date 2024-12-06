@@ -135,14 +135,6 @@ public class Game : BaseEntity<Guid> {
         return Result.Ok();
     }
 
-<<<<<<< HEAD
-    public void ElectNewOracle(OracleElectionMode electionMode){
-        IEnumerable<Guid> candidateOracles = electionMode switch
-        {
-            OracleElectionMode.MustBeBot => Identities.Where(i => i.PlayerId != OraclePlayerId && !i.IsHuman).Select(i => i.PlayerId),
-            _ => Identities.Where(i => i.PlayerId != OraclePlayerId).Select(i => i.PlayerId),
-        };
-=======
     public Result<Guid> ElectNewOracle(OracleElectionMode electionMode){
         Guid checkOracleId = Oracle is null? Guid.NewGuid() : Oracle.Id;
         IEnumerable<BasePlayer> candidateOracles = _players.Where(i=>i.Id!=checkOracleId);
@@ -163,7 +155,6 @@ public class Game : BaseEntity<Guid> {
                 candidateOracles = _players;
                 break;
         }
->>>>>>> f2a3b42 (Players into game domain)
 
         if(candidateOracles.Count()==0) return Result.Fail("No candidate oracles found.");
         Random r = new();
