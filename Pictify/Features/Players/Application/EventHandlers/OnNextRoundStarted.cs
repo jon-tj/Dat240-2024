@@ -6,9 +6,6 @@ using Pictify.Features.Players.Domain;
 
 namespace Pictify.Features.Players.Application.EventHandlers;
 
-/// <summary>
-/// Handles the event of when the next round has started.
-/// </summary>
 public class OnNextRoundStarted : INotificationHandler<NextRoundStartedEvent>
 {
     private readonly PlayerContext _context;

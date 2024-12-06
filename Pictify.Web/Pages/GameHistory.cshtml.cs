@@ -8,6 +8,10 @@ using Pictify.Features.Users.Application;
 
 namespace Pictify.Web.Pages;
 
+/// <summary>
+/// PageModel for the Game History page in the web application. 
+/// This page allows users to view their recent games and handle authentication and error conditions.
+/// </summary>
 [Authorize]
 public class GameHistory : PageModel
 {

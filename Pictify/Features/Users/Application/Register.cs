@@ -8,6 +8,13 @@ using Pictify.SharedKernel;
 
 namespace Pictify.Features.Users.Application;
 
+/// <summary>
+/// Service for user registration.
+/// </summary>
+/// <remarks>
+/// This service handles the user registration process. It validates the user’s input for the username, 
+/// email, and password, checks for existing users, hashes the password, and saves the new user to the database.
+/// </remarks>
 public class Register
 {
     public record Request(string Username, string Email, string Password) : IRequest<Result>;

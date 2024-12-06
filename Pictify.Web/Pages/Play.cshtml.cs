@@ -10,7 +10,14 @@ using Pictify.Features.Users.Application;
 
 namespace Pictify.Web.Pages;
 
-
+/// <summary>
+/// PageModel for the Play page in the web application. 
+/// This page allows users to interact with an ongoing game, ensuring the player is correctly assigned to the game and can start it.
+/// </summary>
+/// <remarks>
+/// The <see cref="PlayModel"/> class handles user authentication, game loading, and starting the game.
+/// It ensures that the player is in the correct game and handles game state transitions.
+/// </remarks>
 [Authorize]
 public class PlayModel : PageModel {
     private readonly ILogger<PlayModel> _logger;

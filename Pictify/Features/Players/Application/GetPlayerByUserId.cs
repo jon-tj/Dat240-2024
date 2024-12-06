@@ -5,6 +5,13 @@ using Pictify.Features.Players.Data;
 
 namespace Pictify.Features.Players.Application;
 
+/// <summary>
+/// Retrieves player details based on the provided user ID.
+/// </summary>
+/// <remarks>
+/// This service queries the player database to find a player associated with a specific user ID 
+/// and returns the corresponding player data transfer object (DTO).
+/// </remarks>
 public class GetPlayerByUserId {
     public record Request(Guid UserId) : IRequest<Result<PlayerDto>>;
     public class Handler(PlayerContext db) : IRequestHandler<Request, Result<PlayerDto>> {

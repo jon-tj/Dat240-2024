@@ -6,8 +6,13 @@ using Pictify.Features.Images.Data;
 namespace Pictify.Features.Images.Application;
 
 /// <summary>
-/// Gets all the fragment IDs for a given image.
+/// Retrieves fragment IDs associated with a specific image.
 /// </summary>
+/// <remarks>
+/// This feature supports fetching either all fragment IDs for an image or a specific subset based on provided identifiers. 
+/// The operation is executed via a request handled by the <see cref="IRequestHandler{TRequest, TResponse}"/> implementation, 
+/// and it interacts with the <see cref="ImageContext"/> to query the database.
+/// </remarks>
 public class GetFragmentIds
 {
     public record Request(Guid ImageId, List<Guid>? ImagePartIds = null) : IRequest<Result<List<Guid>>>;

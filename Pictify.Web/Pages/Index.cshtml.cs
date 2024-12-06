@@ -9,6 +9,14 @@ using Pictify.Features.Users.Application;
 
 namespace Pictify.Web.Pages;
 
+/// <summary>
+/// PageModel for the Index page in the web application. 
+/// This page allows users to see available games and join them.
+/// </summary>
+/// <remarks>
+/// The <see cref="IndexModel"/> class handles the loading and display of available games, and user information.
+/// It provides functionality for the user to join an existing game and interact with the game list. It also manages user authentication and error handling.
+/// </remarks>
 [Authorize]
 public class IndexModel(ILogger<IndexModel> logger, IMediator mediator) : PageModel
 {

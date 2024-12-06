@@ -12,8 +12,13 @@ using Pictify.Features.Images.Application.Services;
 namespace Pictify.Features.Images.Application;
 
 /// <summary>
-/// Uploads an image and saves it in the file system and in the database.
+/// Handles the upload of images, processes them into parts, and saves them in the file system and database.
 /// </summary>
+/// <remarks>
+/// This service allows users to upload an image along with associated metadata, such as a guessword and shape definitions. 
+/// The uploaded image is sliced into parts either automatically or based on provided shape coordinates, and these parts 
+/// are then saved for use in the application.
+/// </remarks>
 public class ImageUpload
 {
     public record Request(IFormFile ImageUpload, string Guessword, string ShapesJson) : IRequest<Result<ImageDto>>;

@@ -3,6 +3,15 @@ using Pictify.Features.Users.Domain.Validators;
 
 namespace Pictify.Tests.Features.Users.Validators;
 
+/// <summary>
+/// Unit tests for the user validation logic.
+/// </summary>
+/// <remarks>
+/// These tests validate the user input constraints for the username, email, and password fields. 
+/// Each test checks the validation behavior of different validators, such as ensuring 
+/// the email contains the "@" symbol, the password meets required length and character criteria, 
+/// and the username meets the minimum length requirement.
+/// </remarks>
 public class UserValidatorTests
 {
     private readonly EmailAtValidator _emailAtValidator;

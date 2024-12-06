@@ -1,3 +1,6 @@
+/**
+ * Class to manage the Oracle View, which displays canvases for the Oracle to select images.
+ */
 class OracleView{
     constructor(containerId){
         this.container = document.getElementById(containerId);
