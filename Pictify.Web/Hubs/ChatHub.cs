@@ -8,7 +8,6 @@ using Pictify.Features.ImageGuessingGame.Application.Services;
 using Pictify.Features.Images.Application;
 using Pictify.Features.Images.Application.Services;
 using Pictify.Features.Players.Application;
-using GetPlayerByUserId = Pictify.Features.ImageGuessingGame.Application.GetPlayerByUserId;
 
 namespace Pictify.Web.Hubs;
 
@@ -38,8 +37,8 @@ public class ChatHub(IMediator mediator, ILogger<ChatHub> logger) : Hub
     /// <summary>
     /// Notify players in game of new join.
     /// </summary>
-    /// <returns> Caller as a PlayerDto. </returns>
-    /// <returns> List of PlayerDto's in game. </returns>
+    /// <sends> Caller as a PlayerDto. </sends>
+    /// <sends> List of PlayerDto's in game. </sends>
     public async void PlayerJoin(){
         var player = await GetPlayer();
         if(player.IsFailed) return;
