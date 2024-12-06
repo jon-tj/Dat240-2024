@@ -7,7 +7,7 @@ using Pictify.Features.Players.Domain;
 namespace Pictify.Features.Players.Application;
 
 public class ChangePlayerState {
-    public record Request(Guid playerId, PlayerState state) : IRequest<Result>;
+    public record Request(Guid PlayerId, PlayerState State) : IRequest<Result>;
     public class Handler(PlayerContext db) : IRequestHandler<Request, Result> {
         private readonly PlayerContext _db = db ?? throw new ArgumentNullException(nameof(db));
         public async Task<Result> Handle(Request request, CancellationToken cancellationToken)
@@ -15,12 +15,12 @@ public class ChangePlayerState {
             if (_db.Players == null)
                 return Result.Fail("Players collection is null");
 
-            var pl = await _db.Players.Where(p => p.Id == request.playerId).FirstOrDefaultAsync();
+            var pl = await _db.Players.Where(p => p.Id == request.PlayerId).FirstOrDefaultAsync();
 
             if (pl is null)
                 return Result.Fail("Player not found");
 
-            pl.State = request.state; // Assign the parsed enum value to the player's state
+            pl.State = request.State; // Assign the parsed enum value to the player's state
 
             await _db.SaveChangesAsync(cancellationToken);
 

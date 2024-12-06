@@ -11,10 +11,7 @@ public class OnRegisterUser(LeaderboardContext db) : INotificationHandler<UserCr
     public Task Handle(UserCreatedEvent e, CancellationToken cancellationToken)
     {
         var leaderboardEntry = new LeaderboardEntry(e.User.Id, e.User.Username);
-        if (db.LeaderboardEntries != null)
-        {
-            db.LeaderboardEntries.Add(leaderboardEntry);
-        }
+        db.LeaderboardEntries?.Add(leaderboardEntry);
         return db.SaveChangesAsync(cancellationToken);
     }
 }

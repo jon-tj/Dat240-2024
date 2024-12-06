@@ -108,15 +108,11 @@ public class Game : BaseEntity<Guid> {
     }
 
     public void ElectNewOracle(OracleElectionMode electionMode){
-        IEnumerable<Guid> candidateOracles;
-        switch(electionMode){
-            case OracleElectionMode.MustBeBot:
-                candidateOracles = Identities.Where(i=>i.PlayerId!=OraclePlayerId && !i.IsHuman).Select(i=>i.PlayerId);
-                break;
-            default:
-                candidateOracles = Identities.Where(i=>i.PlayerId!=OraclePlayerId).Select(i=>i.PlayerId);
-                break;
-        }
+        IEnumerable<Guid> candidateOracles = electionMode switch
+        {
+            OracleElectionMode.MustBeBot => Identities.Where(i => i.PlayerId != OraclePlayerId && !i.IsHuman).Select(i => i.PlayerId),
+            _ => Identities.Where(i => i.PlayerId != OraclePlayerId).Select(i => i.PlayerId),
+        };
 
         if(candidateOracles.Count()<=1) return;
         Random r = new();
