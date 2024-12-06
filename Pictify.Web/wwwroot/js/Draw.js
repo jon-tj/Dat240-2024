@@ -12,7 +12,7 @@ class Draw {
         if (file && file.type.startsWith("image/")) {
             const img = new Image();
             img.onload = () => {
-                ctx.clearRect(0, 0, canvas.width, canvas.height);
+                ctx.clearRect(0, 0, canvasBackground.width, canvasBackground.height);
                 
                 // Resize image if larger than canvas
                 let { width, height } = img;
@@ -24,8 +24,8 @@ class Draw {
                 canvasForeGround.height = height;
 
                 // Center the image on the canvas
-                const x = (canvas.width - width) / 2;
-                const y = (canvas.height - height) / 2;
+                const x = (canvasBackground.width - width) / 2;
+                const y = (canvasBackground.height - height) / 2;
                 ctx.drawImage(img, x, y, width, height);
             };
             img.src = URL.createObjectURL(file);
@@ -34,31 +34,31 @@ class Draw {
         }
     }
     
-    static images(sources, game, opacity = 0.9, variance = 0) {
+    static images(sources, canvasHandler, opacity = 0.9, variance = 0) {
         // Draw several images
         const img = new Image();
         img.onload = function () {
             const { width, height } = img;
             
             // Resize canvas and overlay once
-            if (width != game.canvas.width || height != game.canvas.height) {
-                game.canvas.width = width;
-                game.canvas.height = height;
-                game.canvasOverlay.width = width;
-                game.canvasOverlay.height = height;
+            if (width != canvasHandler.canvas.width || height != canvasHandler.canvas.height) {
+                canvasHandler.canvas.width = width;
+                canvasHandler.canvas.height = height;
+                canvasHandler.canvasOverlay.width = width;
+                canvasHandler.canvasOverlay.height = height;
             }
     
             // Draw all images
             sources.forEach((source) => {
                 const imgOverlay = new Image();
                 imgOverlay.onload = function () {
-                    const x = (game.canvas.width - imgOverlay.width) / 2; // Center horizontally
-                    const y = (game.canvas.height - imgOverlay.height) / 2; // Center vertically
+                    const x = (canvasHandler.canvas.width - imgOverlay.width) / 2; // Center horizontally
+                    const y = (canvasHandler.canvas.height - imgOverlay.height) / 2; // Center vertically
 
                     // To distinguish between images, we may want to vary the opacity 
                     const newOpacity = opacity + Math.random() * 2 * variance - variance;
-                    game.ctx.globalAlpha = newOpacity;
-                    game.ctx.drawImage(imgOverlay, x, y, imgOverlay.width, imgOverlay.height);
+                    canvasHandler.canvasOverlayCtx.globalAlpha = newOpacity;
+                    canvasHandler.canvasOverlayCtx.drawImage(imgOverlay, x, y, imgOverlay.width, imgOverlay.height);
                     
                 };
                 imgOverlay.src = "../" + source;
@@ -130,6 +130,7 @@ class Draw {
             ctx.globalCompositeOperation = 'source-over';
         }
     }
+
     static rectangle(ctx, x, y, width, height, color = "blue", lineWidth = 1) {
         ctx.fillStyle = color;
         ctx.lineWidth = lineWidth;

@@ -1,12 +1,13 @@
 const messageBoard = new MessageBoard("messages-container");
-const game = new Game("game-canvas", "game-canvas-overlay");
+const game = new Game();
 const playerTable = new PlayerTable("players-container");
 playerTable.players = game.players; // Sync table view with game players list
 const oracleView = new OracleView("oracle-view-container");
 const statusMessage = new StatusMessage("game-status-message-container");
-const imageUploadForm = new ImageUpload("upload-user-image");
-const imagePartOracleReveal = new ImagePartOracleReveal();
+const imageUploadForm = new ImageUploadForm("upload-user-image");
+const canvasImageHandler = new ImagePartOracleReveal();
 const connection = new SignalR(game);
+const canvasHandler = new CanvasHandler("game-canvas", "game-canvas-overlay");
 
 const selectUserImageButton = document.getElementById("select-user-image-button");
 const oracleTrueLabelSpan = document.getElementById("oracle-true-image-label");
@@ -23,12 +24,12 @@ connection.onMessageReceived = (fromPlayer, msg)=>{
 }
 
 connection.onAllImagePartsReceived = (sources) => {
-    Draw.images(sources, game, opacity = 0.4, variance = 0.1);
-    imagePartOracleReveal.preloadImages(sources);
+    Draw.images(sources, canvasHandler, opacity = 0.4, variance = 0.1);
+    canvasImageHandler.preloadImages(sources);
 }
 
 connection.onSomeImagePartsReceived = (sources) => {
-    Draw.images(sources, game, opacity = 1);
+    Draw.images(sources, canvasHandler, opacity = 1);
 }
 
 connection.onStatusReceived = (message)=>{
@@ -49,10 +50,10 @@ connection.onPlayerStateChanged = (playerId, newState) =>{
 }
 
 oracleView.imageClicked = (imageDto) => {
-    game.oracleImage = imageDto;
+    canvasImageHandler.oracleImage = imageDto;
     oracleTrueLabelSpan.innerText = imageDto.label;
     connection.notifyImageClicked(imageDto.id);
-    imagePartOracleReveal.imageId = imageDto.id;
+    canvasImageHandler.imageId = imageDto.id;
     oracleView.hide();
     connection.startNextRound();
 }
@@ -61,15 +62,16 @@ selectUserImageButton.onclick = function() {
     statusMessage.popup("Upload an image (choose file), then use your mouse to cut the image!", 5);
     imageUploadForm.popup();
     oracleView.hide();
-    game.clearScreen();
+    canvasHandler.clearScreen();
     game.GetClient().state = PlayerStates.OracleDrawing;
 }
 
-game.canvasOverlay.onclick = async function(event) {
+canvasHandler.canvasOverlay.onclick = async function(event) {
     if (game.GetClient().state != PlayerStates.Oracle) {
         return;
     }
-    const url = await imagePartOracleReveal.getImagePartClicked(event);
+    const m = canvasHandler.getMousePos(event);
+    const url = await canvasImageHandler.getImagePartClicked(m);
     if (!url) {
         console.log("error getting url", url);
         return;
@@ -77,15 +79,15 @@ game.canvasOverlay.onclick = async function(event) {
 
     const urlParts = url.split("/");
     const imagePartId = urlParts[urlParts.length - 1];
-    connection.notifyImagePartClicked(game.oracleImage.id, [imagePartId]);
+    connection.notifyImagePartClicked(canvasImageHandler.oracleImage.id, [imagePartId]);
 }
 
 imageUploadForm.uploadUserImageButton.onclick = async function() {
-    game.clearScreen();
+    canvasHandler.clearScreen();
     const imageDto = await imageUploadForm.setupImageUpload();
-    game.oracleImage = imageDto;
+    canvasImageHandler.oracleImage = imageDto;
     if (imageDto.id) {
-        imagePartOracleReveal.imageId = imageDto.id;
+        canvasImageHandler.imageId = imageDto.id;
 
         game.GetClient().state = PlayerStates.Oracle;
         connection.notifyImageClicked(imageDto.id);
