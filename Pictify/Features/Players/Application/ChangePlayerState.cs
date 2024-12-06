@@ -1,12 +1,12 @@
 using FluentResults;
 using MediatR;
 using Microsoft.EntityFrameworkCore;
-using Pictify.Features.Players.Domain;
 using Pictify.Features.Players.Data;
+using Pictify.Features.Players.Domain;
 
-namespace Pictify.Features.ImageGuessingGame.Application;
+namespace Pictify.Features.Players.Application;
 
-class ChangePlayerState {
+public class ChangePlayerState {
     public record Request(Guid playerId, PlayerState state) : IRequest<Result>;
     public class Handler(PlayerContext db) : IRequestHandler<Request, Result> {
         private readonly PlayerContext _db = db ?? throw new ArgumentNullException(nameof(db));

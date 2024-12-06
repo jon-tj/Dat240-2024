@@ -7,10 +7,10 @@ using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Pictify.Features.ImageGuessingGame.Data;
 using Pictify.Features.Leaderboard.Data;
 using Pictify.Features.Users.Application.Configuration;
-using Pictify.Hubs;
 using Pictify.Web.Config;
 using Pictify.Features.Players.Data;
 using Pictify.Features.Players.Application.Services;
+using Pictify.Web.Hubs;
 
 var builder = WebApplication.CreateBuilder(args);
 
