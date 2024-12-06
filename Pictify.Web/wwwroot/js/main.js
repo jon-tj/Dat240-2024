@@ -9,7 +9,6 @@ const imagePartOracleReveal = new ImagePartOracleReveal();
 const connection = new SignalR(game);
 
 const selectUserImageButton = document.getElementById("select-user-image-button");
-const gameCanvasOverlay = document.getElementById("game-canvas-overlay");
 const oracleTrueLabelSpan = document.getElementById("oracle-true-image-label");
 
 
@@ -17,83 +16,95 @@ function onStart(playerId, gameId){
     game.id = gameId;
     game.clientId = playerId;
     connection.join();
+}
 
-    connection.onMessageReceived = (fromPlayer, msg)=>{
-        messageBoard.push(fromPlayer,msg);
-    }
+connection.onMessageReceived = (fromPlayer, msg)=>{
+    messageBoard.push(fromPlayer,msg);
+}
 
-    connection.onAllImagePartsReceived = (sources) => {
-        Draw.images(sources, game, scaleCanvas = true, opacity = 0.4, variance = 0.35);
-        imagePartOracleReveal.preloadImages(sources);
-    }
+connection.onAllImagePartsReceived = (sources) => {
+    Draw.images(sources, game, opacity = 0.4, variance = 0.1);
+    imagePartOracleReveal.preloadImages(sources);
+}
 
-    connection.onSomeImagePartsReceived = (sources) => {
-        Draw.images(sources, game, scaleCanvas = false, opacity = 1);
-    }
+connection.onSomeImagePartsReceived = (sources) => {
+    Draw.images(sources, game, opacity = 1);
+}
 
-    connection.onStatusReceived = (message)=>{
-        statusMessage.popup(message);
-        console.log(message);
-    }
+connection.onStatusReceived = (message)=>{
+    statusMessage.popup(message);
+    console.log(message);
+}
 
-    connection.onGuessedCorrect = (playerObj) => {
-        game.GetPlayer(playerObj.id).score++;
-    }
+connection.onGuessedCorrect = (playerObj) => {
+    game.GetPlayer(playerObj.id).score++;
+}
 
-    connection.onPlayerStateChanged = (playerId, newState) =>{
-        game.GetPlayer(playerId).state = GetPlayerState(newState);
-        playerTable.render();
-        if(game.GetClient().id == playerId && newState == PlayerStates.Oracle){
-            onBecomeOracle();
-        }
-    }
-
-    oracleView.imageClicked = (imageDto) => {
-        game.oracleImage = imageDto;
-        oracleTrueLabelSpan.innerText = imageDto.label;
-        connection.notifyImageClicked(imageDto.id);
-        imagePartOracleReveal.imageId = imageDto.id;
-        oracleView.hide();
-        connection.startNextRound();
-    }
-
-    selectUserImageButton.onclick = function() {
-        statusMessage.popup("Upload an image (choose file), then use your mouse to cut the image!", 5);
-        imageUploadForm.popup();
-        oracleView.hide();
-        game.clearScreen();
-        game.GetClient().state = PlayerStates.OracleDrawing;
-    }
-
-    gameCanvasOverlay.onclick = async function(event) {
-        if (game.GetClient().state != PlayerStates.Oracle) {
-            return;
-        }
-        const url = await imagePartOracleReveal.getImagePartClicked(event);
-        if (!url) {
-            console.log("error getting url", url);
-            return;
-        }
-
-        const urlParts = url.split("/");
-        const imagePartId = urlParts[urlParts.length - 1];
-        connection.notifyImagePartClicked(game.oracleImage.id, [imagePartId]);
-    }
-
-    imageUploadForm.uploadUserImageButton.onclick = async function() {
-        game.clearScreen();
-        const imageDto = await imageUploadForm.setupImageUpload();
-        game.oracleImage = imageDto;
-        if (imageDto.id) {
-            imagePartOracleReveal.imageId = imageDto.id;
-
-            game.GetClient().state = PlayerStates.Oracle;
-            connection.notifyImageClicked(imageDto.id);
-            connection.startNextRound();
-            imageUploadForm.hide();
-        }
+connection.onPlayerStateChanged = (playerId, newState) =>{
+    game.GetPlayer(playerId).state = GetPlayerState(newState);
+    playerTable.render();
+    if(game.GetClient().id == playerId && newState == PlayerStates.Oracle){
+        onBecomeOracle();
     }
 }
+
+oracleView.imageClicked = (imageDto) => {
+    game.oracleImage = imageDto;
+    oracleTrueLabelSpan.innerText = imageDto.label;
+    connection.notifyImageClicked(imageDto.id);
+    imagePartOracleReveal.imageId = imageDto.id;
+    oracleView.hide();
+    connection.startNextRound();
+}
+
+selectUserImageButton.onclick = function() {
+    statusMessage.popup("Upload an image (choose file), then use your mouse to cut the image!", 5);
+    imageUploadForm.popup();
+    oracleView.hide();
+    game.clearScreen();
+    game.GetClient().state = PlayerStates.OracleDrawing;
+}
+
+game.canvasOverlay.onclick = async function(event) {
+    if (game.GetClient().state != PlayerStates.Oracle) {
+        return;
+    }
+    const url = await imagePartOracleReveal.getImagePartClicked(event);
+    if (!url) {
+        console.log("error getting url", url);
+        return;
+    }
+
+    const urlParts = url.split("/");
+    const imagePartId = urlParts[urlParts.length - 1];
+    connection.notifyImagePartClicked(game.oracleImage.id, [imagePartId]);
+}
+
+imageUploadForm.uploadUserImageButton.onclick = async function() {
+    game.clearScreen();
+    const imageDto = await imageUploadForm.setupImageUpload();
+    game.oracleImage = imageDto;
+    if (imageDto.id) {
+        imagePartOracleReveal.imageId = imageDto.id;
+
+        game.GetClient().state = PlayerStates.Oracle;
+        connection.notifyImageClicked(imageDto.id);
+        connection.startNextRound();
+        imageUploadForm.hide();
+    }
+}
+
+// Automatically send message (without clicking send) with Enter key
+document.addEventListener("DOMContentLoaded", () => {
+    const messageInput = document.getElementById("messageInput");
+    messageInput.addEventListener("keydown", (event) => {
+        if (event.key === "Enter") {
+            sendMessage();
+            event.preventDefault();
+        }
+    });
+});
+
 
 function setPlayerState(state) {
     //game.GetClient().state = state;
@@ -107,6 +118,17 @@ function setPlayerState(state) {
         });
 }
 
+function sendMessage() {
+    const message = document.getElementById("messageInput").value;
+    connection.say(message)
+    .then(() => {
+        document.getElementById("messageInput").value = "";
+    })
+}
+
+function ReadyPlayer(){
+    connection.notifyChangePlayerState(PlayerStates.Ready);
+}
 
 async function onBecomeOracle() {
     try {
@@ -143,35 +165,13 @@ async function onBecomeOracle() {
     }
 }
 
-// Automatically send message (without clicking send) with Enter key
-document.addEventListener("DOMContentLoaded", () => {
-    const messageInput = document.getElementById("messageInput");
-    messageInput.addEventListener("keydown", (event) => {
-        if (event.key === "Enter") {
-            sendMessage();
-            event.preventDefault();
-        }
-    });
-});
-
-function sendMessage() {
-    const message = document.getElementById("messageInput").value;
-    connection.say(message)
-    .then(() => {
-        document.getElementById("messageInput").value = "";
-    })
-}
 
 async function leaveGame(gameId){
     game.id = gameId;
     const clientPlayer = game.GetClient();
     const clientPlayerId = clientPlayer.id;
-    await   connection.notifyPlayerLeave(gameId, clientPlayerId)
+    await connection.notifyPlayerLeave(gameId, clientPlayerId)
         .then(() => {
             window.location.href = "/";
         });
-}
-
-function ReadyPlayer(){
-    connection.notifyChangePlayerState(PlayerStates.Ready);
 }

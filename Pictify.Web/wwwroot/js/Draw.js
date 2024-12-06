@@ -34,7 +34,7 @@ class Draw {
         }
     }
     
-    static images(sources, game, scaleCanvas = true, opacity = 0.9, variance = 0) {
+    static images(sources, game, opacity = 0.9, variance = 0) {
         // Draw several images
         const img = new Image();
         img.onload = function () {
@@ -42,7 +42,6 @@ class Draw {
             
             // Resize canvas and overlay once
             if (width != game.canvas.width || height != game.canvas.height) {
-                // if (scaleCanvas) {
                 game.canvas.width = width;
                 game.canvas.height = height;
                 game.canvasOverlay.width = width;

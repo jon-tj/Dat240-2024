@@ -2,12 +2,14 @@ class ImageCutter {
     static init() {
 
         // Global variables
-        window.canvasOriginalWidth = 600;
-        window.canvasOriginalHeight = 500;
+        // window.canvasOriginalWidth = 600;
+        // window.canvasOriginalHeight = 500;
         window.canvasBG = document.getElementById("game-canvas");
         window.canvas = document.getElementById("game-canvas-overlay");
         window.ctxBG = canvasBG.getContext("2d");
         window.ctx = canvas.getContext("2d");
+        window.canvasOriginalHeight = window.canvas.height;
+        window.canvasOriginalWidth = window.canvas.width;
         window.mouse = {down: false, x: 0, y: 0, canvasDrawing: false};
         window.brushSize = 1;
         window.shapes = [[]];
